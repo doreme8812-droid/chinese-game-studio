@@ -281,7 +281,7 @@
         if (!items.length) return;
         const def = edition === 'traditional' ? pd.hant : pd.zh;
         const sec = document.createElement('section');
-        sec.className = 'phase';
+        sec.className = 'phase phase-' + pd.v;
         sec.style.setProperty('--ph', pd.accent);
         sec.innerHTML = `
           <div class="phase-head">
@@ -328,6 +328,7 @@
       searchEl.placeholder = Uu.search;
       document.getElementById('ed-simple').classList.toggle('active', edition === 'simplified');
       document.getElementById('ed-trad').classList.toggle('active', edition === 'traditional');
+      document.body.classList.toggle('edition-traditional', edition === 'traditional');
     }
 
     function renderAll() { applyI18N(); renderFilters(); updateFilterBadge(); render(); renderStats(); }
