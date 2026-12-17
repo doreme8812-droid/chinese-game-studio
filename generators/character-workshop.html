@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>字坊 Character Workshop | Chinese with Dora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* 优先使用覆盖完整 CJK 部首与扩展偏旁的宋体/衬线体，防止部首回退成黑体 */
+    --font-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "PMingLiU", "LXGW WenKai", serif;
+    --font-kai: "LXGW WenKai", "KaiTi", "STKaiti", serif;
+    --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+    /* 浅暖原木风配色 */
+    --panel-glass: rgba(62, 46, 34, 0.74);
+    --panel-border: rgba(255, 240, 220, 0.24);
+    --paper-bg: #faf8f3;
+    --paper-shadow: 0 8px 20px rgba(42, 28, 16, 0.25);
+    --ink-dark: #2c221a;
+    --ink-sub: #786b5e;
+    --pinyin-green: #2c7a5b;
+
+    /* 蜂蜜橡木与浅黄杨木 */
+    --tray-outer-top: #946540;
+    --tray-outer-bottom: #70482a;
+    --board-top: #cc9c6e;
+    --board-bottom: #ba8758;
+    --cell-recess: rgba(118, 76, 42, 0.26);
+    --seal-bg: rgba(96, 61, 33, 0.54);
+
+    --tile-top: #f7e2c1;
+    --tile-bottom: #e3bb84;
+    --tile-lip: #b07c42;
+
+    /* 原版朱砂红印章字色 */
+    --cinnabar-red: #b3241e;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: #faf4eb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: hidden;
+    background-color: #4f3c2e;
+    background-image:
+      radial-gradient(ellipse at 50% 35%, rgba(222, 184, 144, 0.36) 0%, rgba(58, 43, 31, 0.88) 82%),
+      repeating-linear-gradient(90deg, rgba(255, 245, 230, 0.025) 0px, rgba(255, 245, 230, 0.025) 1px, transparent 1px, transparent 56px),
+      repeating-linear-gradient(0deg, rgba(35, 22, 12, 0.12) 0px, rgba(35, 22, 12, 0.12) 2px, transparent 2px, transparent 42px);
+  }
+
+  .svg-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+
+  /* ================= 顶部栏 ================= */
+  .top-bar {
+    display: grid;
+    grid-template-columns: 112px 1fr 276px;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .brand-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 4px;
+  }
+
+  .brand-header h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #fdf8f0;
+    text-shadow: 0 2px 8px rgba(38, 24, 12, 0.42);
+    line-height: 1.1;
+  }
+
+  .orders-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .order-card {
+    background: var(--paper-bg);
+    background-image: radial-gradient(circle at top left, #ffffff 0%, #f4efe6 100%);
+    color: var(--ink-dark);
+    border-radius: 8px;
+    padding: 9px 11px;
+    display: grid;
+    grid-template-columns: 24px 1fr 64px;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--paper-shadow);
+    position: relative;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    animation: orderSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes orderSlideIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .order-card.delivering {
+    animation: orderDeliverOut 0.3s ease forwards;
+  }
+
+  @keyframes orderDeliverOut {
+    to { opacity: 0; transform: translateY(-14px) scale(0.94); }
+  }
+
+  .order-card.ready {
+    box-shadow: 0 0 0 2.5px #d97706, 0 10px 22px rgba(217, 119, 6, 0.34);
+    transform: translateY(-2px);
+  }
+
+  .order-card.empty-order {
+    background: rgba(250, 248, 243, 0.16);
+    border: 1px dashed rgba(250, 248, 243, 0.3);
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(250, 244, 235, 0.55);
+    font-family: var(--font-serif);
+    font-size: 16px;
+  }
+
+  .order-role {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 700;
+    color: #574a3e;
+    letter-spacing: 3px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid rgba(0, 0, 0, 0.08);
+    padding-right: 4px;
+  }
+
+  .order-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .order-target {
+    font-family: var(--font-serif);
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.06;
+    color: #261d16;
+    letter-spacing: 1px;
+  }
+
+  .order-target.word-mode {
+    font-size: 28px;
+    padding: 4px 0;
+  }
+
+  .order-target.idiom-mode {
+    font-size: 21px;
+    line-height: 1.15;
+    padding: 4px 0;
+  }
+
+  .order-pinyin {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--pinyin-green);
+    margin-top: 2px;
+    line-height: 1.2;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .order-words {
+    font-size: 11px;
+    color: var(--ink-sub);
+    margin-top: 2px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .order-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    gap: 3px;
+  }
+
+  .reward-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #856f57;
+  }
+
+  .stamp-btn {
+    width: 44px;
+    height: 42px;
+    border: none;
+    border-radius: 6px;
+    background: #eae3d8;
+    color: #b8aea2;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 900;
+    cursor: not-allowed;
+    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .stamp-btn.active {
+    background: linear-gradient(145deg, #278f66, #1b6b4b);
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(27, 107, 75, 0.38);
+    animation: stampPulse 1.6s infinite ease-in-out;
+  }
+
+  .stamp-btn.active:hover {
+    transform: scale(1.08);
+  }
+
+  @keyframes stampPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .hint-link {
+    background: none;
+    border: none;
+    font-size: 11px;
+    color: #8c7d6d;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .hint-link:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #2c221a;
+  }
+
+  /* 右上资产与订单进度卡 */
+  .status-panel {
+    background: var(--panel-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    box-shadow: 0 8px 22px rgba(34, 22, 12, 0.28);
+  }
+
+  .status-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .coin-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fdf8f0;
+  }
+
+  .coin-graphic {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fef08a, #d97706);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0 0 2px #fde047;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .coin-graphic::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #4a2e16;
+    border-radius: 1px;
+  }
+
+  .order-counter {
+    font-size: 15px;
+    font-weight: 700;
+    color: #e6dccf;
+    letter-spacing: 0.5px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #eab308, #f59e0b);
+    border-radius: 99px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ================= 主体工作区 ================= */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 276px;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .wood-tray {
+    position: relative;
+    padding: 15px;
+    border-radius: 12px;
+    background:
+      linear-gradient(180deg, rgba(255,248,235,0.16) 0%, transparent 14%, rgba(42,24,10,0.28) 100%),
+      repeating-linear-gradient(90deg, rgba(58, 34, 15, 0.08) 0px, rgba(58, 34, 15, 0.08) 2px, transparent 2px, transparent 13px),
+      repeating-linear-gradient(90deg, rgba(255, 232, 200, 0.05) 0px, rgba(255, 232, 200, 0.05) 1px, transparent 1px, transparent 23px),
+      linear-gradient(135deg, var(--tray-outer-top) 0%, var(--tray-outer-bottom) 100%);
+    box-shadow:
+      0 16px 36px rgba(32, 20, 10, 0.42),
+      inset 0 1px 1px rgba(255, 240, 215, 0.38),
+      inset 0 -3px 6px rgba(45, 26, 12, 0.42);
+    border: 1px solid #59371e;
+  }
+
+  .corner-brass {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .corner-brass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid #c9a66b;
+    box-shadow: 0 1px 3px rgba(45, 26, 12, 0.45);
+  }
+  .corner-brass::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #f3dfb9;
+  }
+  .corner-brass.tl { top: 4px; left: 4px; }
+  .corner-brass.tl::before { border-right: none; border-bottom: none; border-top-left-radius: 8px; }
+  .corner-brass.tl::after { top: 5px; left: 5px; }
+
+  .corner-brass.tr { top: 4px; right: 4px; }
+  .corner-brass.tr::before { border-left: none; border-bottom: none; border-top-right-radius: 8px; }
+  .corner-brass.tr::after { top: 5px; right: 5px; }
+
+  .corner-brass.bl { bottom: 4px; left: 4px; }
+  .corner-brass.bl::before { border-right: none; border-top: none; border-bottom-left-radius: 8px; }
+  .corner-brass.bl::after { bottom: 5px; left: 5px; }
+
+  .corner-brass.br { bottom: 4px; right: 4px; }
+  .corner-brass.br::before { border-left: none; border-top: none; border-bottom-right-radius: 8px; }
+  .corner-brass.br::after { bottom: 5px; right: 5px; }
+
+  /* 原版盘内白色「新」字合成提示横幅 */
+  .craft-banner {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(252, 250, 245, 0.96);
+    color: #2c221a;
+    padding: 8px 18px;
+    border-radius: 7px;
+    box-shadow: 0 8px 24px rgba(32, 18, 6, 0.42);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+  }
+
+  .craft-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .new-badge {
+    background: #c83228;
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+
+  .craft-formula {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: #3b2616;
+  }
+
+  .craft-formula strong {
+    font-weight: 900;
+    font-size: 21px;
+    color: #1f1610;
+  }
+
+  .craft-banner-py {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .board-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 6px;
+    aspect-ratio: 9 / 6;
+    padding: 10px;
+    border-radius: 7px;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(255, 232, 198, 0.26) 0%, rgba(110, 68, 32, 0.24) 100%),
+      repeating-linear-gradient(2deg, rgba(92, 54, 24, 0.08) 0px, rgba(92, 54, 24, 0.08) 1px, transparent 1px, transparent 7px),
+      repeating-linear-gradient(-1deg, rgba(255, 242, 220, 0.09) 0px, rgba(255, 242, 220, 0.09) 2px, transparent 2px, transparent 15px),
+      linear-gradient(180deg, var(--board-top) 0%, var(--board-bottom) 100%);
+    box-shadow:
+      inset 0 3px 10px rgba(62, 35, 14, 0.42),
+      inset 0 0 0 1px rgba(82, 48, 22, 0.42);
+    overflow: hidden;
+  }
+
+  .board-grid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    filter: url(#woodGrainFilter);
+    opacity: 0.22;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  .cell {
+    position: relative;
+    z-index: 1;
+    border-radius: 6px;
+    background: var(--cell-recess);
+    box-shadow:
+      inset 0 1px 3px rgba(68, 40, 18, 0.3),
+      0 1px 0 rgba(255, 242, 222, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .cell.sealed {
+    background: var(--seal-bg);
+    box-shadow: inset 0 2px 5px rgba(48, 28, 12, 0.46);
+  }
+
+  .cell.sealed::after {
+    content: "封";
+    font-family: var(--font-serif);
+    font-size: clamp(16px, 2vw, 22px);
+    font-weight: 700;
+    color: rgba(248, 230, 204, 0.34);
+    transition: transform 0.35s ease, opacity 0.35s ease;
+  }
+
+  .cell.unlocking {
+    animation: cellUnlock 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes cellUnlock {
+    0% { background: rgba(253, 224, 71, 0.65); transform: scale(0.92); }
+    50% { background: rgba(253, 224, 71, 0.35); transform: scale(1.06); }
+    100% { background: var(--cell-recess); transform: scale(1); }
+  }
+
+  .cell.drag-over {
+    background: rgba(253, 224, 71, 0.32);
+    box-shadow: inset 0 0 0 2px rgba(253, 224, 71, 0.85);
+  }
+
+  /* 统一木质活字方块 */
+  .tile {
+    width: 90%;
+    height: 90%;
+    border-radius: 7px;
+    background:
+      repeating-linear-gradient(90deg, rgba(138, 86, 36, 0.07) 0px, rgba(138, 86, 36, 0.07) 1px, transparent 1px, transparent 5px),
+      repeating-linear-gradient(90deg, rgba(255, 250, 240, 0.18) 0px, rgba(255, 250, 240, 0.18) 1px, transparent 1px, transparent 11px),
+      linear-gradient(180deg, var(--tile-top) 0%, var(--tile-bottom) 100%);
+    border: 1px solid #bd8649;
+    border-bottom: 4px solid var(--tile-lip);
+    box-shadow:
+      0 4px 8px rgba(48, 28, 12, 0.32),
+      inset 0 1px 0 rgba(255, 250, 240, 0.88),
+      inset 0 0 0 1.5px rgba(255, 242, 218, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: clamp(23px, 3.1vw, 37px);
+    font-weight: 500;
+    color: #4f3219;
+    text-shadow: 0 1px 0 rgba(255, 248, 232, 0.65);
+    cursor: grab;
+    position: relative;
+    padding: 2px;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    will-change: transform;
+  }
+
+  /* 合成后效果：同款木底 + 朱砂红加粗字 + 下方声调彩色拼音 */
+  .tile.is-crafted {
+    color: var(--cinnabar-red);
+    font-weight: 900;
+    -webkit-text-stroke: 0.4px #991b1b;
+    text-shadow: 0 1px 0 rgba(255, 248, 235, 0.75);
+  }
+
+  .tile-char {
+    line-height: 1.05;
+  }
+
+  .tile-pinyin {
+    font-family: var(--font-sans);
+    font-size: clamp(9.5px, 1.08vw, 12.5px);
+    font-weight: 800;
+    -webkit-text-stroke: 0;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    line-height: 1.05;
+    margin-top: 3px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+
+  .tile.is-crafted .tile-char {
+    font-size: clamp(20px, 2.65vw, 32px);
+  }
+
+  .tile.is-word .tile-char {
+    font-size: clamp(14px, 1.8vw, 23px);
+  }
+
+  .tile.is-idiom .tile-char {
+    font-size: clamp(11.5px, 1.35vw, 17px);
+    letter-spacing: -0.5px;
+  }
+
+  .tile.is-word .tile-pinyin,
+  .tile.is-idiom .tile-pinyin {
+    font-size: clamp(8.5px, 0.92vw, 10.5px);
+  }
+
+  .tile.anim-spawn {
+    animation: tileSpawn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes tileSpawn {
+    0% { opacity: 0; transform: scale(0.45) translateY(-10px); }
+    70% { opacity: 1; transform: scale(1.07); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .tile.anim-merge {
+    animation: tileMerge 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes tileMerge {
+    0% { transform: scale(0.65); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.9); }
+    45% { transform: scale(1.18); box-shadow: 0 0 22px 8px rgba(250, 204, 21, 0.65); }
+    100% { transform: scale(1); box-shadow: 0 4px 8px rgba(48, 28, 12, 0.32); }
+  }
+
+  .tile:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 7px 14px rgba(48, 28, 12, 0.38),
+      inset 0 1px 0 rgba(255, 250, 240, 0.94);
+  }
+
+  .tile:active {
+    cursor: grabbing;
+    transform: scale(0.96);
+  }
+
+  .tile.selected {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow:
+      0 0 0 2.5px #facc15,
+      0 10px 20px rgba(250, 204, 21, 0.45);
+    z-index: 6;
+  }
+
+  .tile.hint-glow {
+    box-shadow:
+      0 0 0 3px #10b981,
+      0 0 22px rgba(16, 185, 129, 0.85);
+    animation: hintBounce 0.9s infinite ease-in-out;
+  }
+
+  @keyframes hintBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .merge-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 12px;
+    border: 2px solid #fde047;
+    pointer-events: none;
+    animation: ringExpand 0.5s ease-out forwards;
+  }
+
+  @keyframes ringExpand {
+    from { opacity: 0.95; transform: scale(0.75); }
+    to { opacity: 0; transform: scale(1.45); }
+  }
+
+  /* ================= 右侧栏 ================= */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .draw-box {
+    background: var(--panel-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(34, 22, 12, 0.28);
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background 0.2s;
+  }
+
+  .draw-box:hover:not(.empty) {
+    transform: translateY(-2px);
+    border-color: rgba(250, 204, 21, 0.6);
+    background: rgba(76, 57, 42, 0.84);
+  }
+
+  .draw-box:active:not(.empty) {
+    transform: scale(0.97);
+  }
+
+  .draw-box.empty {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  .draw-wood-btn {
+    width: 66px;
+    height: 66px;
+    border-radius: 8px;
+    background:
+      repeating-linear-gradient(90deg, rgba(138, 86, 36, 0.07) 0px, rgba(138, 86, 36, 0.07) 1px, transparent 1px, transparent 5px),
+      linear-gradient(180deg, var(--tile-top) 0%, var(--tile-bottom) 100%);
+    border: 1px solid #bd8649;
+    border-bottom: 4px solid var(--tile-lip);
+    box-shadow: 0 4px 10px rgba(38, 22, 10, 0.35), inset 0 1px 0 rgba(255, 250, 240, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 900;
+    color: #2c1c10;
+    flex-shrink: 0;
+  }
+
+  .draw-meta h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fdf8f0;
+    letter-spacing: 0.5px;
+  }
+
+  .draw-meta p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #d6c8b8;
+  }
+
+  .compendium-box {
+    flex: 1;
+    background: var(--panel-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 22px rgba(34, 22, 12, 0.28);
+    min-height: 220px;
+  }
+
+  .compendium-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f3eadf;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .compendium-title span.count {
+    font-size: 13px;
+    font-weight: 400;
+    color: #cbbba8;
+  }
+
+  .compendium-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+    overflow-y: auto;
+    max-height: 250px;
+  }
+
+  .mini-wood-tile {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, var(--tile-top) 0%, var(--tile-bottom) 100%);
+    border: 1px solid #bd8649;
+    border-bottom: 3px solid var(--tile-lip);
+    color: var(--cinnabar-red);
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 900;
+    text-shadow: 0 1px 0 rgba(255, 248, 232, 0.65);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(38, 22, 10, 0.28);
+    cursor: pointer;
+    animation: tileSpawn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.15s ease;
+  }
+
+  .mini-wood-tile:hover {
+    transform: translateY(-2px) scale(1.06);
+  }
+
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .bottom-btn {
+    background: var(--panel-glass);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--panel-border);
+    color: #f3eadf;
+    padding: 10px 6px;
+    border-radius: 7px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.15s, border-color 0.18s;
+  }
+
+  .bottom-btn:hover {
+    background: rgba(78, 58, 43, 0.88);
+    border-color: rgba(255, 240, 220, 0.35);
+  }
+
+  .bottom-btn:active {
+    transform: scale(0.97);
+  }
+
+  .bottom-btn.accent {
+    color: #fde047;
+    border-color: rgba(250, 204, 21, 0.42);
+  }
+
+  .footer-note {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: rgba(243, 234, 223, 0.72);
+    padding: 0 4px;
+  }
+
+  .sound-toggle {
+    background: none;
+    border: none;
+    color: rgba(243, 234, 223, 0.85);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .sound-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* ================= 弹窗 ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(34, 24, 16, 0.66);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    background: #fcfaf6;
+    color: #2c221a;
+    width: 100%;
+    max-width: 560px;
+    border-radius: 12px;
+    padding: 24px 28px;
+    box-shadow: 0 22px 54px rgba(32, 20, 10, 0.52);
+    animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-box h2 {
+    margin: 0 0 14px;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 900;
+    text-align: center;
+    color: #5c371c;
+  }
+
+  .modal-box ol {
+    padding-left: 20px;
+    line-height: 1.85;
+    font-size: 14.5px;
+    margin: 0 0 20px;
+    color: #3f342b;
+  }
+
+  .modal-box code {
+    background: #f0e9df;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: #6b3b18;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .modal-btn {
+    background: #422916;
+    color: #fcfaf6;
+    border: none;
+    padding: 10px 26px;
+    border-radius: 7px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+
+  .modal-btn:hover { background: #59381f; transform: translateY(-1px); }
+  .modal-btn.secondary { background: #ebe4d9; color: #3d2817; }
+  .modal-btn.export { background: #237a57; color: #fff; }
+
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .preset-tag {
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid #d4c6b4;
+    background: #f3ede4;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-tag.active {
+    background: #422916;
+    color: #fff;
+    border-color: #422916;
+  }
+
+  .mode-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #4a3d31;
+    background: #f5efe6;
+    padding: 8px 12px;
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mode-row select {
+    border: 1px solid #cbbba8;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    background: #fff;
+    color: #2c221a;
+  }
+
+  textarea.simple-editor {
+    width: 100%;
+    height: 100px;
+    border: 1px solid #cbbba8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--font-kai);
+    font-size: 16px;
+    line-height: 1.6;
+    resize: vertical;
+    margin-bottom: 8px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .preview-box {
+    background: #f5efe6;
+    border: 1px solid #e2d7c8;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+    max-height: 125px;
+    overflow-y: auto;
+    font-size: 12.5px;
+    color: #4a3d31;
+    line-height: 1.7;
+  }
+
+  .preview-chip {
+    display: inline-block;
+    background: #fff;
+    border: 1px solid #d9cbb8;
+    border-radius: 5px;
+    padding: 2px 7px;
+    margin: 2px 4px 2px 0;
+    font-family: var(--font-serif);
+    font-weight: 700;
+  }
+
+  .toast-banner {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: rgba(46, 33, 23, 0.92);
+    color: #fdf8f0;
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    padding: 8px 20px;
+    border-radius: 99px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: 0 8px 22px rgba(32, 20, 10, 0.35);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .toast-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 940px) {
+    .top-bar, .workspace { grid-template-columns: 1fr; }
+    .orders-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="svg-defs" aria-hidden="true">
+  <defs>
+    <filter id="woodGrainFilter" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.16" numOctaves="3" seed="5" result="noise" />
+      <feColorMatrix type="matrix" values="
+        0.35 0 0 0 0.25
+        0.25 0 0 0 0.16
+        0.15 0 0 0 0.08
+        0    0 0 0.8 0" in="noise" result="coloredNoise" />
+    </filter>
+  </defs>
+</svg>
+
+<div class="toast-banner" id="toastBanner"></div>
+
+<div class="app-shell">
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <div class="brand-header">
+      <h1>字坊</h1>
+    </div>
+
+    <div class="orders-row" id="ordersRow"></div>
+
+    <div class="status-panel">
+      <div class="status-top">
+        <div class="coin-group">
+          <span class="coin-graphic"></span>
+          <span><span id="coinsVal">10</span> 两</span>
+        </div>
+        <div class="order-counter" id="orderCounter">订单 0/15</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主工作区 -->
+  <div class="workspace">
+    <div class="wood-tray">
+      <span class="corner-brass tl"></span>
+      <span class="corner-brass tr"></span>
+      <span class="corner-brass bl"></span>
+      <span class="corner-brass br"></span>
+
+      <div class="craft-banner" id="craftBanner">
+        <span class="new-badge">新</span>
+        <span class="craft-formula" id="craftFormula">女 + 子 = <strong>好</strong></span>
+        <span class="craft-banner-py" id="craftBannerPy"></span>
+      </div>
+
+      <div class="board-grid" id="boardGrid"></div>
+    </div>
+
+    <div class="side-panel">
+      <div class="draw-box" id="drawBox" role="button" tabindex="0">
+        <div class="draw-wood-btn">取</div>
+        <div class="draw-meta">
+          <h3 id="drawTitleText">取部件</h3>
+          <p id="deckRemainText">还剩 0 个</p>
+        </div>
+      </div>
+
+      <div class="compendium-box">
+        <div class="compendium-title">
+          <span>字谱</span>
+          <span class="count" id="compendiumCount">0 个</span>
+        </div>
+        <div class="compendium-grid" id="compendiumGrid"></div>
+      </div>
+
+      <div class="bottom-bar" id="bottomBar">
+        <button class="bottom-btn" onclick="WoodAudio.tap(); openModal('helpModal')">怎么玩</button>
+        <button class="bottom-btn" onclick="WoodAudio.place(); initGame()">重来</button>
+        <button class="bottom-btn accent" id="teacherBtn" onclick="WoodAudio.tap(); openModal('editorModal')">导入字词</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span>Chinese with Dora | Dora 老师</span>
+    <button class="sound-toggle" id="soundToggleBtn" onclick="toggleSound()">🔊 木块音效：开</button>
+  </div>
+</div>
+
+<!-- 怎么玩弹窗 -->
+<div class="modal-backdrop open" id="helpModal">
+  <div class="modal-box">
+    <h2>怎么玩</h2>
+    <ol>
+      <li>将一个偏旁或部件拖到另一个方块上（或依次点击），合成为<strong>朱砂红字带彩色声调拼音</strong>的汉字：<code>女 + 子 = 好</code></li>
+      <li>组词或成语订单需要先合成所需合体字，再与整字组合：<code>日 + 青 = 晴</code> → <code>晴 + 天 = 晴天</code></li>
+      <li>合成上方顾客订单所需的字词后，点击 <code>交</code>（或直接拖到订单卡上）交付赚取银两。</li>
+      <li>需要更多部件？点击右侧 <code>取部件</code>（或按空格键）。在 <code>封</code> 字格旁边成功合成即可解锁新格子。</li>
+    </ol>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="WoodAudio.merge(); closeModal('helpModal')">开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通关弹窗 -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal-box">
+    <h2>今日订单全部完成！</h2>
+    <p style="text-align:center; font-size:15px; line-height:1.8; color:#4a3d31;">
+      共赚得 <strong id="winCoins">0</strong> 两银子，解锁 <strong id="winChars">0</strong> 个汉字/词语。
+    </p>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="WoodAudio.merge(); closeModal('winModal'); initGame();">再来一轮（随机新词）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 教师极简字词导入与导出弹窗 -->
+<div class="modal-backdrop" id="editorModal">
+  <div class="modal-box" style="max-width:620px;">
+    <h2>导入本课字词</h2>
+    <div class="preset-row">
+      <button class="preset-tag active" onclick="loadPreset('defaultPool', this)">默认随机词库池（每轮随机15-18组）</button>
+      <button class="preset-tag" onclick="loadPreset('lesson1', this)">精简示例1：字词结合 (12组)</button>
+      <button class="preset-tag" onclick="loadPreset('radicals', this)">精简示例2：合体字部首 (12字)</button>
+      <button class="preset-tag" onclick="loadPreset('idioms', this)">精简示例3：成语接龙 (9组)</button>
+    </div>
+
+    <div class="mode-row">
+      <span><strong>双字词拆解方式：</strong></span>
+      <select id="splitModeSelect" onchange="updateImportPreview()">
+        <option value="random" selected>随机拆合体字（先拼偏旁成字，再合成词）</option>
+        <option value="all">能拆的合体字全拆偏旁（深度挑战）</option>
+        <option value="wordOnly">仅拆成单字（不拆偏旁）</option>
+      </select>
+    </div>
+
+    <p style="font-size:12.5px; color:#6b6259; margin:4px 0 6px;">
+      直接输入合体汉字、词语或四字成语（独体字会自动整字保留不误拆；自定义拆法可写 <code>薄=艹+溥</code>）：
+    </p>
+    <textarea class="simple-editor" id="simpleInput" oninput="updateImportPreview()"></textarea>
+
+    <div class="preview-box" id="importPreviewBox"></div>
+
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="WoodAudio.merge(); applyImport()">保存并随机开局</button>
+      <button class="modal-btn export" onclick="WoodAudio.deliver(); exportStudentHTML()">导出学生独立版 (.html)</button>
+      <button class="modal-btn secondary" onclick="WoodAudio.tap(); closeModal('editorModal')">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 低音沉闷实木碰撞音效合成器 ================= */
+const WoodAudio = (() => {
+  let ctx = null;
+  let muted = false;
+
+  function ensureCtx() {
+    try {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function triggerDullKnock(startFreq, endFreq, duration, volume, delay = 0) {
+    if (muted) return;
+    try {
+      const audioCtx = ensureCtx();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime + delay;
+
+      const osc = audioCtx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.026);
+
+      const subOsc = audioCtx.createOscillator();
+      subOsc.type = "triangle";
+      subOsc.frequency.setValueAtTime(startFreq * 1.48, now);
+      subOsc.frequency.exponentialRampToValueAtTime(endFreq * 1.35, now + 0.022);
+
+      const subGain = audioCtx.createGain();
+      subGain.gain.setValueAtTime(0.16, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.55);
+
+      const lpFilter = audioCtx.createBiquadFilter();
+      lpFilter.type = "lowpass";
+      lpFilter.frequency.setValueAtTime(410, now);
+      lpFilter.Q.value = 1.2;
+
+      const mainGain = audioCtx.createGain();
+      mainGain.gain.setValueAtTime(0.001, now);
+      mainGain.gain.linearRampToValueAtTime(volume, now + 0.005);
+      mainGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(lpFilter);
+      subOsc.connect(subGain);
+      subGain.connect(lpFilter);
+      lpFilter.connect(mainGain);
+      mainGain.connect(audioCtx.destination);
+
+      osc.start(now);
+      subOsc.start(now);
+      osc.stop(now + duration + 0.02);
+      subOsc.stop(now + duration + 0.02);
+    } catch (e) {}
+  }
+
+  return {
+    isMuted: () => muted,
+    setMuted: (val) => { muted = val; },
+    tap() { triggerDullKnock(235, 138, 0.085, 0.42); },
+    place() { triggerDullKnock(185, 102, 0.11, 0.52); },
+    draw() {
+      triggerDullKnock(205, 122, 0.085, 0.38, 0);
+      triggerDullKnock(240, 145, 0.095, 0.42, 0.085);
+    },
+    merge() {
+      triggerDullKnock(195, 115, 0.12, 0.48, 0);
+      triggerDullKnock(265, 168, 0.15, 0.5, 0.07);
+    },
+    deliver() {
+      triggerDullKnock(155, 82, 0.14, 0.58, 0);
+      triggerDullKnock(290, 190, 0.18, 0.44, 0.08);
+    },
+    unlock() {
+      triggerDullKnock(220, 140, 0.11, 0.4, 0);
+      triggerDullKnock(300, 200, 0.16, 0.42, 0.09);
+    },
+    knock() {
+      triggerDullKnock(145, 90, 0.08, 0.42, 0);
+      triggerDullKnock(130, 82, 0.09, 0.38, 0.085);
+    }
+  };
+})();
+
+function toggleSound() {
+  const next = !WoodAudio.isMuted();
+  WoodAudio.setMuted(next);
+  document.getElementById("soundToggleBtn").textContent = next ? "🔇 木块音效：关" : "🔊 木块音效：开";
+  if (!next) WoodAudio.tap();
+}
+
+/* ================= 声调彩色拼音渲染 ================= */
+function renderColoredPinyinHTML(pinyinStr) {
+  if (!pinyinStr) return "";
+  return pinyinStr.split(/\s+/).map(syl => {
+    let color = "#4b5563";
+    if (/[āēīōūǖĀĒĪŌŪǕ]/.test(syl)) color = "#1f2937";
+    else if (/[áéíóúǘÁÉÍÓÚǗ]/.test(syl)) color = "#15803d";
+    else if (/[ǎěǐǒǔǚǍĚǏǑǓǙ]/.test(syl)) color = "#7c3aed";
+    else if (/[àèìòùǜÀÈÌÒÙǛ]/.test(syl)) color = "#dc2626";
+    return `<span style="color:${color};">${syl}</span>`;
+  }).join(" ");
+}
+
+/* ================= 规范对外汉语字形拆解词库 =================
+   原则：
+   1. 独体字（如：天、水、开、飞、鸟、五、十、日、山、书、习、大、人、手、心、木、火、王、玉、羊、鱼、见、春、茶、师等）parts 置为空数组 []，绝不强行拆成错误部件；
+   2. 合体字严格使用实际部首变形（如 亻、氵、讠、忄、饣、钅、礻、衤、牜、犭、艹、宀、辶、冫、囗、耂、纟、⺈、龵、龸），绝不用独体字原型替代偏旁。
+*/
+const CHAR_DB = {
+  // ===== 独体字 / 整体字（仅提供读音，组词时整字出现，不拆分） =====
+  "一": { parts: [], py: "yī", words: "一心一意" },
+  "五": { parts: [], py: "wǔ", words: "五光十色" },
+  "十": { parts: [], py: "shí", words: "五光十色、十全十美" },
+  "大": { parts: [], py: "dà", words: "大雪纷飞、大家" },
+  "天": { parts: [], py: "tiān", words: "今天、晴天" },
+  "水": { parts: [], py: "shuǐ", words: "喝水、清水" },
+  "山": { parts: [], py: "shān", words: "山清水秀、高山" },
+  "日": { parts: [], py: "rì", words: "风和日丽、日子" },
+  "月": { parts: [], py: "yuè", words: "月亮、一月" },
+  "木": { parts: [], py: "mù", words: "木头、树木" },
+  "火": { parts: [], py: "huǒ", words: "火车、大火" },
+  "人": { parts: [], py: "rén", words: "好人、中国人" },
+  "口": { parts: [], py: "kǒu", words: "人口、门口" },
+  "手": { parts: [], py: "shǒu", words: "手机、洗手" },
+  "心": { parts: [], py: "xīn", words: "开心、爱心" },
+  "子": { parts: [], py: "zǐ", words: "儿子、饺子" },
+  "女": { parts: [], py: "nǚ", words: "女生、女儿" },
+  "门": { parts: [], py: "mén", words: "开门、门口" },
+  "开": { parts: [], py: "kāi", words: "开心、开门" },
+  "关": { parts: [], py: "guān", words: "关门、关心" },
+  "见": { parts: [], py: "jiàn", words: "再见、看见" },
+  "再": { parts: [], py: "zài", words: "再见、再次" },
+  "书": { parts: [], py: "shū", words: "看书、书本" },
+  "习": { parts: [], py: "xí", words: "学习、练习" },
+  "飞": { parts: [], py: "fēi", words: "大雪纷飞、飞机" },
+  "鸟": { parts: [], py: "niǎo", words: "鸟语花香、小鸟" },
+  "风": { parts: [], py: "fēng", words: "风和日丽、大风" },
+  "丽": { parts: [], py: "lì", words: "风和日丽、美丽" },
+  "师": { parts: [], py: "shī", words: "老师、师傅" },
+  "生": { parts: [], py: "shēng", words: "学生、生日" },
+  "友": { parts: [], py: "yǒu", words: "朋友、友好" },
+  "来": { parts: [], py: "lái", words: "进来、回来" },
+  "去": { parts: [], py: "qù", words: "回去、去年" },
+  "出": { parts: [], py: "chū", words: "出去、日出" },
+  "乐": { parts: [], py: "lè", words: "快乐、可乐" },
+  "中": { parts: [], py: "zhōng", words: "中国、中文" },
+  "春": { parts: [], py: "chūn", words: "春天、春暖花开" },
+  "茶": { parts: [], py: "chá", words: "喝茶、绿茶" },
+  "我": { parts: [], py: "wǒ", words: "我们、我的" },
+
+  // ===== 规范合体字（严格采用实际偏旁部首变形） =====
+  // 亻（单人旁）
+  "你": { parts: ["亻", "尔"], py: "nǐ", words: "你好、你们" },
+  "他": { parts: ["亻", "也"], py: "tā", words: "他们、他人" },
+  "们": { parts: ["亻", "门"], py: "men", words: "我们、你们" },
+  "休": { parts: ["亻", "木"], py: "xiū", words: "休息、午休" },
+  "住": { parts: ["亻", "主"], py: "zhù", words: "居住、住址" },
+  "作": { parts: ["亻", "乍"], py: "zuò", words: "工作、作业" },
+  "位": { parts: ["亻", "立"], py: "wèi", words: "一位、座位" },
+  "体": { parts: ["亻", "本"], py: "tǐ", words: "身体、体育" },
+
+  // 女（女字旁）
+  "好": { parts: ["女", "子"], py: "hǎo", words: "你好、好人" },
+  "她": { parts: ["女", "也"], py: "tā", words: "她们、她的" },
+  "妈": { parts: ["女", "马"], py: "mā", words: "妈妈、姑妈" },
+  "姐": { parts: ["女", "且"], py: "jiě", words: "姐姐、小姐" },
+  "妹": { parts: ["女", "未"], py: "mèi", words: "妹妹、姐妹" },
+  "奶": { parts: ["女", "乃"], py: "nǎi", words: "奶奶、牛奶" },
+  "姓": { parts: ["女", "生"], py: "xìng", words: "姓名、贵姓" },
+
+  // 氵（三点水）
+  "清": { parts: ["氵", "青"], py: "qīng", words: "清楚、清水" },
+  "河": { parts: ["氵", "可"], py: "hé", words: "河水、小河" },
+  "海": { parts: ["氵", "每"], py: "hǎi", words: "大海、海边" },
+  "湖": { parts: ["氵", "胡"], py: "hú", words: "湖水、西湖" },
+  "浩": { parts: ["氵", "告"], py: "hào", words: "浩大、浩瀚" },
+  "沸": { parts: ["氵", "弗"], py: "fèi", words: "沸腾、沸点" },
+  "漫": { parts: ["氵", "曼"], py: "màn", words: "漫长、浪漫" },
+  "渴": { parts: ["氵", "曷"], py: "kě", words: "口渴、解渴" },
+  "洗": { parts: ["氵", "先"], py: "xǐ", words: "洗手、洗衣服" },
+  "泳": { parts: ["氵", "永"], py: "yǒng", words: "游泳、泳池" },
+  "江": { parts: ["氵", "工"], py: "jiāng", words: "长江、江河" },
+
+  // 讠（言字旁）
+  "说": { parts: ["讠", "兑"], py: "shuō", words: "说话、说明" },
+  "读": { parts: ["讠", "卖"], py: "dú", words: "读书、朗读" },
+  "请": { parts: ["讠", "青"], py: "qǐng", words: "请坐、请问" },
+  "谢": { parts: ["讠", "射"], py: "xiè", words: "谢谢、感谢" },
+  "语": { parts: ["讠", "吾"], py: "yǔ", words: "汉语、语言" },
+  "话": { parts: ["讠", "舌"], py: "huà", words: "说话、电话" },
+  "课": { parts: ["讠", "果"], py: "kè", words: "上课、课本" },
+  "认": { parts: ["讠", "人"], py: "rèn", words: "认识、认真" },
+  "识": { parts: ["讠", "只"], py: "shí", words: "认识、知识" },
+  "词": { parts: ["讠", "司"], py: "cí", words: "词语、生词" },
+
+  // 忄（竖心旁）与 心（心字底）
+  "情": { parts: ["忄", "青"], py: "qíng", words: "心情、感情" },
+  "忙": { parts: ["忄", "亡"], py: "máng", words: "很忙、帮忙" },
+  "快": { parts: ["忄", "夬"], py: "kuài", words: "快乐、很快" },
+  "怕": { parts: ["忄", "白"], py: "pà", words: "害怕、不怕" },
+  "懂": { parts: ["忄", "董"], py: "dǒng", words: "听懂、看懂" },
+  "想": { parts: ["相", "心"], py: "xiǎng", words: "想念、想法" },
+  "息": { parts: ["自", "心"], py: "xī", words: "休息、消息" },
+  "意": { parts: ["音", "心"], py: "yì", words: "一心一意、意思" },
+  "忘": { parts: ["亡", "心"], py: "wàng", words: "忘记、难忘" },
+
+  // 饣（食字旁）与 钅（金字旁）
+  "饭": { parts: ["饣", "反"], py: "fàn", words: "吃饭、米饭" },
+  "饺": { parts: ["饣", "交"], py: "jiǎo", words: "饺子、水饺" },
+  "饿": { parts: ["饣", "我"], py: "è", words: "很饿、饥饿" },
+  "馆": { parts: ["饣", "官"], py: "guǎn", words: "图书馆、饭馆" },
+  "饮": { parts: ["饣", "欠"], py: "yǐn", words: "饮料、饮食" },
+  "钱": { parts: ["钅", "戋"], py: "qián", words: "花钱、钱包" },
+  "银": { parts: ["钅", "艮"], py: "yín", words: "银行、银两" },
+  "钟": { parts: ["钅", "中"], py: "zhōng", words: "分钟、钟表" },
+  "错": { parts: ["钅", "昔"], py: "cuò", words: "不错、错误" },
+
+  // 礻（示字旁）、衤（衣字旁）、牜（提牛旁）、犭（反犬旁）
+  "礼": { parts: ["礻", "乚"], py: "lǐ", words: "礼物、礼貌" },
+  "祝": { parts: ["礻", "兄"], py: "zhù", words: "祝福、庆祝" },
+  "福": { parts: ["礻", "畐"], py: "fú", words: "幸福、福气" },
+  "视": { parts: ["礻", "见"], py: "shì", words: "电视、近视" },
+  "衬": { parts: ["衤", "寸"], py: "chèn", words: "衬衫、衬托" },
+  "衫": { parts: ["衤", "彡"], py: "shān", words: "衬衫、毛衫" },
+  "物": { parts: ["牜", "勿"], py: "wù", words: "礼物、动物" },
+  "特": { parts: ["牜", "寺"], py: "tè", words: "特别、特色" },
+  "狗": { parts: ["犭", "句"], py: "gǒu", words: "小狗、热狗" },
+  "猫": { parts: ["犭", "苗"], py: "māo", words: "小猫、熊猫" },
+
+  // 艹（草字头）、宀（宝盖头）、辶（走之旁）、冫（两点水）、囗（国字框）
+  "花": { parts: ["艹", "化"], py: "huā", words: "花朵、开花" },
+  "草": { parts: ["艹", "早"], py: "cǎo", words: "小草、青草" },
+  "薄": { parts: ["艹", "溥"], py: "báo", words: "薄弱、薄膜" },
+  "菜": { parts: ["艹", "采"], py: "cài", words: "中国菜、青菜" },
+  "药": { parts: ["艹", "约"], py: "yào", words: "吃药、中药" },
+  "家": { parts: ["宀", "豕"], py: "jiā", words: "家人、回家" },
+  "客": { parts: ["宀", "各"], py: "kè", words: "客人、请客" },
+  "字": { parts: ["宀", "子"], py: "zì", words: "汉字、写字" },
+  "安": { parts: ["宀", "女"], py: "ān", words: "晚安、安全" },
+  "室": { parts: ["宀", "至"], py: "shì", words: "教室、卧室" },
+  "进": { parts: ["井", "辶"], py: "jìn", words: "进来、进步" },
+  "远": { parts: ["元", "辶"], py: "yuǎn", words: "很远、远方" },
+  "近": { parts: ["斤", "辶"], py: "jìn", words: "很近、最近" },
+  "送": { parts: ["关", "辶"], py: "sòng", words: "送给、欢送" },
+  "这": { parts: ["文", "辶"], py: "zhè", words: "这个、这里" },
+  "过": { parts: ["寸", "辶"], py: "guò", words: "过去、过年" },
+  "冷": { parts: ["冫", "令"], py: "lěng", words: "很冷、冷水" },
+  "凉": { parts: ["冫", "京"], py: "liáng", words: "凉快、清凉" },
+  "国": { parts: ["囗", "玉"], py: "guó", words: "中国、国家" },
+  "园": { parts: ["囗", "元"], py: "yuán", words: "公园、花园" },
+  "图": { parts: ["囗", "冬"], py: "tú", words: "图书馆、地图" },
+
+  // 日、木、口、门、禾、月、山、雨、其他规范部首变形（龵、耂、⺈、龸、纟）
+  "明": { parts: ["日", "月"], py: "míng", words: "明天、明白" },
+  "晴": { parts: ["日", "青"], py: "qíng", words: "晴天、放晴" },
+  "时": { parts: ["日", "寸"], py: "shí", words: "时间、小时" },
+  "晚": { parts: ["日", "免"], py: "wǎn", words: "晚上、晚安" },
+  "早": { parts: ["日", "十"], py: "zǎo", words: "早上、早安" },
+  "星": { parts: ["日", "生"], py: "xīng", words: "星期、星星" },
+  "暖": { parts: ["日", "爰"], py: "nuǎn", words: "春暖花开、温暖" },
+  "林": { parts: ["木", "木"], py: "lín", words: "树林、森林" },
+  "森": { parts: ["林", "木"], py: "sēn", words: "森林、阴森" },
+  "校": { parts: ["木", "交"], py: "xiào", words: "学校、校园" },
+  "杯": { parts: ["木", "不"], py: "bēi", words: "杯子、水杯" },
+  "椅": { parts: ["木", "奇"], py: "yǐ", words: "椅子、木椅" },
+  "树": { parts: ["木", "对"], py: "shù", words: "大树、树叶" },
+  "听": { parts: ["口", "斤"], py: "tīng", words: "听见、好听" },
+  "吃": { parts: ["口", "乞"], py: "chī", words: "吃饭、好吃" },
+  "喝": { parts: ["口", "曷"], py: "hē", words: "喝水、喝茶" },
+  "唱": { parts: ["口", "昌"], py: "chàng", words: "唱歌、合唱" },
+  "问": { parts: ["门", "口"], py: "wèn", words: "请问、问题" },
+  "间": { parts: ["门", "日"], py: "jiān", words: "房间、时间" },
+  "秋": { parts: ["禾", "火"], py: "qiū", words: "秋天、中秋" },
+  "香": { parts: ["禾", "日"], py: "xiāng", words: "很香、香蕉" },
+  "和": { parts: ["禾", "口"], py: "hé", words: "我和你、和平" },
+  "秀": { parts: ["禾", "乃"], py: "xiù", words: "山清水秀、优秀" },
+  "朋": { parts: ["月", "月"], py: "péng", words: "朋友、亲朋" },
+  "服": { parts: ["月", "殳"], py: "fú", words: "衣服、舒服" },
+  "期": { parts: ["其", "月"], py: "qī", words: "星期、日期" },
+  "看": { parts: ["龵", "目"], py: "kàn", words: "看见、看书" },
+  "老": { parts: ["耂", "匕"], py: "lǎo", words: "老师、老人" },
+  "色": { parts: ["⺈", "巴"], py: "sè", words: "五光十色、颜色" },
+  "学": { parts: ["龸", "子"], py: "xué", words: "学习、学生" },
+  "纷": { parts: ["纟", "分"], py: "fēn", words: "大雪纷飞、纷纷" },
+  "爸": { parts: ["父", "巴"], py: "bà", words: "爸爸、阿爸" },
+  "男": { parts: ["田", "力"], py: "nán", words: "男生、男人" },
+  "喜": { parts: ["吉", "豆"], py: "xǐ", words: "喜欢、喜事" },
+  "欢": { parts: ["又", "欠"], py: "huān", words: "喜欢、欢迎" },
+  "观": { parts: ["又", "见"], py: "guān", words: "坐井观天、观看" },
+  "歌": { parts: ["哥", "欠"], py: "gē", words: "唱歌、歌曲" },
+  "甜": { parts: ["舌", "甘"], py: "tián", words: "很甜、甜点" },
+  "鲜": { parts: ["鱼", "羊"], py: "xiān", words: "新鲜、海鲜" },
+  "美": { parts: ["羊", "大"], py: "měi", words: "美丽、美好" },
+  "新": { parts: ["亲", "斤"], py: "xīn", words: "新年、新鲜" },
+  "帮": { parts: ["邦", "巾"], py: "bāng", words: "帮忙、帮助" },
+  "楚": { parts: ["林", "疋"], py: "chǔ", words: "清楚、苦楚" },
+  "光": { parts: ["⺌", "兀"], py: "guāng", words: "五光十色、阳光" },
+  "坐": { parts: ["从", "土"], py: "zuò", words: "坐井观天、请坐" },
+  "崩": { parts: ["山", "朋"], py: "bēng", words: "山崩、崩溃" },
+  "霎": { parts: ["雨", "妾"], py: "shà", words: "霎时、一霎" },
+  "全": { parts: ["人", "王"], py: "quán", words: "十全十美、全部" }
+};
+
+const ROLES = ["书生要", "掌柜要", "老爷要", "客官要", "夫人要", "夫子要", "小童要", "小姐要", "先生要"];
+
+const SIMPLE_PRESETS = {
+  defaultPool: "你好 谢谢 喜欢 晴天 清水 朋友 休息 唱歌 吃饭 说话 认识 明天 晚安 家人 学习 老师 学校 好看 清楚 帮忙 礼物 喝茶 快乐 图书馆",
+  lesson1: "你好 谢谢 喜欢 晴天 朋友 休息 唱歌 吃饭 说话 明天 晚安 礼物",
+  radicals: "好 明 休 林 看 妈 爸 吃 喝 想 晴 清",
+  idioms: "五光十色 坐井观天 大雪纷飞 春暖花开 山清水秀 鸟语花香 风和日丽 一心一意 十全十美"
+};
+
+window.EMBEDDED_CONFIG = null;
+window.IS_STUDENT_EXPORT = false;
+
+const ROWS = 6;
+const COLS = 9;
+const INITIAL_SEALED = new Set([
+  "0,0", "0,1", "1,0",
+  "0,7", "0,8", "1,8",
+  "4,0", "5,0", "5,1",
+  "4,8", "5,7", "5,8"
+]);
+
+let orderRecipes = [];
+let allRecipeMap = new Map();
+let initialDeckPieces = [];
+
+let board = [];
+let sealedSet = new Set();
+let deck = [];
+let orderQueue = [];
+let activeOrders = [null, null, null];
+let completedCount = 0;
+let totalOrdersCount = 0;
+let coins = 10;
+let craftedMap = new Map();
+let selectedCell = null;
+let dragSource = null;
+
+let animMap = new Map();
+let unlockingCells = new Set();
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getPinyinForText(text) {
+  if (!text) return "";
+  if (CHAR_DB[text]?.py) return CHAR_DB[text].py;
+  return Array.from(text).map(ch => CHAR_DB[ch]?.py || "").filter(Boolean).join(" ");
+}
+
+function buildCurriculumFromSimpleInput(rawText, splitMode = "random", limitToRoundSize = true) {
+  const tokens = rawText
+    .split(/[\s,，、;；\n\r]+/)
+    .map(t => t.trim())
+    .filter(Boolean);
+
+  const validItems = [];
+  const customOverrides = new Map();
+  const unsupportedSingleChars = [];
+
+  tokens.forEach(tok => {
+    if (tok.includes("=") && tok.includes("+")) {
+      const [lhs, rhs] = tok.split("=").map(s => s.trim());
+      const parts = rhs.split("+").map(s => s.trim());
+      if (lhs && parts.length === 2 && parts[0] && parts[1]) {
+        customOverrides.set(lhs, parts);
+        validItems.push(lhs);
+      }
+    } else if (tok.length >= 1 && tok.length <= 4) {
+      validItems.push(tok);
+    }
+  });
+
+  const uniqueTokens = Array.from(new Set(validItems));
+
+  let selectedTokens = shuffle(uniqueTokens);
+  if (limitToRoundSize && selectedTokens.length > 15) {
+    const targetRoundSize = Math.min(selectedTokens.length, 15 + Math.floor(Math.random() * 4));
+    selectedTokens = selectedTokens.slice(0, targetRoundSize);
+  }
+
+  const orders = [];
+  const recipeMap = new Map();
+  const baseTiles = [];
+
+  function getCharParts(ch) {
+    if (customOverrides.has(ch)) return customOverrides.get(ch);
+    if (CHAR_DB[ch] && CHAR_DB[ch].parts && CHAR_DB[ch].parts.length === 2) return CHAR_DB[ch].parts;
+    return null;
+  }
+
+  function registerRecipe(target, a, b, py, words, isFinalOrder, roleIdx) {
+    const rec = {
+      target,
+      a,
+      b,
+      pinyin: py || getPinyinForText(target),
+      words: words || target,
+      role: ROLES[roleIdx % ROLES.length]
+    };
+    recipeMap.set(`${a}|${b}`, rec);
+    recipeMap.set(`${b}|${a}`, rec);
+    if (isFinalOrder) {
+      orders.push(rec);
+    }
+    return rec;
+  }
+
+  selectedTokens.forEach((word, idx) => {
+    if (word.length === 1) {
+      const parts = getCharParts(word);
+      const info = CHAR_DB[word] || {};
+      if (parts) {
+        registerRecipe(word, parts[0], parts[1], info.py || "", info.words || word, true, idx);
+        baseTiles.push(parts[0], parts[1]);
+      } else {
+        unsupportedSingleChars.push(word);
+      }
+    } else if (word.length === 2) {
+      const c1 = word[0];
+      const c2 = word[1];
+      const p1 = getCharParts(c1);
+      const p2 = getCharParts(c2);
+      const info1 = CHAR_DB[c1] || {};
+      const info2 = CHAR_DB[c2] || {};
+      const wordPinyin = [info1.py, info2.py].filter(Boolean).join(" ");
+
+      registerRecipe(word, c1, c2, wordPinyin, `词语：${word}`, true, idx);
+
+      let splitFirst = false;
+      let splitSecond = false;
+
+      if (splitMode === "all") {
+        splitFirst = Boolean(p1);
+        splitSecond = Boolean(p2);
+      } else if (splitMode === "random") {
+        if (p1 && p2) {
+          if (Math.random() < 0.5) splitFirst = true;
+          else splitSecond = true;
+        } else if (p1) {
+          splitFirst = true;
+        } else if (p2) {
+          splitSecond = true;
+        }
+      }
+
+      if (splitFirst && p1) {
+        registerRecipe(c1, p1[0], p1[1], info1.py || "", info1.words || c1, false, idx);
+        baseTiles.push(p1[0], p1[1]);
+      } else {
+        baseTiles.push(c1);
+      }
+
+      if (splitSecond && p2) {
+        registerRecipe(c2, p2[0], p2[1], info2.py || "", info2.words || c2, false, idx);
+        baseTiles.push(p2[0], p2[1]);
+      } else {
+        baseTiles.push(c2);
+      }
+    } else if (word.length === 3) {
+      const c1 = word[0], c2 = word[1], c3 = word[2];
+      const w2 = c1 + c2;
+      registerRecipe(w2, c1, c2, getPinyinForText(w2), w2, false, idx);
+      registerRecipe(word, w2, c3, getPinyinForText(word), `词语：${word}`, true, idx);
+
+      const candidates = [c1, c2, c3].filter(ch => Boolean(getCharParts(ch)));
+      const pickSplit = candidates.length > 0 ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+      [c1, c2, c3].forEach(ch => {
+        const p = getCharParts(ch);
+        if (ch === pickSplit && p) {
+          registerRecipe(ch, p[0], p[1], getPinyinForText(ch), ch, false, idx);
+          baseTiles.push(p[0], p[1]);
+        } else {
+          baseTiles.push(ch);
+        }
+      });
+    } else if (word.length === 4) {
+      const c1 = word[0], c2 = word[1], c3 = word[2], c4 = word[3];
+      const w2 = c1 + c2;
+      const w3 = w2 + c3;
+      const fullPy = getPinyinForText(word);
+
+      registerRecipe(w2, c1, c2, getPinyinForText(w2), w2, false, idx);
+      registerRecipe(w3, w2, c3, getPinyinForText(w3), w3, false, idx);
+      registerRecipe(word, w3, c4, fullPy, `成语：${word}`, true, idx);
+
+      const candidates = [c1, c2, c3, c4].filter(ch => Boolean(getCharParts(ch)));
+      const pickSplit = candidates.length > 0 ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+
+      [c1, c2, c3, c4].forEach(ch => {
+        const p = getCharParts(ch);
+        if (ch === pickSplit && p) {
+          registerRecipe(ch, p[0], p[1], getPinyinForText(ch), ch, false, idx);
+          baseTiles.push(p[0], p[1]);
+        } else {
+          baseTiles.push(ch);
+        }
+      });
+    }
+  });
+
+  return { orders, recipeMap, baseTiles, totalPoolSize: uniqueTokens.length, unsupportedSingleChars };
+}
+
+function updateImportPreview() {
+  const raw = document.getElementById("simpleInput").value;
+  const mode = document.getElementById("splitModeSelect").value;
+  const built = buildCurriculumFromSimpleInput(raw, mode, true);
+  const box = document.getElementById("importPreviewBox");
+
+  if (built.orders.length === 0) {
+    const warn = built.unsupportedSingleChars.length > 0
+      ? `「${built.unsupportedSingleChars.join("、")}」为独体字或未收录合体字，合体字可按 <code>字=偏旁+部件</code> 指定`
+      : "请输入至少 1 个合体汉字、词语或四字成语";
+    box.innerHTML = `<span style='color:#b3241e;'>${warn}</span>`;
+    return;
+  }
+
+  const lines = built.orders.map(ord => {
+    if (ord.target.length === 1) {
+      return `<span class="preview-chip">${ord.a} + ${ord.b} → ${ord.target}</span>`;
+    } else if (ord.target.length >= 3) {
+      return `<span class="preview-chip">${ord.target[0]}+${ord.target[1]} → … → ${ord.target}</span>`;
+    } else {
+      let step1Hint = "";
+      for (const rec of built.recipeMap.values()) {
+        if (rec.target === ord.a) step1Hint += `(${rec.a}+${rec.b}→${ord.a}) `;
+        if (rec.target === ord.b) step1Hint += `(${rec.a}+${rec.b}→${ord.b}) `;
+      }
+      return `<span class="preview-chip">${step1Hint}${ord.a} + ${ord.b} → ${ord.target}</span>`;
+    }
+  });
+
+  const poolNote = built.totalPoolSize > 15
+    ? `词库共 ${built.totalPoolSize} 组，本轮随机抽取 <strong>${built.orders.length} 组</strong>：`
+    : `本轮共 <strong>${built.orders.length} 组</strong>订单：`;
+
+  box.innerHTML = `${poolNote}<br/>` + lines.join(" ");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastBanner");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function showCraftBanner(partA, partB, target, pinyin) {
+  const banner = document.getElementById("craftBanner");
+  document.getElementById("craftFormula").innerHTML = `${partA} + ${partB} = <strong>${target}</strong>`;
+  document.getElementById("craftBannerPy").innerHTML = renderColoredPinyinHTML(pinyin);
+  banner.classList.add("show");
+  clearTimeout(banner._t);
+  banner._t = setTimeout(() => banner.classList.remove("show"), 2400);
+}
+
+function initGame() {
+  const raw = document.getElementById("simpleInput").value || SIMPLE_PRESETS.defaultPool;
+  const mode = document.getElementById("splitModeSelect").value || "random";
+  const built = buildCurriculumFromSimpleInput(raw, mode, true);
+
+  if (built.orders.length === 0) {
+    showToast("当前词库无可拆解字词，请检查导入设置");
+    return;
+  }
+
+  orderRecipes = built.orders;
+  allRecipeMap = built.recipeMap;
+  initialDeckPieces = built.baseTiles;
+
+  sealedSet = new Set(INITIAL_SEALED);
+  board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+  coins = 10;
+  completedCount = 0;
+  craftedMap = new Map();
+  selectedCell = null;
+  animMap.clear();
+  unlockingCells.clear();
+
+  const rawDeck = [...initialDeckPieces];
+  const extraCount = Math.max(4, Math.floor(initialDeckPieces.length * 0.25));
+  for (let i = 0; i < extraCount; i++) {
+    rawDeck.push(initialDeckPieces[i % initialDeckPieces.length]);
+  }
+  deck = shuffle(rawDeck);
+
+  orderQueue = shuffle(orderRecipes);
+  totalOrdersCount = orderQueue.length;
+  activeOrders = [
+    orderQueue.shift() || null,
+    orderQueue.shift() || null,
+    orderQueue.shift() || null
+  ];
+
+  const centerSlots = [
+    { r: 2, c: 2 }, { r: 2, c: 3 }, { r: 2, c: 4 }, { r: 2, c: 5 },
+    { r: 3, c: 2 }, { r: 3, c: 3 }, { r: 3, c: 4 }, { r: 3, c: 5 }
+  ];
+  spawnToSpecificCells(centerSlots, 8);
+  renderAll();
+}
+
+function getEmptyUnlockedCells() {
+  const empty = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (!sealedSet.has(`${r},${c}`) && !board[r][c]) {
+        empty.push({ r, c });
+      }
+    }
+  }
+  return empty;
+}
+
+function getNeededDeckPiecesForActiveOrders() {
+  const needed = [];
+  function collectBase(symbol) {
+    let subRecipe = null;
+    for (const rec of allRecipeMap.values()) {
+      if (rec.target === symbol) {
+        subRecipe = rec;
+        break;
+      }
+    }
+    if (subRecipe) {
+      needed.push(subRecipe.a, subRecipe.b);
+      collectBase(subRecipe.a);
+      collectBase(subRecipe.b);
+    } else {
+      needed.push(symbol);
+    }
+  }
+
+  activeOrders.forEach(ord => {
+    if (ord) {
+      collectBase(ord.a);
+      collectBase(ord.b);
+    }
+  });
+  return needed;
+}
+
+function pickSmartPieceFromDeck() {
+  if (deck.length === 0) return null;
+  const needed = getNeededDeckPiecesForActiveOrders();
+
+  let idx = -1;
+  if (needed.length > 0 && Math.random() < 0.82) {
+    idx = deck.findIndex(p => needed.includes(p));
+  }
+  if (idx === -1) idx = 0;
+  return deck.splice(idx, 1)[0];
+}
+
+function spawnToSpecificCells(cells, maxCount) {
+  let count = 0;
+  for (const cell of cells) {
+    if (count >= maxCount || deck.length === 0) break;
+    if (sealedSet.has(`${cell.r},${cell.c}`) || board[cell.r][cell.c]) continue;
+    const text = pickSmartPieceFromDeck();
+    if (!text) break;
+    board[cell.r][cell.c] = { text, isCrafted: false, pinyin: "" };
+    animMap.set(`${cell.r},${cell.c}`, "spawn");
+    count++;
+  }
+  return count;
+}
+
+function handleDrawClick() {
+  const empty = getEmptyUnlockedCells();
+  if (empty.length === 0) {
+    WoodAudio.knock();
+    showToast("棋盘已满，请先合成或交付订单");
+    return;
+  }
+
+  if (deck.length === 0) {
+    const hasPendingOrders = activeOrders.some(Boolean) || orderQueue.length > 0;
+    if (!hasPendingOrders) {
+      WoodAudio.knock();
+      showToast("所有订单部件已全部取完");
+      return;
+    }
+    const refill = getNeededDeckPiecesForActiveOrders();
+    const fallbackPool = refill.length > 0 ? refill : initialDeckPieces;
+    if (fallbackPool.length === 0) {
+      WoodAudio.knock();
+      showToast("没有可补充的部件");
+      return;
+    }
+    deck = shuffle(fallbackPool).slice(0, Math.max(4, fallbackPool.length));
+    showToast("已为你补充一批新部件！");
+  }
+
+  empty.sort((a, b) => {
+    const da = Math.abs(a.r - 2.5) + Math.abs(a.c - 4);
+    const db = Math.abs(b.r - 2.5) + Math.abs(b.c - 4);
+    return da - db + (Math.random() - 0.5) * 2;
+  });
+
+  const spawned = spawnToSpecificCells(empty, 2);
+  if (spawned > 0) {
+    WoodAudio.draw();
+    selectedCell = null;
+    renderAll();
+  }
+}
+
+function tryMergeOrMove(r1, c1, r2, c2) {
+  if (r1 === r2 && c1 === c2) return;
+  if (sealedSet.has(`${r2},${c2}`)) {
+    WoodAudio.knock();
+    return;
+  }
+
+  const src = board[r1][c1];
+  const dst = board[r2][c2];
+  if (!src) return;
+
+  if (!dst) {
+    board[r2][c2] = src;
+    board[r1][c1] = null;
+    selectedCell = null;
+    WoodAudio.place();
+    renderAll();
+    return;
+  }
+
+  const match = allRecipeMap.get(`${src.text}|${dst.text}`);
+  if (match) {
+    const py = match.pinyin || getPinyinForText(match.target);
+    board[r2][c2] = { text: match.target, isCrafted: true, pinyin: py };
+    board[r1][c1] = null;
+    craftedMap.set(match.target, py);
+    selectedCell = null;
+    animMap.set(`${r2},${c2}`, "merge");
+    WoodAudio.merge();
+    showCraftBanner(src.text, dst.text, match.target, py);
+    unlockAdjacentSealed(r2, c2);
+    renderAll();
+  } else {
+    WoodAudio.knock();
+    showToast(`「${src.text}」与「${dst.text}」无法合成`);
+    selectedCell = { r: r2, c: c2 };
+    renderBoard();
+  }
+}
+
+function unlockAdjacentSealed(r, c) {
+  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+  let unlocked = 0;
+  dirs.forEach(([dr, dc]) => {
+    const key = `${r + dr},${c + dc}`;
+    if (sealedSet.has(key)) {
+      sealedSet.delete(key);
+      unlockingCells.add(key);
+      unlocked++;
+    }
+  });
+  if (unlocked > 0) {
+    setTimeout(() => WoodAudio.unlock(), 130);
+    setTimeout(() => showToast(`解锁了 ${unlocked} 个封印格`), 420);
+  }
+}
+
+function findCharOnBoard(targetText) {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (board[r][c] && board[r][c].text === targetText) {
+        return { r, c };
+      }
+    }
+  }
+  return null;
+}
+
+function submitOrder(idx) {
+  const ord = activeOrders[idx];
+  if (!ord) return;
+  const pos = findCharOnBoard(ord.target);
+  if (!pos) {
+    WoodAudio.knock();
+    showToast(`棋盘上还没有「${ord.target}」`);
+    return;
+  }
+
+  const cardEl = document.querySelectorAll(".order-card")[idx];
+  if (cardEl) cardEl.classList.add("delivering");
+
+  WoodAudio.deliver();
+  board[pos.r][pos.c] = null;
+  coins += 20;
+  completedCount++;
+  selectedCell = null;
+  showToast(`交付「${ord.target}」成功！+20 两`);
+
+  setTimeout(() => {
+    activeOrders[idx] = orderQueue.shift() || null;
+    renderAll();
+
+    if (completedCount >= totalOrdersCount) {
+      document.getElementById("winCoins").textContent = coins;
+      document.getElementById("winChars").textContent = craftedMap.size;
+      setTimeout(() => openModal("winModal"), 300);
+    }
+  }, 240);
+}
+
+function findFirstUnbuiltStep(targetSym) {
+  if (findCharOnBoard(targetSym)) return null;
+  for (const rec of allRecipeMap.values()) {
+    if (rec.target === targetSym) {
+      const subA = findFirstUnbuiltStep(rec.a);
+      if (subA) return subA;
+      const subB = findFirstUnbuiltStep(rec.b);
+      if (subB) return subB;
+      return rec;
+    }
+  }
+  return null;
+}
+
+function useHint(idx) {
+  const ord = activeOrders[idx];
+  if (!ord) return;
+  if (coins < 5) {
+    WoodAudio.knock();
+    showToast("银两不足 5 两");
+    return;
+  }
+
+  document.querySelectorAll(".tile.hint-glow").forEach(el => el.classList.remove("hint-glow"));
+
+  const readyPos = findCharOnBoard(ord.target);
+  if (readyPos) {
+    coins -= 5;
+    WoodAudio.tap();
+    renderStatus();
+    highlightTile(readyPos.r, readyPos.c);
+    showToast(`「${ord.target}」已在棋盘上，点击「交」即可`);
+    return;
+  }
+
+  const targetStep = findFirstUnbuiltStep(ord.target) || ord;
+
+  let posA = findCharOnBoard(targetStep.a);
+  let posB = null;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (board[r][c] && board[r][c].text === targetStep.b) {
+        if (!posA || posA.r !== r || posA.c !== c) {
+          posB = { r, c };
+          break;
+        }
+      }
+    }
+    if (posB) break;
+  }
+
+  const empty = getEmptyUnlockedCells();
+  if (!posA && empty.length > 0) {
+    const dIdx = deck.indexOf(targetStep.a);
+    if (dIdx !== -1) deck.splice(dIdx, 1);
+    const cell = empty.shift();
+    board[cell.r][cell.c] = { text: targetStep.a, isCrafted: false, pinyin: "" };
+    animMap.set(`${cell.r},${cell.c}`, "spawn");
+    posA = cell;
+  }
+  if (!posB && empty.length > 0) {
+    const dIdx = deck.indexOf(targetStep.b);
+    if (dIdx !== -1) deck.splice(dIdx, 1);
+    const cell = empty.shift();
+    board[cell.r][cell.c] = { text: targetStep.b, isCrafted: false, pinyin: "" };
+    animMap.set(`${cell.r},${cell.c}`, "spawn");
+    posB = cell;
+  }
+
+  coins -= 5;
+  WoodAudio.draw();
+  renderAll();
+  if (posA) highlightTile(posA.r, posA.c);
+  if (posB) highlightTile(posB.r, posB.c);
+  showToast(`提示：${targetStep.a} + ${targetStep.b} = ${targetStep.target}`);
+}
+
+function highlightTile(r, c) {
+  const tile = document.querySelector(`.cell[data-r="${r}"][data-c="${c}"] .tile`);
+  if (tile) tile.classList.add("hint-glow");
+}
+
+function renderAll() {
+  renderOrders();
+  renderBoard();
+  renderStatus();
+  renderCompendium();
+  animMap.clear();
+  unlockingCells.clear();
+}
+
+function renderStatus() {
+  document.getElementById("coinsVal").textContent = coins;
+  document.getElementById("orderCounter").textContent = `订单 ${completedCount}/${totalOrdersCount}`;
+  const pct = totalOrdersCount ? (completedCount / totalOrdersCount) * 100 : 0;
+  document.getElementById("progressFill").style.width = `${pct}%`;
+
+  const drawBox = document.getElementById("drawBox");
+  const titleEl = document.getElementById("drawTitleText");
+  const remainEl = document.getElementById("deckRemainText");
+  const hasPendingOrders = activeOrders.some(Boolean) || orderQueue.length > 0;
+
+  if (deck.length > 0) {
+    titleEl.textContent = "取部件";
+    remainEl.textContent = `还剩 ${deck.length} 个`;
+    drawBox.classList.remove("empty");
+  } else if (hasPendingOrders) {
+    titleEl.textContent = "补充部件";
+    remainEl.textContent = "点击免费补充";
+    drawBox.classList.remove("empty");
+  } else {
+    titleEl.textContent = "取部件";
+    remainEl.textContent = "已全部完成";
+    drawBox.classList.add("empty");
+  }
+}
+
+function renderOrders() {
+  const row = document.getElementById("ordersRow");
+  row.innerHTML = "";
+
+  activeOrders.forEach((ord, idx) => {
+    const card = document.createElement("div");
+    if (!ord) {
+      card.className = "order-card empty-order";
+      card.textContent = "暂无新订单";
+      row.appendChild(card);
+      return;
+    }
+
+    const isReady = Boolean(findCharOnBoard(ord.target));
+    card.className = `order-card ${isReady ? "ready" : ""}`;
+
+    card.ondragover = e => e.preventDefault();
+    card.ondrop = e => {
+      e.preventDefault();
+      if (dragSource) {
+        const piece = board[dragSource.r][dragSource.c];
+        if (piece && piece.text === ord.target) {
+          submitOrder(idx);
+        }
+      }
+    };
+
+    const lenClass = ord.target.length >= 4 ? "idiom-mode" : (ord.target.length > 1 ? "word-mode" : "");
+    card.innerHTML = `
+      <div class="order-role">${ord.role}</div>
+      <div class="order-center">
+        <div class="order-target ${lenClass}">${ord.target}</div>
+        <div class="order-pinyin">${renderColoredPinyinHTML(ord.pinyin)}</div>
+        <div class="order-words" title="${ord.words}">${ord.words}</div>
+      </div>
+      <div class="order-right">
+        <span class="reward-label">+20 两</span>
+        <button class="stamp-btn ${isReady ? "active" : ""}" onclick="submitOrder(${idx})">交</button>
+        <button class="hint-link" onclick="useHint(${idx})">提示 · 5两</button>
+      </div>
+    `;
+    row.appendChild(card);
+  });
+}
+
+function renderBoard() {
+  const grid = document.getElementById("boardGrid");
+  grid.innerHTML = "";
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const key = `${r},${c}`;
+      const cell = document.createElement("div");
+      const isSealed = sealedSet.has(key);
+      const isUnlocking = unlockingCells.has(key);
+      cell.className = `cell ${isSealed ? "sealed" : ""} ${isUnlocking ? "unlocking" : ""}`;
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+
+      if (!isSealed) {
+        cell.ondragover = e => {
+          e.preventDefault();
+          cell.classList.add("drag-over");
+        };
+        cell.ondragleave = () => cell.classList.remove("drag-over");
+        cell.ondrop = e => {
+          e.preventDefault();
+          cell.classList.remove("drag-over");
+          if (dragSource) {
+            tryMergeOrMove(dragSource.r, dragSource.c, r, c);
+            dragSource = null;
+          }
+        };
+
+        cell.onclick = () => {
+          const clickedPiece = board[r][c];
+          if (!selectedCell) {
+            if (clickedPiece) {
+              selectedCell = { r, c };
+              WoodAudio.tap();
+              renderBoard();
+            }
+          } else {
+            if (selectedCell.r === r && selectedCell.c === c) {
+              selectedCell = null;
+              WoodAudio.tap();
+              renderBoard();
+            } else {
+              tryMergeOrMove(selectedCell.r, selectedCell.c, r, c);
+            }
+          }
+        };
+      }
+
+      const piece = board[r][c];
+      if (piece) {
+        const tile = document.createElement("div");
+        const isSelected = selectedCell && selectedCell.r === r && selectedCell.c === c;
+        const animType = animMap.get(key);
+        const lenClass = piece.text.length >= 4 ? "is-idiom" : (piece.text.length > 1 ? "is-word" : "");
+
+        tile.className = [
+          "tile",
+          piece.isCrafted ? "is-crafted" : "",
+          lenClass,
+          isSelected ? "selected" : "",
+          animType === "spawn" ? "anim-spawn" : "",
+          animType === "merge" ? "anim-merge" : ""
+        ].filter(Boolean).join(" ");
+
+        tile.draggable = true;
+
+        const charSpan = document.createElement("span");
+        charSpan.className = "tile-char";
+        charSpan.textContent = piece.text;
+        tile.appendChild(charSpan);
+
+        if (piece.isCrafted && piece.pinyin) {
+          const pySpan = document.createElement("span");
+          pySpan.className = "tile-pinyin";
+          pySpan.innerHTML = renderColoredPinyinHTML(piece.pinyin);
+          tile.appendChild(pySpan);
+        }
+
+        if (animType === "merge") {
+          const ring = document.createElement("span");
+          ring.className = "merge-ring";
+          tile.appendChild(ring);
+        }
+
+        tile.ondragstart = () => {
+          dragSource = { r, c };
+          selectedCell = { r, c };
+          WoodAudio.tap();
+        };
+        tile.ondragend = () => { dragSource = null; };
+
+        cell.appendChild(tile);
+      }
+
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function renderCompendium() {
+  const grid = document.getElementById("compendiumGrid");
+  grid.innerHTML = "";
+  document.getElementById("compendiumCount").textContent = `${craftedMap.size} 个`;
+
+  craftedMap.forEach((py, ch) => {
+    const tag = document.createElement("div");
+    tag.className = "mini-wood-tile";
+    tag.textContent = ch;
+    tag.title = py || ch;
+    tag.onclick = () => WoodAudio.tap();
+    grid.appendChild(tag);
+  });
+}
+
+function openModal(id) {
+  if (id === "editorModal") updateImportPreview();
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function loadPreset(key, btnEl) {
+  WoodAudio.tap();
+  document.getElementById("simpleInput").value = SIMPLE_PRESETS[key];
+  document.querySelectorAll(".preset-tag").forEach(p => p.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  updateImportPreview();
+}
+
+function applyImport() {
+  closeModal("editorModal");
+  initGame();
+  showToast(`已生成本轮 ${totalOrdersCount} 组随机订单`);
+}
+
+function exportStudentHTML() {
+  const currentInput = document.getElementById("simpleInput").value;
+  const currentMode = document.getElementById("splitModeSelect").value;
+  let htmlSource = document.documentElement.outerHTML;
+  const payload = JSON.stringify({ words: currentInput, mode: currentMode });
+
+  htmlSource = htmlSource
+    .replace("window.EMBEDDED_CONFIG = null;", `window.EMBEDDED_CONFIG = ${payload};`)
+    .replace("window.IS_STUDENT_EXPORT = false;", "window.IS_STUDENT_EXPORT = true;");
+
+  const blob = new Blob(["<!DOCTYPE html>\n" + htmlSource], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "字坊_互动练习_ChineseWithDora.html";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("学生独立版网页已导出");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const inputEl = document.getElementById("simpleInput");
+  const modeEl = document.getElementById("splitModeSelect");
+  const drawBox = document.getElementById("drawBox");
+
+  if (drawBox) {
+    drawBox.addEventListener("click", handleDrawClick);
+    drawBox.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleDrawClick();
+      }
+    });
+  }
+
+  window.addEventListener("keydown", e => {
+    if (e.code === "Space" && !document.querySelector(".modal-backdrop.open")) {
+      if (document.activeElement?.tagName !== "TEXTAREA" && document.activeElement?.tagName !== "INPUT") {
+        e.preventDefault();
+        handleDrawClick();
+      }
+    }
+  });
+
+  if (window.EMBEDDED_CONFIG) {
+    inputEl.value = window.EMBEDDED_CONFIG.words;
+    modeEl.value = window.EMBEDDED_CONFIG.mode || "random";
+  } else {
+    inputEl.value = SIMPLE_PRESETS.defaultPool;
+  }
+
+  if (window.IS_STUDENT_EXPORT) {
+    const tBtn = document.getElementById("teacherBtn");
+    if (tBtn) tBtn.style.display = "none";
+    document.getElementById("bottomBar").style.gridTemplateColumns = "repeat(2, 1fr)";
+  }
+
+  initGame();
+});
+</script>
+</body>
+</html>

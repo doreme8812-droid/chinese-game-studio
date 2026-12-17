@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinese with Dora - Classifier Master</title>
+<style>
+    :root {
+        --bg-gradient:
+            radial-gradient(ellipse at 12% 18%, rgba(232,234,255,0.95) 0%, transparent 55%),
+            radial-gradient(ellipse at 88% 78%, rgba(234,247,255,0.95) 0%, transparent 55%),
+            radial-gradient(ellipse at 50% 108%, rgba(232,234,255,0.85) 0%, transparent 60%),
+            #EAF7FF;
+        --card-bg: rgba(255, 255, 255, 0.92);
+        --text-main: #1F2E80;
+        --text-sub: #6B74A8;
+        --primary: #4D6EF7;
+        --primary-light: #8AA2FF;
+        --accent: #FF6B81;
+        --success: #00DF89;
+        --shadow-soft: 0 20px 44px rgba(31,46,128,0.08);
+        --radius-lg: 28px;
+        --radius-md: 16px;
+    }
+
+    body {
+        font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+        background: var(--bg-gradient);
+        display: flex; justify-content: center; align-items: center;
+        height: 100vh; margin: 0; user-select: none; overflow: hidden;
+    }
+
+    .app-container {
+        background: var(--card-bg); backdrop-filter: blur(12px); border: none;
+        width: 100%; max-width: 440px; height: 90vh; max-height: 850px;
+        border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);
+        position: relative; display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    .hidden { display: none !important; }
+    
+    .menu-screen { padding: 40px 30px; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;}
+    .brand-title { text-align: center; margin-bottom: 40px; }
+    .brand-title h1 { margin: 0; font-size: 28px; color: var(--text-main); font-weight: 800; letter-spacing: 1px;}
+    .brand-title p { margin: 8px 0 0; color: var(--text-sub); font-size: 14px; }
+
+    .step-title { font-size: 20px; font-weight: bold; color: var(--text-main); margin-bottom: 20px; text-align: center;}
+    .step-title .en { display: block; font-size: 14px; color: var(--text-sub); font-weight: normal; margin-top: 4px;}
+
+    .option-btn {
+        background: rgba(255,255,255,0.92); border: none; border-radius: var(--radius-md);
+        padding: 18px; margin-bottom: 14px; text-align: center; cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        box-shadow: 0 8px 20px rgba(31,46,128,0.06);
+    }
+    .option-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,46,128,0.10); }
+    .option-btn.active { background: rgba(77,110,247,0.10); box-shadow: 0 10px 24px rgba(77,110,247,0.16); }
+    .option-btn .zh { font-size: 18px; font-weight: bold; color: var(--text-main); font-family: 'LXGW WenKai', 'KaiTi', serif; }
+    .option-btn .en { font-size: 13px; color: var(--text-sub); margin-top: 4px; }
+
+    .action-btn {
+        margin-top: auto; width: 100%; background: linear-gradient(135deg, #4D6EF7, #6C8BFF); color: white; border: none;
+        padding: 18px; border-radius: 999px; font-size: 18px; font-weight: bold;
+        cursor: pointer; transition: all 0.2s; box-shadow: 0 12px 26px rgba(77,110,247,0.30);
+    }
+    .action-btn:active { transform: translateY(2px); box-shadow: 0 6px 14px rgba(77,110,247,0.22); }
+
+    .game-header {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 20px 24px 12px; background: rgba(255,255,255,0.8); z-index: 10;
+    }
+    .stage-badge { background: var(--primary-light); color: white; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: bold;}
+    
+    .game-area { flex-grow: 1; display: flex; flex-direction: column; position: relative; }
+    
+    .visual-anchor { height: 110px; display: flex; justify-content: center; align-items: center; margin-top: 15px; }
+    .visual-emoji { font-size: 80px; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15)); }
+    .visual-text { 
+        font-size: 26px; font-weight: bold; color: var(--primary); 
+        background: rgba(77,110,247,0.08); padding: 12px 24px; border-radius: 16px; 
+        box-shadow: 0 8px 20px rgba(31,46,128,0.06); text-align: center;
+    }
+
+    .sentence-box { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin-top: 25px; }
+    .word-block { text-align: center; }
+    .pin { font-size: 14px; color: var(--text-sub); margin-bottom: 6px; font-family: sans-serif;}
+    .char { font-size: 34px; font-weight: bold; color: var(--text-main); font-family: 'LXGW WenKai', 'KaiTi', serif; }
+    
+    .drop-zone {
+        width: 68px; height: 68px; border: 2px dashed rgba(77,110,247,0.35); border-radius: 16px;
+        display: flex; justify-content: center; align-items: center;
+        font-size: 30px; font-weight: bold; color: var(--primary); transition: all 0.2s; background: rgba(243,245,252,0.9);
+    }
+    .drop-zone.drag-over { border-color: var(--primary); background: rgba(77,110,247,0.10); transform: scale(1.05); }
+    .drop-zone.success { border: 2px solid var(--success); background: rgba(0,223,137,0.12); color: #00B976; }
+    .drop-zone.error { border-color: var(--accent); animation: shake 0.4s; }
+
+    .options-tray { 
+        margin-top: auto; padding: 20px 15px; background: rgba(234,247,255,0.55); 
+        display: flex; justify-content: space-evenly; border-top: 1px solid rgba(31,46,128,0.06);
+        gap: 8px; flex-wrap: wrap;
+    }
+    .drag-card {
+        width: 68px; height: 68px; background: white; border-radius: 16px;
+        box-shadow: 0 8px 18px rgba(31,46,128,0.10); display: flex; flex-direction: column;
+        justify-content: center; align-items: center; cursor: grab; transition: transform 0.1s;
+    }
+    .drag-card:active { cursor: grabbing; transform: scale(1.05); box-shadow: 0 12px 26px rgba(31,46,128,0.16); }
+    
+    .transition-screen {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(135deg, #4D6EF7, #6C8BFF); color: white; display: flex; flex-direction: column;
+        justify-content: center; align-items: center; z-index: 50;
+        transform: translateY(100%); transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .transition-screen.show { transform: translateY(0); }
+    .transition-screen h2 { font-size: 28px; margin: 0 0 10px; }
+    .transition-screen p { font-size: 16px; opacity: 0.9; }
+
+    .sky-zone { flex-grow: 1; position: relative; background: rgba(234,247,255,0.45); border-bottom: 2px dashed rgba(255,107,129,0.45); overflow: hidden;}
+    .falling-word {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        background: rgba(255,255,255,0.92); border: none; border-radius: 16px;
+        padding: 8px 12px; display: flex; flex-direction: column; align-items: center;
+        box-shadow: 0 10px 24px rgba(31,46,128,0.10); width: 140px; text-align: center;
+    }
+    .f-visual-text { font-size: 13px; color: var(--primary); font-weight: bold; margin-bottom: 3px; }
+    .f-emoji { font-size: 30px; margin-bottom: 2px; }
+    .destroy-anim { transform: translateX(-50%) scale(1.4); opacity: 0; transition: all 0.2s ease-out; }
+
+    .keyboard-zone {
+        background: #FFFFFF; padding: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; z-index: 10;
+        max-height: 230px; overflow-y: auto;
+    }
+    .key-btn {
+        background: rgba(255,255,255,0.9); border: none; border-radius: 16px; height: 52px;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        cursor: pointer; transition: all 0.15s; box-shadow: 0 4px 12px rgba(31,46,128,0.06);
+    }
+    .key-btn:active { transform: scale(0.95); background: rgba(77,110,247,0.10); box-shadow: 0 4px 12px rgba(77,110,247,0.16); }
+    .key-btn.correct { background: linear-gradient(135deg, #00DF89, #3AF072); color: white; box-shadow: 0 10px 22px rgba(0,223,137,0.28); }
+    .key-btn.correct .pin, .key-btn.correct .char { color: white; }
+    .key-btn.wrong { background: #FF6B81; color: white; animation: shake 0.3s; box-shadow: 0 10px 22px rgba(255,107,129,0.25); }
+    .key-btn.wrong .pin, .key-btn.wrong .char { color: white; }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="step-1" class="menu-screen">
+        <div class="brand-title">
+            <h1>Chinese with Dora</h1>
+            <p>Classifier Master</p>
+        </div>
+        <div class="step-title">选择语言 <span class="en">Choose Language</span></div>
+        <div class="option-btn active" data-lang="mandarin" onclick="selectLang(this)">
+            <div class="zh">汉语普通话</div><div class="en">Mandarin (Simplified)</div>
+        </div>
+        <div class="option-btn" data-lang="cantonese" onclick="selectLang(this)">
+            <div class="zh">廣東話 (粵語)</div><div class="en">Cantonese (Traditional)</div>
+        </div>
+        <button class="action-btn" onclick="goToStep2()">下一步 Next ➔</button>
+    </div>
+
+    <div id="step-2" class="menu-screen hidden">
+        <div class="brand-title">
+            <h1>Chinese with Dora</h1>
+            <p>Classifier Master</p>
+        </div>
+        <div class="step-title">选择难度 <span class="en">Select Level</span></div>
+        <div class="option-btn active" data-level="beginner" onclick="selectLevel(this)">
+            <div class="zh">初级</div><div class="en">Beginner</div>
+        </div>
+        <div class="option-btn" data-level="intermediate" onclick="selectLevel(this)">
+            <div class="zh">中级</div><div class="en">Intermediate</div>
+        </div>
+        <div class="option-btn" data-level="advanced" onclick="selectLevel(this)">
+            <div class="zh">高级</div><div class="en">Advanced</div>
+        </div>
+        <button class="action-btn" onclick="startGame()">开始游戏 Start</button>
+    </div>
+
+    <div id="game-screen" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+        <div class="game-header">
+            <div class="stage-badge" id="stage-badge">Stage 1</div>
+            <div style="font-weight: bold; color: var(--text-sub);" id="queue-counter">剩余: 0</div>
+        </div>
+
+        <div id="stage-1-dom" class="game-area hidden">
+            <div class="visual-anchor" id="s1-visual"></div>
+            <div class="sentence-box">
+                <div class="word-block"><div class="pin" id="s1-num-pin">yí</div><div class="char">一</div></div>
+                <div class="drop-zone" id="s1-drop"></div>
+                <div class="word-block"><div class="pin" id="s1-noun-pin"></div><div class="char" id="s1-noun-char"></div></div>
+            </div>
+            <div class="options-tray" id="s1-options"></div>
+        </div>
+
+        <div id="stage-2-dom" class="game-area hidden">
+            <div class="sky-zone" id="sky-zone"></div>
+            <div class="keyboard-zone" id="keyboard-zone"></div>
+        </div>
+    </div>
+
+    <div id="transition-screen" class="transition-screen">
+        <h2>Stage 1 Clear!</h2>
+        <p>Prepare for Stage 2: Drop & Clear</p>
+    </div>
+</div>
+
+<script>
+    const DB = {
+        mandarin: {
+            beginner: [
+                { noun: "苹果", pin: "píng guǒ", visual: "🍎", type: "emoji", cl: "个", clPin: "gè" },
+                { noun: "人", pin: "rén", visual: "🧑", type: "emoji", cl: "个", clPin: "gè" },
+                { noun: "钱包", pin: "qián bāo", visual: "👛", type: "emoji", cl: "个", clPin: "gè" },
+                { noun: "书", pin: "shū", visual: "📖", type: "emoji", cl: "本", clPin: "běn" },
+                { noun: "杂志", pin: "zá zhì", visual: "📰", type: "emoji", cl: "本", clPin: "běn" },
+                { noun: "水", pin: "shuǐ", visual: "Glass of water", type: "text", cl: "杯", clPin: "bēi" },
+                { noun: "茶", pin: "chá", visual: "🍵", type: "emoji", cl: "杯", clPin: "bēi" },
+                { noun: "面", pin: "miàn", visual: "🍜", type: "emoji", cl: "碗", clPin: "wǎn" },
+                { noun: "猫", pin: "māo", visual: "🐈", type: "emoji", cl: "只", clPin: "zhī" },
+                { noun: "狗", pin: "gǒu", visual: "🐕", type: "emoji", cl: "只", clPin: "zhī" },
+                { noun: "衣服", pin: "yī fu", visual: "👕", type: "emoji", cl: "件", clPin: "jiàn" },
+                { noun: "蛋糕", pin: "dàn gāo", visual: "🍰", type: "emoji", cl: "块", clPin: "kuài" },
+                { noun: "牛肉", pin: "niú ròu", visual: "🥩", type: "emoji", cl: "块", clPin: "kuài" },
+                { noun: "叶子", pin: "yè zi", visual: "🍃", type: "emoji", cl: "片", clPin: "piàn" },
+                { noun: "面包", pin: "miàn bāo", visual: "🍞", type: "emoji", cl: "片", clPin: "piàn" },
+                { noun: "巧克力", pin: "qiǎo kè lì", visual: "🍫", type: "emoji", cl: "盒", clPin: "hé" },
+                { noun: "薯片", pin: "shǔ piàn", visual: "Bag of chips", type: "text", cl: "包", clPin: "bāo" },
+                { noun: "草莓", pin: "cǎo méi", visual: "🍓", type: "emoji", cl: "颗", clPin: "kē" },
+                { noun: "口红", pin: "kǒu hóng", visual: "💄", type: "emoji", cl: "支", clPin: "zhī" }
+            ],
+            intermediate: [
+                { noun: "裤子", pin: "kù zi", visual: "👖", type: "emoji", cl: "条", clPin: "tiáo" },
+                { noun: "围巾", pin: "wéi jīn", visual: "🧣", type: "emoji", cl: "条", clPin: "tiáo" },
+                { noun: "毛巾", pin: "máo jīn", visual: "Towel", type: "text", cl: "条", clPin: "tiáo" },
+                { noun: "桌子", pin: "zhuō zi", visual: "Table", type: "text", cl: "张", clPin: "zhāng" },
+                { noun: "票", pin: "piào", visual: "🎫", type: "emoji", cl: "张", clPin: "zhāng" },
+                { noun: "床", pin: "chuáng", visual: "🛏️", type: "emoji", cl: "张", clPin: "zhāng" },
+                { noun: "车", pin: "chē", visual: "🚗", type: "emoji", cl: "辆", clPin: "liàng" },
+                { noun: "手机", pin: "shǒu jī", visual: "📱", type: "emoji", cl: "部", clPin: "bù" },
+                { noun: "相机", pin: "xiàng jī", visual: "📷", type: "emoji", cl: "部", clPin: "bù" },
+                { noun: "鞋", pin: "xié", visual: "👟", type: "emoji", cl: "双", clPin: "shuāng" },
+                { noun: "袜子", pin: "wà zi", visual: "🧦", type: "emoji", cl: "双", clPin: "shuāng" },
+                { noun: "帽子", pin: "mào zi", visual: "🧢", type: "emoji", cl: "顶", clPin: "dǐng" },
+                { noun: "伞", pin: "sǎn", visual: "🌂", type: "emoji", cl: "把", clPin: "bǎ" },
+                { noun: "刀", pin: "dāo", visual: "🔪", type: "emoji", cl: "把", clPin: "bǎ" },
+                { noun: "医院", pin: "yī yuàn", visual: "🏥", type: "emoji", cl: "家", clPin: "jiā" },
+                { noun: "树", pin: "shù", visual: "🌳", type: "emoji", cl: "棵", clPin: "kē" },
+                { noun: "镜子", pin: "jìng zi", visual: "Mirror", type: "text", cl: "面", clPin: "miàn" }
+            ],
+            advanced: [
+                { noun: "大厦", pin: "dà shà", visual: "🏢", type: "emoji", cl: "栋", clPin: "dòng" },
+                { noun: "山", pin: "shān", visual: "⛰️", type: "emoji", cl: "座", clPin: "zuò" },
+                { noun: "桥", pin: "qiáo", visual: "🌉", type: "emoji", cl: "座", clPin: "zuò" },
+                { noun: "医生", pin: "yī shēng", visual: "Doctor", type: "text", cl: "位", clPin: "wèi" },
+                { noun: "报纸", pin: "bào zhǐ", visual: "📰", type: "emoji", cl: "份", clPin: "fèn" },
+                { noun: "文件", pin: "wén jiàn", visual: "📄", type: "emoji", cl: "份", clPin: "fèn" },
+                { noun: "球赛", pin: "qiú sài", visual: "Match", type: "text", cl: "场", clPin: "chǎng" },
+                { noun: "演唱会", pin: "yǎn chàng huì", visual: "Concert", type: "text", cl: "场", clPin: "chǎng" },
+                { noun: "电影", pin: "diàn yǐng", visual: "🎬", type: "emoji", cl: "部", clPin: "bù" },
+                { noun: "西装", pin: "xī zhuāng", visual: "👔", type: "emoji", cl: "套", clPin: "tào" },
+                { noun: "羊", pin: "yáng", visual: "🐏", type: "emoji", cl: "群", clPin: "qún" },
+                { noun: "人", pin: "rén", visual: "Crowd", type: "text", cl: "群", clPin: "qún" },
+                { noun: "眼镜", pin: "yǎn jìng", visual: "👓", type: "emoji", cl: "副", clPin: "fù" },
+                { noun: "苹果", pin: "píng guǒ", visual: "Box of apples", type: "text", cl: "箱", clPin: "xiāng" }
+            ]
+        },
+        cantonese: {
+            beginner: [
+                { noun: "銀包", pin: "ngàhn bāau", visual: "👛", type: "emoji", cl: "個", clPin: "go" },
+                { noun: "手袋", pin: "sáu dói", visual: "👜", type: "emoji", cl: "個", clPin: "go" },
+                { noun: "蘋果", pin: "pìhng gwó", visual: "🍎", type: "emoji", cl: "個", clPin: "go" },
+                { noun: "手錶", pin: "sáu bīu", visual: "⌚", type: "emoji", cl: "隻", clPin: "jek" },
+                { noun: "戒指", pin: "gaai jí", visual: "💍", type: "emoji", cl: "隻", clPin: "jek" },
+                { noun: "貓", pin: "māau", visual: "🐈", type: "emoji", cl: "隻", clPin: "jek" },
+                { noun: "狗", pin: "gáu", visual: "🐕", type: "emoji", cl: "隻", clPin: "jek" },
+                { noun: "水", pin: "séui", visual: "Glass of water", type: "text", cl: "杯", clPin: "būi" },
+                { noun: "茶", pin: "chàh", visual: "🍵", type: "emoji", cl: "杯", clPin: "būi" },
+                { noun: "麵", pin: "mihn", visual: "🍜", type: "emoji", cl: "碗", clPin: "wún" },
+                { noun: "衫", pin: "sāam", visual: "👕", type: "emoji", cl: "件", clPin: "gihn" },
+                { noun: "事", pin: "sih", visual: "Matter/Thing", type: "text", cl: "件", clPin: "gihn" },
+                { noun: "朱古力", pin: "jyū gū līk", visual: "🍫", type: "emoji", cl: "盒", clPin: "hahp" },
+                { noun: "曲奇", pin: "kūk kèih", visual: "🍪", type: "emoji", cl: "盒", clPin: "hahp" },
+                { noun: "薯片", pin: "syùh pín", visual: "Bag of chips", type: "text", cl: "包", clPin: "bāau" },
+                { noun: "草莓", pin: "chóu mùih", visual: "🍓", type: "emoji", cl: "粒", clPin: "lāp" },
+                { noun: "唇膏", pin: "sèuhn gōu", visual: "💄", type: "emoji", cl: "支", clPin: "jī" },
+                { noun: "筷子", pin: "faai jí", visual: "🥢", type: "emoji", cl: "支", clPin: "jī" },
+                { noun: "煙", pin: "yīn", visual: "🚬", type: "emoji", cl: "支", clPin: "jī" }
+            ],
+            intermediate: [
+                { noun: "褲", pin: "fu", visual: "👖", type: "emoji", cl: "條", clPin: "tìuh" },
+                { noun: "裙", pin: "kwàhn", visual: "👗", type: "emoji", cl: "條", clPin: "tìuh" },
+                { noun: "毛巾", pin: "mòuh gān", visual: "Towel", type: "text", cl: "條", clPin: "tìuh" },
+                { noun: "充電線", pin: "chūng dihn sin", visual: "Cable", type: "text", cl: "條", clPin: "tìuh" },
+                { noun: "頸巾", pin: "gíng gān", visual: "🧣", type: "emoji", cl: "條", clPin: "tìuh" },
+                { noun: "枱", pin: "tói", visual: "Table", type: "text", cl: "張", clPin: "jēung" },
+                { noun: "飛", pin: "fēi", visual: "🎫", type: "emoji", cl: "張", clPin: "jēung" },
+                { noun: "床", pin: "chòhng", visual: "🛏️", type: "emoji", cl: "張", clPin: "jēung" },
+                { noun: "車", pin: "chē", visual: "🚗", type: "emoji", cl: "架", clPin: "ga" },
+                { noun: "飛機", pin: "fēi gēi", visual: "✈️", type: "emoji", cl: "架", clPin: "ga" },
+                { noun: "手機", pin: "sáu gēi", visual: "📱", type: "emoji", cl: "部", clPin: "bouh" },
+                { noun: "相機", pin: "séung gēi", visual: "📷", type: "emoji", cl: "部", clPin: "bouh" },
+                { noun: "鞋", pin: "hàaih", visual: "👟", type: "emoji", cl: "對", clPin: "deui" },
+                { noun: "耳環", pin: "yíh wáan", visual: "Earrings", type: "text", cl: "對", clPin: "deui" },
+                { noun: "手襪", pin: "sáu maht", visual: "🧤", type: "emoji", cl: "對", clPin: "deui" },
+                { noun: "帽", pin: "móu", visual: "🧢", type: "emoji", cl: "頂", clPin: "déng" },
+                { noun: "遮", pin: "jē", visual: "🌂", type: "emoji", cl: "把", clPin: "bá" },
+                { noun: "剪刀", pin: "jín dōu", visual: "✂️", type: "emoji", cl: "把", clPin: "bá" },
+                { noun: "醫院", pin: "yī yún", visual: "🏥", type: "emoji", cl: "間", clPin: "gāan" },
+                { noun: "房", pin: "fóng", visual: "Room", type: "text", cl: "間", clPin: "gāan" },
+                { noun: "樹", pin: "syuh", visual: "🌳", type: "emoji", cl: "棵", clPin: "pō" },
+                { noun: "鏡", pin: "geng", visual: "Mirror", type: "text", cl: "塊", clPin: "faai" },
+                { noun: "玻璃", pin: "bō lēi", visual: "Glass", type: "text", cl: "塊", clPin: "faai" }
+            ],
+            advanced: [
+                { noun: "樓", pin: "láu", visual: "🏢", type: "emoji", cl: "棟", clPin: "duhng" },
+                { noun: "大廈", pin: "daaih hah", visual: "🏢", type: "emoji", cl: "棟", clPin: "duhng" },
+                { noun: "山", pin: "sāan", visual: "⛰️", type: "emoji", cl: "座", clPin: "joh" },
+                { noun: "橋", pin: "kìuh", visual: "🌉", type: "emoji", cl: "座", clPin: "joh" },
+                { noun: "醫生", pin: "yī sāng", visual: "Doctor", type: "text", cl: "位", clPin: "wái" },
+                { noun: "小姐", pin: "síu jé", visual: "Lady", type: "text", cl: "位", clPin: "wái" },
+                { noun: "報紙", pin: "bou jí", visual: "📰", type: "emoji", cl: "份", clPin: "fahn" },
+                { noun: "禮物", pin: "láih maht", visual: "🎁", type: "emoji", cl: "份", clPin: "fahn" },
+                { noun: "文件", pin: "màhn gín", visual: "📄", type: "emoji", cl: "份", clPin: "fahn" },
+                { noun: "球賽", pin: "kàuh choi", visual: "Match", type: "text", cl: "場", clPin: "chèuhng" },
+                { noun: "演唱會", pin: "yín cheung wúi", visual: "Concert", type: "text", cl: "場", clPin: "chèuhng" },
+                { noun: "電影", pin: "dihn yíng", visual: "🎬", type: "emoji", cl: "齣", clPin: "chēut" },
+                { noun: "戲", pin: "hei", visual: "Play/Drama", type: "text", cl: "齣", clPin: "chēut" },
+                { noun: "西裝", pin: "sāi jōng", visual: "👔", type: "emoji", cl: "套", clPin: "tou" },
+                { noun: "羊", pin: "yèuhng", visual: "🐏", type: "emoji", cl: "群", clPin: "kwàhn" },
+                { noun: "人", pin: "yàhn", visual: "Group", type: "text", cl: "班", clPin: "bāan" },
+                { noun: "眼鏡", pin: "ngáahn géng", visual: "👓", type: "emoji", cl: "副", clPin: "fu" },
+                { noun: "蘋果", pin: "pìhng gwó", visual: "Box of apples", type: "text", cl: "箱", clPin: "sēung" }
+            ]
+        }
+    };
+
+    let config = { lang: 'mandarin', level: 'beginner' };
+    let currentVocab = [];
+    let wordPool = [];
+    let errorPool = [];
+    let activeWord = null;
+
+    function selectLang(el) {
+        document.querySelectorAll('#step-1 .option-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active'); config.lang = el.getAttribute('data-lang');
+    }
+    function selectLevel(el) {
+        document.querySelectorAll('#step-2 .option-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active'); config.level = el.getAttribute('data-level');
+    }
+    function goToStep2() { 
+        document.getElementById('step-1').classList.add('hidden'); 
+        document.getElementById('step-2').classList.remove('hidden'); 
+    }
+    
+    function startGame() {
+        document.getElementById('step-2').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        currentVocab = DB[config.lang][config.level];
+        startStage1();
+    }
+
+    let draggedItem = null;
+
+    function startStage1() {
+        document.getElementById('stage-badge').textContent = "Stage 1: Drag & Drop";
+        document.getElementById('stage-1-dom').classList.remove('hidden');
+        wordPool = [...currentVocab].sort(() => Math.random() - 0.5);
+        errorPool = [];
+        nextS1Word();
+    }
+
+    function nextS1Word() {
+        if(wordPool.length === 0) {
+            if(errorPool.length > 0) {
+                wordPool = [...errorPool]; errorPool = []; 
+            } else {
+                transitionToStage2(); return; 
+            }
+        }
+        document.getElementById('queue-counter').textContent = `剩余 Tasks: ${wordPool.length + errorPool.length}`;
+        activeWord = wordPool.shift();
+        
+        const vis = document.getElementById('s1-visual');
+        if(activeWord.type === 'emoji') {
+            vis.innerHTML = `<div class="visual-emoji">${activeWord.visual}</div>`;
+        } else {
+            vis.innerHTML = `<div class="visual-text">${activeWord.visual}</div>`;
+        }
+
+        document.getElementById('s1-noun-char').textContent = activeWord.noun;
+        document.getElementById('s1-noun-pin').textContent = activeWord.pin;
+        document.getElementById('s1-num-pin').textContent = config.lang === 'mandarin' ? 'yí' : 'yāt';
+
+        const drop = document.getElementById('s1-drop');
+        drop.textContent = ''; drop.className = 'drop-zone'; drop.setAttribute('data-ans', activeWord.cl);
+
+        let options = [activeWord];
+        let others = currentVocab.filter(w => w.cl !== activeWord.cl);
+        let uniqueOthers = [];
+        let seenCl = new Set([activeWord.cl]);
+        for(let w of others) {
+            if(!seenCl.has(w.cl)) { seenCl.add(w.cl); uniqueOthers.push(w); }
+        }
+        uniqueOthers.sort(() => 0.5 - Math.random());
+        if(uniqueOthers[0]) options.push(uniqueOthers[0]); 
+        if(uniqueOthers[1]) options.push(uniqueOthers[1]);
+        if(uniqueOthers[2]) options.push(uniqueOthers[2]);
+        options.sort(() => 0.5 - Math.random());
+
+        const tray = document.getElementById('s1-options');
+        tray.innerHTML = '';
+        options.forEach(opt => {
+            let c = document.createElement('div'); c.className = 'drag-card';
+            c.draggable = true; c.setAttribute('data-val', opt.cl);
+            c.innerHTML = `<div class="char" style="font-size:24px;">${opt.cl}</div><div class="pin" style="font-size:11px;">${opt.clPin}</div>`;
+            c.ondragstart = () => { draggedItem = c; c.style.opacity = '0.5'; };
+            c.ondragend = () => { draggedItem = null; c.style.opacity = '1'; };
+            tray.appendChild(c);
+        });
+
+        drop.ondragover = e => { e.preventDefault(); drop.classList.add('drag-over'); };
+        drop.ondragleave = () => drop.classList.remove('drag-over');
+        drop.ondrop = e => {
+            e.preventDefault(); drop.classList.remove('drag-over');
+            if(!draggedItem) return;
+            if(draggedItem.getAttribute('data-val') === activeWord.cl) {
+                drop.textContent = activeWord.cl; drop.classList.add('success');
+                draggedItem.style.visibility = 'hidden';
+                setTimeout(nextS1Word, 800);
+            } else {
+                drop.classList.add('error'); setTimeout(() => drop.classList.remove('error'), 400);
+                errorPool.push(activeWord); 
+                setTimeout(nextS1Word, 800); 
+            }
+        };
+    }
+
+    function transitionToStage2() {
+        document.getElementById('stage-1-dom').classList.add('hidden');
+        const ts = document.getElementById('transition-screen');
+        ts.classList.add('show');
+        setTimeout(() => { ts.classList.remove('show'); startStage2(); }, 2500);
+    }
+
+    let fallInterval = null;
+
+    function startStage2() {
+        document.getElementById('stage-badge').textContent = "Stage 2: Drop & Clear";
+        document.getElementById('stage-2-dom').classList.remove('hidden');
+        
+        const kb = document.getElementById('keyboard-zone'); kb.innerHTML = '';
+        const unique = []; const seen = new Set();
+        currentVocab.forEach(w => { if(!seen.has(w.cl)) { seen.add(w.cl); unique.push(w); } });
+        
+        unique.forEach(w => {
+            let btn = document.createElement('button'); btn.className = 'key-btn';
+            btn.innerHTML = `<div class="pin" style="font-size:11px;">${w.clPin}</div><div class="char" style="font-size:20px;">${w.cl}</div>`;
+            btn.onclick = () => handleKey(btn, w.cl);
+            kb.appendChild(btn);
+        });
+
+        wordPool = [...currentVocab].sort(() => Math.random() - 0.5);
+        errorPool = []; activeWord = null;
+        spawnFallWord();
+        fallInterval = setInterval(fallLoop, 20);
+    }
+
+    function spawnFallWord() {
+        if(wordPool.length === 0) {
+            if(errorPool.length > 0) {
+                wordPool = [...errorPool]; errorPool = [];
+            } else {
+                clearInterval(fallInterval);
+                document.getElementById('sky-zone').innerHTML = '<h2 style="text-align:center; color:var(--primary); margin-top:50%;">Course Completed!<br>Perfect!</h2>';
+                document.getElementById('queue-counter').textContent = "完成";
+                return;
+            }
+        }
+        document.getElementById('queue-counter').textContent = `剩余 Tasks: ${wordPool.length + errorPool.length}`;
+        let rw = wordPool.shift();
+        
+        let el = document.createElement('div'); el.className = 'falling-word'; el.style.top = '-100px';
+        let visHtml = rw.type === 'emoji' ? `<div class="f-emoji">${rw.visual}</div>` : `<div class="f-visual-text">${rw.visual}</div>`;
+        el.innerHTML = `${visHtml}<div class="pin">${rw.pin}</div><div class="char" style="font-size:24px;">${rw.noun}</div>`;
+        
+        document.getElementById('sky-zone').appendChild(el);
+        activeWord = { el: el, ans: rw.cl, top: -100, data: rw };
+    }
+
+    function fallLoop() {
+        if(!activeWord) return;
+        const h = document.getElementById('sky-zone').clientHeight;
+        activeWord.top += 0.9; activeWord.el.style.top = activeWord.top + 'px';
+        
+        if(activeWord.top + activeWord.el.clientHeight >= h) {
+            errorPool.push(activeWord.data); 
+            activeWord.el.remove(); activeWord = null;
+            setTimeout(spawnFallWord, 500);
+        }
+    }
+
+    function handleKey(btn, val) {
+        if(!activeWord) return;
+        if(val === activeWord.ans) {
+            btn.classList.add('correct'); activeWord.el.classList.add('destroy-anim');
+            let temp = activeWord.el; activeWord = null;
+            setTimeout(() => temp.remove(), 300);
+            setTimeout(spawnFallWord, 500);
+        } else {
+            btn.classList.add('wrong');
+            errorPool.push(activeWord.data); 
+            let temp = activeWord.el; activeWord = null;
+            setTimeout(() => temp.remove(), 200); 
+            setTimeout(spawnFallWord, 500);
+        }
+        setTimeout(() => btn.classList.remove('correct', 'wrong'), 300);
+    }
+</script>
+</body>
+</html>

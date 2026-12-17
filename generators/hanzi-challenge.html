@@ -7,8 +7,8 @@
 <style id="kd-kids-theme">
 /* 儿童类生成器统一风格 - 由中文游戏工坊注入（外壳统一：圆润中文字体 + 标题品牌色；玩法区与对错配色不动） */
 :root{
-  --kd-primary:#FF7A45;
-  --kd-primary-d:#E85C2A;
+  --kd-primary:#FF6B35;
+  --kd-primary-d:#24305E;
 }
 body{
   font-family:'Varela Round','Noto Sans TC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif !important;
@@ -29,7 +29,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
     <script src="https://unpkg.com/pinyin-pro@3.18.2/dist/index.js"></script>
 
     <style>
-        body { background-color: #FEF9C3; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: linear-gradient(135deg,#FFFDF7,#E3F6FF); font-family: 'Varela Round','Noto Sans SC','PingFang SC',sans-serif; }
         .animate-bounce { animation: bounce 1s infinite; }
         .animate-spin-slow { animation: spin 3s linear infinite; }
         @keyframes bounce { 0%, 100% { transform: translateY(-5%); } 50% { transform: translateY(0); } }
@@ -349,7 +349,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
     <title>中文生词大闯关 - Chinese with Dora</title>
     <script src="https://cdn.tailwindcss.com"></` + `script>
     <style>
-        body { background-color: #FEF9C3; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: linear-gradient(135deg,#FFFDF7,#E3F6FF); font-family: 'Varela Round','Noto Sans SC','PingFang SC',sans-serif; }
         .animate-bounce { animation: bounce 1s infinite; }
         @keyframes bounce { 0%, 100% { transform: translateY(-5%); } 50% { transform: translateY(0); } }
         /* Disable selection for better game feel */
@@ -359,15 +359,15 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 <body class="p-6 text-slate-800 flex flex-col min-h-screen">
     <div id="app" class="max-w-3xl mx-auto space-y-6 flex-1 w-full">
         <!-- Header -->
-        <header class="bg-pink-300 border-4 border-slate-900 p-4 rounded-xl shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] flex justify-between items-center mb-8">
-            <h1 class="text-2xl font-black text-white flex items-center">
+        <header class="bg-[#FFE3EC] border-0 p-4 rounded-3xl shadow-[0_14px_32px_rgba(77,168,255,0.18)] flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-black text-[#24305E] flex items-center">
                 ${SVG_STRINGS.Trophy}
                 <span class="ml-2">中文生词大闯关</span>
             </h1>
-            <div class="text-sm font-bold bg-white px-3 py-1 rounded-full border-2 border-slate-900" id="level-indicator">Welcome</div>
+            <div class="text-sm font-bold bg-white px-3 py-1 rounded-full border-0 shadow-[0_8px_20px_rgba(77,168,255,0.16)]" id="level-indicator">Welcome</div>
         </header>
 
-        <div id="game-container" class="bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(251,207,232,1)] min-h-[400px]">
+        <div id="game-container" class="bg-white p-6 rounded-3xl border-0 shadow-[0_14px_32px_rgba(77,168,255,0.18)] min-h-[400px]">
             <!-- Content will be injected here -->
         </div>
     </div>
@@ -435,9 +435,9 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             container.innerHTML = \`
                 <div class="flex flex-col items-center justify-center h-full py-10 text-center">
                     <div class="text-8xl mb-6">🐼</div>
-                    <h2 class="text-4xl font-black mb-4 text-slate-800">准备好挑战了吗？</h2>
+                    <h2 class="text-4xl font-black mb-4 text-[#24305E]">准备好挑战了吗？</h2>
                     <p class="text-xl text-slate-500 font-bold mb-10">本轮共 \${vocabList.length} 个生词等你来闯关！</p>
-                    <button onclick="startLevel(1)" class="bg-indigo-500 hover:bg-indigo-400 text-white px-10 py-4 rounded-2xl font-black text-2xl border-4 border-slate-900 shadow-[6px_6px_0px_0px_rgba(30,27,75,1)] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center mx-auto">
+                    <button onclick="startLevel(1)" class="bg-[linear-gradient(135deg,#FF8A5B,#FFB703)] hover:brightness-110 text-white px-10 py-4 rounded-full font-black text-2xl border-0 shadow-[0_14px_32px_rgba(255,138,91,0.35)] active:scale-95 transition-all flex items-center justify-center mx-auto">
                         开始挑战 <span class="ml-2">${SVG_STRINGS.ArrowRight}</span>
                     </button>
                 </div>
@@ -498,7 +498,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             selectedCells = []; 
 
             const container = document.getElementById('game-container');
-            const gridHTML = '<div class="grid grid-cols-10 gap-1 bg-sky-100 p-2 rounded-xl border-2 border-slate-900 w-fit mx-auto mb-4 select-none" id="grid"></div>';
+            const gridHTML = '<div class="grid grid-cols-10 gap-1 bg-[#E3F6FF] p-2 rounded-2xl border-0 shadow-[0_10px_24px_rgba(77,168,255,0.16)] w-fit mx-auto mb-4 select-none" id="grid"></div>';
             const listHTML = '<div class="flex flex-wrap gap-2 justify-center" id="word-list"></div>';
             container.innerHTML = '<h2 class="text-xl font-bold text-center mb-4">找出藏起来的单词！</h2>' + gridHTML + listHTML;
             
@@ -506,11 +506,11 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             const listEl = document.getElementById('word-list');
             vocabList.forEach(v => {
                 const item = document.createElement('div');
-                item.className = 'px-3 py-1 rounded-full border-2 border-slate-200 bg-white font-bold transition-all flex items-center';
+                item.className = 'px-3 py-1 rounded-full border-0 bg-[#FFF3C4] font-bold transition-all flex items-center shadow-[0_6px_16px_rgba(255,243,196,0.5)]';
                 item.id = 'word-' + v.id;
-                item.innerHTML = '<div class="w-4 h-4 rounded-full border-2 border-slate-300 mr-2"></div>' + v.character;
+                item.innerHTML = '<div class="w-4 h-4 rounded-full border-0 bg-white mr-2"></div>' + v.character;
                 if(foundWords.includes(v.id)) {
-                    item.className += ' bg-green-100 border-green-500 text-green-700 line-through';
+                    item.className += ' bg-green-100 border-0 text-green-700 line-through';
                     item.innerHTML = '${SVG_STRINGS.CheckCircle} <span class="ml-1">' + v.character + '</span>';
                 }
                 listEl.appendChild(item);
@@ -525,7 +525,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                     const cellData = grid[y][x];
                     const cell = document.createElement('div');
                     cell.id = \`cell-\${x}-\${y}\`;
-                    cell.className = \`w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-lg cursor-pointer border-2 transition-all \${cellData.isFound ? 'bg-green-400 text-white border-slate-900 animate-bounce' : 'bg-white text-slate-700 border-slate-200 hover:border-pink-300 hover:bg-pink-50'}\`;
+                    cell.className = \`w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-xl cursor-pointer border-0 transition-all \${cellData.isFound ? 'bg-green-400 text-white animate-bounce shadow-[0_6px_16px_rgba(77,168,255,0.25)]' : 'bg-[#E3F6FF] text-[#24305E] hover:bg-[#FFE3EC]'}\`;
                     cell.innerText = cellData.char;
                     
                     cell.onclick = () => handleLevel1Click(x, y);
@@ -541,10 +541,10 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             const existingIdx = selectedCells.findIndex(c => c.x === x && c.y === y);
             if (existingIdx >= 0) {
                 selectedCells.splice(existingIdx, 1); 
-                document.getElementById(\`cell-\${x}-\${y}\`).className = 'w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-lg cursor-pointer border-2 transition-all bg-white text-slate-700 border-slate-200 hover:border-pink-300 hover:bg-pink-50';
+                document.getElementById(\`cell-\${x}-\${y}\`).className = 'w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-xl cursor-pointer border-0 transition-all bg-[#E3F6FF] text-[#24305E] hover:bg-[#FFE3EC]';
             } else {
                 selectedCells.push({x, y, char: cellData.char}); 
-                document.getElementById(\`cell-\${x}-\${y}\`).className = 'w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-lg cursor-pointer border-2 transition-all bg-pink-400 text-white border-slate-900 transform scale-110';
+                document.getElementById(\`cell-\${x}-\${y}\`).className = 'w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-xl cursor-pointer border-0 transition-all bg-[#FFE3EC] text-[#24305E] transform scale-110 shadow-[0_6px_16px_rgba(255,227,236,0.6)]';
             }
 
             // Sort to ensure reading order
@@ -560,11 +560,11 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                 selectedCells.forEach(c => {
                     grid[c.y][c.x].isFound = true;
                     const el = document.getElementById(\`cell-\${c.x}-\${c.y}\`);
-                    el.className = 'w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-lg cursor-pointer border-2 transition-all bg-green-400 text-white border-slate-900 animate-bounce';
+                    el.className = 'w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-xl cursor-pointer border-0 transition-all bg-green-400 text-white animate-bounce shadow-[0_6px_16px_rgba(77,168,255,0.25)]';
                 });
                 
                 const listItem = document.getElementById('word-' + match.id);
-                listItem.className = 'px-3 py-1 rounded-full border-2 bg-green-100 border-green-500 text-green-700 line-through font-bold transition-all flex items-center';
+                listItem.className = 'px-3 py-1 rounded-full bg-green-100 border-0 text-green-700 line-through font-bold transition-all flex items-center';
                 listItem.innerHTML = '${SVG_STRINGS.CheckCircle} <span class="ml-1">' + match.character + '</span>';
 
                 selectedCells = []; 
@@ -588,10 +588,10 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 
             container.innerHTML = \`
                 <div class="text-center">
-                    <div class="text-6xl font-black mb-2 text-slate-800 cursor-pointer hover:scale-110 transition" onclick="speak('\${v.character}')">\${v.character}</div>
+                    <div class="text-6xl font-black mb-2 text-[#24305E] cursor-pointer hover:scale-110 transition inline-block bg-[#FFF3C4] px-6 py-2 rounded-3xl shadow-[0_10px_24px_rgba(255,243,196,0.5)]" onclick="speak('\${v.character}')">\${v.character}</div>
                     <div class="text-xl text-slate-400 font-bold mb-8">\${v.pinyin}</div>
                     <div class="grid grid-cols-2 gap-4">
-                        \${opts.map(opt => \`<button onclick="checkL2('\${opt}')" class="p-4 border-4 border-slate-900 rounded-xl font-bold hover:bg-yellow-100">\${opt}</button>\`).join('')}
+                        \${opts.map(opt => \`<button onclick="checkL2('\${opt}')" class="p-4 border-0 rounded-2xl font-bold bg-[#DDF2FF] text-[#24305E] hover:bg-[#FFE3EC] shadow-[0_8px_20px_rgba(77,168,255,0.18)] transition">\${opt}</button>\`).join('')}
                     </div>
                     <div id="feedback" class="mt-4 font-bold h-8"></div>
                 </div>
@@ -627,17 +627,17 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             const container = document.getElementById('game-container');
             container.innerHTML = \`
                 <div class="flex flex-col h-[400px]">
-                    <div id="chat-box" class="flex-1 overflow-y-auto p-4 border-2 border-slate-200 rounded-xl mb-4 bg-slate-50">
+                    <div id="chat-box" class="flex-1 overflow-y-auto p-4 border-0 rounded-2xl mb-4 bg-[#E3F6FF] shadow-[0_8px_20px_rgba(77,168,255,0.16)]">
                         <div class="flex justify-start mb-2">
-                            <div class="bg-white border-2 border-slate-900 p-3 rounded-xl rounded-bl-none max-w-[80%] flex gap-2">
+                            <div class="bg-white border-0 p-3 rounded-2xl rounded-bl-none max-w-[80%] flex gap-2 shadow-[0_8px_20px_rgba(77,168,255,0.14)]">
                                 <span class="text-purple-600">${SVG_STRINGS.BookOpen}</span>
                                 <span>你好！\${v.question} (请用 "\${v.character}" 回答)</span>
                             </div>
                         </div>
                     </div>
                     <div class="flex gap-2">
-                        <input type="text" id="chat-input" class="flex-1 p-3 border-4 border-slate-900 rounded-xl font-bold" placeholder="输入中文..." onkeydown="if(event.key==='Enter') checkL3()">
-                        <button onclick="checkL3()" class="bg-indigo-500 text-white px-6 rounded-xl border-2 border-slate-900 font-bold flex items-center justify-center">${SVG_STRINGS.ArrowRight}</button>
+                        <input type="text" id="chat-input" class="flex-1 p-3 border-0 rounded-full font-bold bg-[#E3F6FF] text-[#24305E] shadow-[0_8px_20px_rgba(77,168,255,0.16)] outline-none" placeholder="输入中文..." onkeydown="if(event.key==='Enter') checkL3()">
+                        <button onclick="checkL3()" class="bg-[linear-gradient(135deg,#FF8A5B,#FFB703)] text-white px-6 rounded-full border-0 font-bold flex items-center justify-center shadow-[0_10px_24px_rgba(255,138,91,0.3)]">${SVG_STRINGS.ArrowRight}</button>
                     </div>
                 </div>
             \`;
@@ -652,7 +652,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             const v = vocabList[dialogueIndex];
             
             // Add user msg
-            box.innerHTML += \`<div class="flex justify-end mb-2"><div class="bg-indigo-500 text-white border-2 border-slate-900 p-3 rounded-xl rounded-br-none max-w-[80%]">\${val}</div></div>\`;
+            box.innerHTML += \`<div class="flex justify-end mb-2"><div class="bg-[linear-gradient(135deg,#00DF89,#3AF072)] text-white border-0 p-3 rounded-2xl rounded-br-none max-w-[80%] shadow-[0_8px_20px_rgba(0,223,137,0.25)]">\${val}</div></div>\`;
             input.value = '';
 
             let valid = true;
@@ -676,7 +676,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                     if (dialogueIndex < vocabList.length - 1) {
                         dialogueIndex++;
                         const nextV = vocabList[dialogueIndex];
-                        box.innerHTML += \`<div class="flex justify-start mb-2"><div class="bg-white border-2 border-slate-900 p-3 rounded-xl rounded-bl-none max-w-[80%]">很好！下一个：\${nextV.question} (请用 "\${nextV.character}" 回答)</div></div>\`;
+                        box.innerHTML += \`<div class="flex justify-start mb-2"><div class="bg-white border-0 p-3 rounded-2xl rounded-bl-none max-w-[80%] shadow-[0_8px_20px_rgba(77,168,255,0.14)]">很好！下一个：\${nextV.question} (请用 "\${nextV.character}" 回答)</div></div>\`;
                         box.scrollTop = box.scrollHeight;
                     } else {
                         showCelebration();
@@ -684,7 +684,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                 }, 800);
             } else {
                 speak(msg);
-                box.innerHTML += \`<div class="flex justify-start mb-2"><div class="bg-white border-2 border-slate-900 p-3 rounded-xl rounded-bl-none max-w-[80%]">\${msg}</div></div>\`;
+                box.innerHTML += \`<div class="flex justify-start mb-2"><div class="bg-white border-0 p-3 rounded-2xl rounded-bl-none max-w-[80%] shadow-[0_8px_20px_rgba(77,168,255,0.14)]">\${msg}</div></div>\`;
                 box.scrollTop = box.scrollHeight;
             }
         }
@@ -694,9 +694,9 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             container.innerHTML = \`
                 <div class="flex flex-col items-center justify-center h-full py-10">
                     <div class="text-6xl mb-4 text-yellow-400 animate-spin-slow">${SVG_STRINGS.Star}</div>
-                    <h2 class="text-4xl font-black mb-4 text-slate-800">恭喜过关!</h2>
+                    <h2 class="text-4xl font-black mb-4 text-[#24305E]">恭喜过关!</h2>
                     <p class="text-xl text-slate-500 font-bold mb-8">太棒了！准备好迎接下一个挑战了吗？</p>
-                    <button onclick="startLevel(\${nextLvl})" class="bg-green-500 hover:bg-green-400 text-white px-10 py-4 rounded-2xl font-black text-2xl border-4 border-slate-900 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center mx-auto">
+                    <button onclick="startLevel(\${nextLvl})" class="bg-[linear-gradient(135deg,#00DF89,#3AF072)] text-white px-10 py-4 rounded-full font-black text-2xl border-0 shadow-[0_14px_32px_rgba(0,223,137,0.32)] active:scale-95 transition-all flex items-center justify-center mx-auto">
                         进入下一关 <span class="ml-3">${SVG_STRINGS.ArrowRight}</span>
                     </button>
                 </div>
@@ -709,9 +709,9 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             container.innerHTML = \`
                 <div class="flex flex-col items-center justify-center h-full py-10 text-center">
                     <div class="text-8xl mb-4 animate-bounce text-yellow-400">${SVG_STRINGS.Trophy}</div>
-                    <h2 class="text-5xl font-black mb-4 text-pink-500">通关成功!</h2>
+                    <h2 class="text-5xl font-black mb-4 text-[#FF6B35]">通关成功!</h2>
                     <p class="text-xl font-bold text-slate-500 mb-8">你太棒了！所有的单词都掌握了！</p>
-                    <button onclick="location.reload()" class="bg-yellow-400 text-slate-900 px-8 py-3 rounded-xl border-4 border-slate-900 font-bold text-xl shadow-[6px_6px_0px_0px_rgba(30,27,75,1)] flex items-center justify-center mx-auto">
+                    <button onclick="location.reload()" class="bg-[linear-gradient(135deg,#FF8A5B,#FFB703)] text-white px-8 py-3 rounded-full border-0 font-bold text-xl shadow-[0_14px_32px_rgba(255,138,91,0.32)] flex items-center justify-center mx-auto">
                         <span class="mr-2">${SVG_STRINGS.RefreshCw}</span> 再玩一次 (换一批词)
                     </button>
                 </div>
@@ -841,18 +841,18 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             };
 
             return (
-                <div className="min-h-screen bg-yellow-50 font-sans text-slate-800 selection:bg-pink-200 flex flex-col">
-                    <header className="bg-pink-300 border-b-4 border-slate-900 p-4 sticky top-0 z-10">
+                <div className="min-h-screen bg-[linear-gradient(135deg,#FFFDF7,#E3F6FF)] font-sans text-[#24305E] selection:bg-pink-200 flex flex-col">
+                    <header className="bg-[#FFE3EC] border-0 border-b-0 p-4 sticky top-0 z-10 shadow-[0_8px_24px_rgba(77,168,255,0.14)]">
                         <div className="max-w-4xl mx-auto flex justify-between items-center">
-                            <h1 className="text-2xl font-black flex items-center text-white drop-shadow-md tracking-wider">
+                            <h1 className="text-2xl font-black flex items-center text-[#24305E] tracking-wider">
                                 <Icons.Trophy /> 
                                 <span className="ml-2">中文生词大闯关</span>
                             </h1>
                             <div className="space-x-4">
-                                <button onClick={() => setMode('teacher')} className={`px-5 py-2 rounded-full font-bold border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] active:shadow-none active:translate-x-[3px] active:translate-y-[3px] transition-all ${mode === 'teacher' ? 'bg-white text-slate-900' : 'bg-pink-400 text-white hover:bg-white hover:text-slate-900'}`}>
+                                <button onClick={() => setMode('teacher')} className={`px-5 py-2 rounded-full font-bold border-0 shadow-[0_8px_20px_rgba(77,168,255,0.18)] active:scale-95 transition-all ${mode === 'teacher' ? 'bg-white text-[#24305E]' : 'bg-[#FFE3EC] text-[#24305E] hover:bg-[#FF6B35] hover:text-white'}`}>
                                     <span className="flex items-center"><Icons.Settings /> <span className="ml-1">老师</span></span>
                                 </button>
-                                <button onClick={parseAndStart} className={`px-5 py-2 rounded-full font-bold border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] active:shadow-none active:translate-x-[3px] active:translate-y-[3px] transition-all ${mode === 'student' ? 'bg-white text-green-600' : 'bg-green-400 text-white hover:bg-white hover:text-green-600'}`}>
+                                <button onClick={parseAndStart} className={`px-5 py-2 rounded-full font-bold border-0 shadow-[0_8px_20px_rgba(0,223,137,0.18)] active:scale-95 transition-all ${mode === 'student' ? 'bg-white text-[#00C97A]' : 'bg-[#DFFCEC] text-[#0B8F5B] hover:bg-[#00DF89] hover:text-white'}`}>
                                     <span className="flex items-center"><Icons.Play /> <span className="ml-1">预览</span></span>
                                 </button>
                             </div>
@@ -861,12 +861,12 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 
                     <main className="max-w-3xl mx-auto p-6 flex-1 w-full">
                         {mode === 'teacher' && (
-                            <div className="bg-white rounded-3xl border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(251,207,232,1)] p-6">
+                            <div className="bg-white rounded-3xl border-0 shadow-[0_14px_32px_rgba(77,168,255,0.18)] p-6">
                                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-                                    <h2 className="text-xl font-black flex items-center text-slate-800">
+                                    <h2 className="text-xl font-black flex items-center text-[#24305E]">
                                         <span className="text-pink-500 mr-2"><Icons.Edit3 /></span> 备课小助手
                                     </h2>
-                                    <div className="flex bg-slate-100 p-1 rounded-xl border-2 border-slate-900">
+                                    <div className="flex bg-[#E3F6FF] p-1 rounded-full border-0 shadow-[0_6px_16px_rgba(77,168,255,0.14)]">
                                         <button onClick={() => setInputMethod('text')} className={`px-4 py-2 rounded-lg font-bold flex items-center transition-all ${inputMethod === 'text' ? 'bg-white text-indigo-600 shadow-sm border border-slate-200' : 'text-slate-400'}`}>
                                             <span className="flex items-center"><Icons.List /> <span className="ml-2">智能文本</span></span>
                                         </button>
@@ -875,17 +875,17 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                                         </button>
                                     </div>
                                 </div>
-                                <p className="text-sm font-bold text-slate-500 mb-4 bg-blue-50 p-4 rounded-xl border-2 border-blue-200 border-dashed">
+                                <p className="text-sm font-bold text-[#24305E] mb-4 bg-[#DDF2FF] p-4 rounded-2xl border-2 border-[#FFB703] border-dashed">
                                     {inputMethod === 'text' ? "🚀 智能模式：只需输入 “汉字 英文”。拼音和引导问题会自动生成！(一行一个词)" : "✨ 详细模式：在这里可以逐个修改每一个格子的内容。"}
                                 </p>
                                 {inputMethod === 'text' && (
                                     <div className="animate-fade-in">
-                                        <textarea value={textInput} onChange={(e) => setTextInput(e.target.value)} placeholder={`熊猫 Panda\n长城 Great Wall\n喜欢 To like`} className="w-full h-64 p-4 rounded-xl border-4 border-slate-200 focus:border-pink-400 focus:ring-0 outline-none font-mono text-slate-700 bg-slate-50 text-xl leading-relaxed resize-y" />
+                                        <textarea value={textInput} onChange={(e) => setTextInput(e.target.value)} placeholder={`熊猫 Panda\n长城 Great Wall\n喜欢 To like`} className="w-full h-64 p-4 rounded-2xl border-0 focus:ring-0 outline-none font-mono text-[#24305E] bg-[#E3F6FF] text-xl leading-relaxed resize-y shadow-[0_6px_16px_rgba(77,168,255,0.14)]" />
                                         <div className="mt-4 flex justify-between items-center text-xs text-slate-400 font-bold px-2">
                                             <span className="flex items-center">
                                                 {isPinyinLibLoaded ? <span className="text-green-500 flex items-center">● 拼音引擎已就绪</span> : <span className="text-amber-500 flex items-center">● 正在加载拼音引擎...</span>}
                                             </span>
-                                            <button onClick={downloadGameHTML} className="bg-indigo-500 hover:bg-indigo-400 text-white px-8 py-3 rounded-xl font-bold border-2 border-slate-900 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] active:shadow-none active:translate-x-[3px] active:translate-y-[3px] transition-all flex items-center text-base">
+                                            <button onClick={downloadGameHTML} className="bg-[linear-gradient(135deg,#FF8A5B,#FFB703)] text-white px-8 py-3 rounded-full font-bold border-0 shadow-[0_12px_28px_rgba(255,138,91,0.3)] active:scale-95 transition-all flex items-center text-base">
                                                 <span className="flex items-center mr-2"><Icons.Download /></span> 下载独立游戏包 (.html)
                                             </button>
                                         </div>
@@ -894,19 +894,19 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                                 {inputMethod === 'table' && (
                                     <div className="space-y-4 animate-fade-in">
                                         {vocabList.map((vocab, index) => (
-                                            <div key={vocab.id} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-slate-50 p-4 rounded-2xl border-2 border-slate-200">
+                                            <div key={vocab.id} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center bg-[#E3F6FF] p-4 rounded-2xl border-0 shadow-[0_6px_16px_rgba(77,168,255,0.12)]">
                                                 <div className="md:col-span-1 text-center font-black text-slate-300 text-xl">#{index + 1}</div>
                                                 <div className="md:col-span-2">
-                                                    <input type="text" placeholder="汉字" value={vocab.character} onChange={(e) => handleVocabChange(index, 'character', e.target.value)} className="w-full p-2 border-2 border-slate-300 rounded-lg focus:border-pink-400 focus:ring-0 outline-none font-bold text-center" />
+                                                    <input type="text" placeholder="汉字" value={vocab.character} onChange={(e) => handleVocabChange(index, 'character', e.target.value)} className="w-full p-2 border-0 rounded-xl focus:ring-0 outline-none font-bold text-center bg-white text-[#24305E] shadow-[0_4px_12px_rgba(77,168,255,0.12)]" />
                                                 </div>
                                                 <div className="md:col-span-2">
-                                                    <input type="text" placeholder="拼音" value={vocab.pinyin} onChange={(e) => handleVocabChange(index, 'pinyin', e.target.value)} className="w-full p-2 border-2 border-slate-300 rounded-lg focus:border-pink-400 focus:ring-0 outline-none font-medium text-center bg-slate-100" />
+                                                    <input type="text" placeholder="拼音" value={vocab.pinyin} onChange={(e) => handleVocabChange(index, 'pinyin', e.target.value)} className="w-full p-2 border-0 rounded-xl focus:ring-0 outline-none font-medium text-center bg-[#FFF3C4] text-[#24305E] shadow-[0_4px_12px_rgba(255,243,196,0.4)]" />
                                                 </div>
                                                 <div className="md:col-span-3">
-                                                    <input type="text" placeholder="英文" value={vocab.meaning} onChange={(e) => handleVocabChange(index, 'meaning', e.target.value)} className="w-full p-2 border-2 border-slate-300 rounded-lg focus:border-pink-400 focus:ring-0 outline-none" />
+                                                    <input type="text" placeholder="英文" value={vocab.meaning} onChange={(e) => handleVocabChange(index, 'meaning', e.target.value)} className="w-full p-2 border-0 rounded-xl focus:ring-0 outline-none bg-white text-[#24305E] shadow-[0_4px_12px_rgba(77,168,255,0.12)]" />
                                                 </div>
                                                 <div className="md:col-span-3">
-                                                    <input type="text" placeholder="问题" value={vocab.question} onChange={(e) => handleVocabChange(index, 'question', e.target.value)} className="w-full p-2 border-2 border-slate-300 rounded-lg focus:border-pink-400 focus:ring-0 outline-none text-sm bg-slate-100" />
+                                                    <input type="text" placeholder="问题" value={vocab.question} onChange={(e) => handleVocabChange(index, 'question', e.target.value)} className="w-full p-2 border-0 rounded-xl focus:ring-0 outline-none text-sm bg-[#FFF3C4] text-[#24305E] shadow-[0_4px_12px_rgba(255,243,196,0.4)]" />
                                                 </div>
                                                 <div className="md:col-span-1 text-center mt-2 md:mt-0">
                                                     <button onClick={() => removeVocab(index)} className="w-8 h-8 rounded-full bg-red-100 text-red-500 hover:bg-red-500 hover:text-white font-bold transition">×</button>
@@ -914,8 +914,8 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                                             </div>
                                         ))}
                                         <div className="flex flex-col md:flex-row gap-4 mt-6">
-                                            <button onClick={addVocab} className="flex-1 py-3 border-4 border-dashed border-slate-300 text-slate-400 font-bold rounded-2xl hover:bg-slate-50 hover:border-pink-300 hover:text-pink-400 transition uppercase tracking-wider">+ 添加一行</button>
-                                            <button onClick={downloadGameHTML} className="flex-1 bg-indigo-500 text-white py-3 rounded-xl font-bold border-2 border-slate-900 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] active:shadow-none active:translate-x-[3px] active:translate-y-[3px] transition-all flex items-center justify-center hover:bg-indigo-400">
+                                            <button onClick={addVocab} className="flex-1 py-3 border-2 border-dashed border-[#FFB703] text-[#FF6B35] font-bold rounded-full hover:bg-[#FFF3C4] transition uppercase tracking-wider">+ 添加一行</button>
+                                            <button onClick={downloadGameHTML} className="flex-1 bg-[linear-gradient(135deg,#FF8A5B,#FFB703)] text-white py-3 rounded-full font-bold border-0 shadow-[0_12px_28px_rgba(255,138,91,0.3)] active:scale-95 transition-all flex items-center justify-center">
                                                 <span className="flex items-center mr-2"><Icons.Download /></span> 下载独立游戏包
                                             </button>
                                         </div>
@@ -927,35 +927,35 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                         {mode === 'student' && !isTransitioning && !isGameComplete && activeVocabList.length > 0 && (
                             <div className="space-y-8 animate-fade-in">
                                 {/* Level Indicator */}
-                                <div className="flex justify-between items-center bg-white px-6 py-4 rounded-full border-4 border-slate-900 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)]">
+                                <div className="flex justify-between items-center bg-white px-6 py-4 rounded-full border-0 shadow-[0_12px_28px_rgba(77,168,255,0.18)]">
                                     <div className={`flex items-center font-black ${currentLevel >= 1 ? 'text-pink-500' : 'text-slate-300'}`}><div className={`w-10 h-10 rounded-full border-4 border-current flex items-center justify-center mr-2 ${currentLevel >= 1 ? 'bg-pink-100' : 'bg-slate-100'}`}>1</div><span className="hidden sm:inline">找一找</span></div>
-                                    <div className="h-4 flex-1 mx-4 bg-slate-200 rounded-full border-2 border-slate-900 overflow-hidden"><div className="h-full bg-yellow-400 transition-all duration-500 border-r-2 border-slate-900" style={{width: currentLevel >= 2 ? '100%' : '0%'}}></div></div>
+                                    <div className="h-4 flex-1 mx-4 bg-[#E3F6FF] rounded-full border-0 overflow-hidden shadow-[inset_0_2px_6px_rgba(77,168,255,0.18)]"><div className="h-full bg-[linear-gradient(90deg,#FF8A5B,#FFB703)] transition-all duration-500 border-r-0 rounded-full" style={{width: currentLevel >= 2 ? '100%' : '0%'}}></div></div>
                                     <div className={`flex items-center font-black ${currentLevel >= 2 ? 'text-sky-500' : 'text-slate-300'}`}><div className={`w-10 h-10 rounded-full border-4 border-current flex items-center justify-center mr-2 ${currentLevel >= 2 ? 'bg-sky-100' : 'bg-slate-100'}`}>2</div><span className="hidden sm:inline">认一认</span></div>
-                                    <div className="h-4 flex-1 mx-4 bg-slate-200 rounded-full border-2 border-slate-900 overflow-hidden"><div className="h-full bg-yellow-400 transition-all duration-500 border-r-2 border-slate-900" style={{width: currentLevel >= 3 ? '100%' : '0%'}}></div></div>
+                                    <div className="h-4 flex-1 mx-4 bg-[#E3F6FF] rounded-full border-0 overflow-hidden shadow-[inset_0_2px_6px_rgba(77,168,255,0.18)]"><div className="h-full bg-[linear-gradient(90deg,#FF8A5B,#FFB703)] transition-all duration-500 border-r-0 rounded-full" style={{width: currentLevel >= 3 ? '100%' : '0%'}}></div></div>
                                     <div className={`flex items-center font-black ${currentLevel >= 3 ? 'text-green-500' : 'text-slate-300'}`}><div className={`w-10 h-10 rounded-full border-4 border-current flex items-center justify-center mr-2 ${currentLevel >= 3 ? 'bg-green-100' : 'bg-slate-100'}`}>3</div><span className="hidden sm:inline">说一说</span></div>
                                 </div>
 
                                 {/* LEVEL 1 */}
                                 {currentLevel === 1 && (
-                                    <div className="bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(253,186,116,1)]">
-                                        <h3 className="text-center text-2xl font-black mb-6 text-slate-800 flex items-center justify-center"><span className="bg-yellow-300 px-3 py-1 transform -rotate-2 mr-2 border-2 border-slate-900 rounded-lg shadow-sm">第一关</span> 找出藏起来的单词！</h3>
+                                    <div className="bg-white p-6 rounded-3xl border-0 shadow-[0_14px_32px_rgba(77,168,255,0.18)]">
+                                        <h3 className="text-center text-2xl font-black mb-6 text-slate-800 flex items-center justify-center"><span className="bg-[#FFF3C4] text-[#24305E] px-3 py-1 transform -rotate-2 mr-2 border-0 rounded-full shadow-[0_6px_16px_rgba(255,243,196,0.5)]">第一关</span> 找出藏起来的单词！</h3>
                                         <div className="flex flex-col md:flex-row gap-8 items-start">
-                                            <div className="bg-sky-100 p-4 rounded-2xl border-4 border-slate-900 mx-auto md:mx-0 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)]" style={{display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: '6px', width: 'fit-content'}}>
+                                            <div className="bg-[#E3F6FF] p-4 rounded-3xl border-0 mx-auto md:mx-0 shadow-[0_10px_24px_rgba(77,168,255,0.16)]" style={{display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: '6px', width: 'fit-content'}}>
                                                 {grid.map((row, y) => row.map((cell, x) => {
                                                     const isSelected = selectedCells.some(c => c.x === x && c.y === y);
                                                     return (
-                                                        <div key={`${x}-${y}`} onClick={() => handleCellClick(x, y)} className={`w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-lg cursor-pointer transition-all border-2 ${cell.isFound ? 'bg-green-400 text-white border-slate-900 animate-bounce' : isSelected ? 'bg-pink-400 text-white border-slate-900 transform scale-110' : 'bg-white text-slate-700 border-slate-200 hover:border-pink-300 hover:bg-pink-50'}`}>{cell.char}</div>
+                                                        <div key={`${x}-${y}`} onClick={() => handleCellClick(x, y)} className={`w-8 h-8 md:w-10 md:h-10 flex items-center justify-center text-lg font-black rounded-xl cursor-pointer transition-all border-0 ${cell.isFound ? 'bg-green-400 text-white animate-bounce shadow-[0_6px_16px_rgba(77,168,255,0.25)]' : isSelected ? 'bg-[#FFE3EC] text-[#24305E] transform scale-110 shadow-[0_6px_16px_rgba(255,227,236,0.6)]' : 'bg-[#DDF2FF] text-[#24305E] hover:bg-[#FFF3C4]'}`}>{cell.char}</div>
                                                     );
                                                 }))}
                                             </div>
                                             <div className="flex-1 w-full">
-                                                <div className="bg-yellow-50 p-6 rounded-2xl border-4 border-slate-900 h-full relative overflow-hidden">
-                                                    <div className="absolute top-0 left-0 w-full h-4 bg-slate-200/50"></div>
-                                                    <h4 className="font-black text-slate-700 mb-4 text-lg flex items-center"><span className="mr-2"><Icons.CheckCircle /></span> 任务清单 ({foundWords.length}/{activeVocabList.length})</h4>
+                                                <div className="bg-[#FFFDF7] p-6 rounded-3xl border-0 h-full relative overflow-hidden shadow-[0_10px_24px_rgba(77,168,255,0.14)]">
+                                                    <div className="absolute top-0 left-0 w-full h-4 bg-[#E3F6FF]"></div>
+                                                    <h4 className="font-black text-[#24305E] mb-4 text-lg flex items-center"><span className="mr-2"><Icons.CheckCircle /></span> 任务清单 ({foundWords.length}/{activeVocabList.length})</h4>
                                                     <ul className="space-y-3">
                                                         {activeVocabList.map(v => (
-                                                            <li key={v.id} className={`flex items-center justify-between p-3 rounded-xl border-2 transition-all ${foundWords.includes(v.id) ? 'bg-green-100 border-green-400' : 'bg-white border-slate-200'}`}>
-                                                                <span className={`text-lg font-bold ${foundWords.includes(v.id) ? 'text-green-700 line-through' : 'text-slate-700'}`}>{v.character}</span>
+                                                            <li key={v.id} className={`flex items-center justify-between p-3 rounded-2xl border-0 transition-all ${foundWords.includes(v.id) ? 'bg-green-100 shadow-[0_6px_16px_rgba(77,168,255,0.14)]' : 'bg-[#FFF3C4] shadow-[0_6px_16px_rgba(255,243,196,0.45)]'}`}>
+                                                                <span className={`text-lg font-bold ${foundWords.includes(v.id) ? 'text-green-700 line-through' : 'text-[#24305E]'}`}>{v.character}</span>
                                                                 {foundWords.includes(v.id) && <span className="text-green-500"><Icons.CheckCircle /></span>}
                                                             </li>
                                                         ))}
@@ -968,20 +968,20 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 
                                 {/* LEVEL 2 */}
                                 {currentLevel === 2 && (
-                                    <div className="bg-white p-8 rounded-3xl border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(244,114,182,1)] max-w-2xl mx-auto text-center relative overflow-hidden">
+                                    <div className="bg-white p-8 rounded-3xl border-0 shadow-[0_14px_32px_rgba(77,168,255,0.18)] max-w-2xl mx-auto text-center relative overflow-hidden">
                                         <div className="absolute top-4 right-4 text-pink-300">
                                             {isPlaying ? <span className="text-indigo-500"><Icons.Loader2 /></span> : <span className="opacity-20"><Icons.Volume2 /></span>}
                                         </div>
                                         <div className="mb-10">
-                                            <div className="inline-block bg-sky-100 text-sky-700 px-4 py-1 rounded-full font-bold text-sm border-2 border-sky-200 mb-4">Question {currentQuizIndex + 1} / {activeVocabList.length}</div>
+                                            <div className="inline-block bg-[#DDF2FF] text-[#24305E] px-4 py-1 rounded-full font-bold text-sm border-0 mb-4">Question {currentQuizIndex + 1} / {activeVocabList.length}</div>
                                             <div className="relative inline-block cursor-pointer" onClick={() => speakChinese(activeVocabList[currentQuizIndex].character)}>
-                                                <div className="text-7xl font-black text-slate-800 mb-2 drop-shadow-sm transition hover:scale-110 transform">{activeVocabList[currentQuizIndex].character}</div>
+                                                <div className="text-7xl font-black text-[#24305E] mb-2 transition hover:scale-110 transform inline-block bg-[#FFF3C4] px-6 py-2 rounded-3xl shadow-[0_10px_24px_rgba(255,243,196,0.5)]">{activeVocabList[currentQuizIndex].character}</div>
                                             </div>
-                                            <div className="text-2xl text-slate-400 font-bold font-mono bg-slate-100 inline-block px-3 py-1 rounded-lg mt-2">{activeVocabList[currentQuizIndex].pinyin}</div>
+                                            <div className="text-2xl text-[#24305E] font-bold font-mono bg-[#FFF3C4] inline-block px-3 py-1 rounded-full mt-2">{activeVocabList[currentQuizIndex].pinyin}</div>
                                         </div>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             {currentOptions.map((opt, i) => (
-                                                <button key={i} onClick={() => handleQuizAnswer(opt)} disabled={quizFeedback !== 'none'} className={`p-5 rounded-xl text-lg font-bold border-4 transition-all transform hover:-translate-y-1 active:translate-y-0 ${quizFeedback === 'correct' && opt === activeVocabList[currentQuizIndex].meaning ? 'bg-green-400 border-slate-900 text-white shadow-[4px_4px_0px_0px_rgba(22,163,74,1)]' : quizFeedback === 'wrong' && opt !== activeVocabList[currentQuizIndex].meaning ? 'bg-slate-100 border-slate-300 text-slate-400' : 'bg-white border-slate-900 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:bg-yellow-50'}`}>{opt}</button>
+                                                <button key={i} onClick={() => handleQuizAnswer(opt)} disabled={quizFeedback !== 'none'} className={`p-5 rounded-3xl text-lg font-bold border-0 transition-all transform hover:-translate-y-1 active:translate-y-0 ${quizFeedback === 'correct' && opt === activeVocabList[currentQuizIndex].meaning ? 'bg-green-400 text-white shadow-[0_10px_24px_rgba(34,197,94,0.3)]' : quizFeedback === 'wrong' && opt !== activeVocabList[currentQuizIndex].meaning ? 'bg-slate-100 text-slate-400' : 'bg-[#FFF3C4] text-[#24305E] shadow-[0_8px_20px_rgba(255,243,196,0.5)] hover:bg-[#FFE3EC]'}`}>{opt}</button>
                                             ))}
                                         </div>
                                         {quizFeedback === 'correct' && <div className="mt-6 text-green-500 font-black text-xl animate-bounce">Correct! 太棒了! 🎉</div>}
@@ -991,23 +991,23 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 
                                 {/* LEVEL 3 */}
                                 {currentLevel === 3 && (
-                                    <div className="bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(167,139,250,1)] max-w-2xl mx-auto flex flex-col h-[550px]">
+                                    <div className="bg-white p-6 rounded-3xl border-0 shadow-[0_14px_32px_rgba(77,168,255,0.18)] max-w-2xl mx-auto flex flex-col h-[550px]">
                                         <div className="flex items-center mb-4 pb-4 border-b-2 border-slate-100">
-                                            <div className="bg-purple-100 p-2 rounded-xl border-2 border-slate-900 mr-3"><span className="text-purple-600"><Icons.BookOpen /></span></div>
-                                            <h3 className="font-black text-xl text-slate-800">聊天大挑战</h3>
+                                            <div className="bg-[#FFE3EC] p-2 rounded-2xl border-0 mr-3"><span className="text-purple-600"><Icons.BookOpen /></span></div>
+                                            <h3 className="font-black text-xl text-[#24305E]">聊天大挑战</h3>
                                         </div>
                                         <div className="flex-1 overflow-y-auto space-y-4 mb-4 pr-2 custom-scrollbar">
                                             {chatHistory.map((msg, i) => (
                                                 <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                                    {msg.role === 'ai' && <div className="w-8 h-8 rounded-full bg-yellow-300 border-2 border-slate-900 flex items-center justify-center mr-2 flex-shrink-0">🤖</div>}
-                                                    <div className={`max-w-[80%] p-4 rounded-2xl border-2 border-slate-900 font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] ${msg.role === 'user' ? 'bg-indigo-500 text-white rounded-br-none' : 'bg-white text-slate-700 rounded-bl-none'}`}>{msg.text}</div>
+                                                    {msg.role === 'ai' && <div className="w-8 h-8 rounded-full bg-[#FFF3C4] border-0 flex items-center justify-center mr-2 flex-shrink-0">🤖</div>}
+                                                    <div className={`max-w-[80%] p-4 rounded-2xl border-0 font-bold shadow-[0_8px_20px_rgba(77,168,255,0.14)] ${msg.role === 'user' ? 'bg-[linear-gradient(135deg,#00DF89,#3AF072)] text-white rounded-br-none' : 'bg-[#DDF2FF] text-[#24305E] rounded-bl-none'}`}>{msg.text}</div>
                                                 </div>
                                             ))}
                                             <div ref={chatEndRef} />
                                         </div>
                                         <div className="relative">
-                                            <input type="text" value={sentenceInput} onChange={(e) => setSentenceInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSentenceSubmit()} placeholder="在这里输入中文句子..." className="w-full p-4 pr-16 bg-slate-50 border-4 border-slate-900 rounded-2xl focus:bg-white focus:border-pink-400 outline-none font-bold placeholder-slate-400" />
-                                            <button onClick={handleSentenceSubmit} className="absolute right-3 top-3 bottom-3 bg-indigo-500 text-white px-4 rounded-xl border-2 border-slate-900 hover:bg-indigo-600 transition shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] active:shadow-none active:translate-x-[1px] active:translate-y-[1px]"><Icons.ArrowRight /></button>
+                                            <input type="text" value={sentenceInput} onChange={(e) => setSentenceInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSentenceSubmit()} placeholder="在这里输入中文句子..." className="w-full p-4 pr-16 bg-[#E3F6FF] border-0 rounded-full focus:bg-white outline-none font-bold placeholder-slate-400 shadow-[0_8px_20px_rgba(77,168,255,0.14)]" />
+                                            <button onClick={handleSentenceSubmit} className="absolute right-3 top-3 bottom-3 bg-[linear-gradient(135deg,#FF8A5B,#FFB703)] text-white px-4 rounded-full border-0 transition shadow-[0_8px_20px_rgba(255,138,91,0.3)] active:scale-95"><Icons.ArrowRight /></button>
                                         </div>
                                     </div>
                                 )}
@@ -1016,11 +1016,11 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 
                         {mode === 'student' && isTransitioning && (
                             <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 animate-fade-in">
-                                <div className="bg-white p-10 rounded-3xl border-8 border-slate-900 shadow-2xl text-center transform scale-110">
+                                <div className="bg-white p-10 rounded-3xl border-0 shadow-[0_20px_50px_rgba(77,168,255,0.25)] text-center transform scale-110">
                                     <div className="mb-6 flex justify-center"><div className="relative"><span className="text-yellow-400 block w-24 h-24 animate-spin-slow"><Icons.Star /></span></div></div>
-                                    <h2 className="text-4xl font-black text-slate-800 mb-4">恭喜过关!</h2>
+                                    <h2 className="text-4xl font-black text-[#24305E] mb-4">恭喜过关!</h2>
                                     <p className="text-xl text-slate-500 font-bold mb-8">太棒了！准备好迎接下一个挑战了吗？</p>
-                                    <button onClick={proceedToNextLevel} className="bg-green-500 hover:bg-green-400 text-white px-10 py-4 rounded-2xl font-black text-2xl border-4 border-slate-900 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] active:shadow-none active:translate-x-[3px] active:translate-y-[3px] transition-all flex items-center justify-center mx-auto">
+                                    <button onClick={proceedToNextLevel} className="bg-[linear-gradient(135deg,#00DF89,#3AF072)] text-white px-10 py-4 rounded-full font-black text-2xl border-0 shadow-[0_14px_32px_rgba(0,223,137,0.32)] active:scale-95 transition-all flex items-center justify-center mx-auto">
                                         进入下一关 <span className="ml-3"><Icons.ArrowRight /></span>
                                     </button>
                                 </div>
@@ -1035,7 +1035,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                                     <h2 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-violet-500 mb-4 tracking-tighter">通关成功!</h2>
                                     <p className="text-2xl text-slate-500 font-bold mb-10 leading-relaxed">你真是太厉害了！<br/>所有的中文生词都掌握啦！🎉</p>
                                     <div className="flex flex-col gap-4">
-                                        <button onClick={playAgain} className="bg-indigo-500 hover:bg-indigo-400 text-white px-10 py-4 rounded-2xl font-black text-xl border-4 border-slate-900 shadow-[6px_6px_0px_0px_rgba(30,27,75,1)] active:shadow-none active:translate-x-[3px] active:translate-y-[3px] transition-all flex items-center justify-center">
+                                        <button onClick={playAgain} className="bg-[linear-gradient(135deg,#FF8A5B,#FFB703)] text-white px-10 py-4 rounded-full font-black text-xl border-0 shadow-[0_14px_32px_rgba(255,138,91,0.32)] active:scale-95 transition-all flex items-center justify-center">
                                             <span className="mr-3"><Icons.RefreshCw /></span> 再玩一次 (换一批词)
                                         </button>
                                         <button onClick={() => setMode('teacher')} className="text-slate-400 font-bold hover:text-slate-600 transition">返回教师设置</button>

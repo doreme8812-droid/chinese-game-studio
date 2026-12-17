@@ -318,6 +318,74 @@ const GAMES = [
     }
   },
   {
+    id: "character-workshop",
+    file: "character-workshop.html",
+    en: "Character Workshop",
+    purpose: "game", script: "both", langs: ["mandarin"], roman: ["pinyin"],
+    emoji: "🪵", accent: "#B3241E", layout: "wide",
+    zh: {
+      title: "字坊 · 汉字拼合工坊",
+      desc: "匠心木作风格的拆字合字游戏：拖偏旁拼汉字、组词成语交订单。朱砂红成品字带四声彩色拼音，实木碰撞音效，支持教师导入本课字词并导出学生独立版。",
+      tags: ["汉字", "偏旁", "解剖", "木作"]
+    },
+    hant: {
+      title: "字坊 · 漢字拼合工坊",
+      desc: "匠心木作風格的拆字合字遊戲：拖偏旁拼漢字、組詞成語交訂單。朱砂紅成品字帶四聲彩色拼音，實木碰撞音效，支援教師導入本課字詞並匯出學生獨立版。",
+      tags: ["漢字", "偏旁", "解剖", "木作"]
+    }
+  },
+  {
+    id: "star-rewards",
+    file: "star-rewards.html",
+    en: "Star Rewards Board",
+    purpose: "game", script: "both", langs: ["mandarin", "cantonese"], roman: [],
+    emoji: "⭐", accent: "#FF9E00", layout: "phone",
+    zh: {
+      title: "星星记录板",
+      desc: "课堂即时奖励工具：给每位学生发星星、实时 tally，明亮梦幻星空，适合少儿班课堂管理。",
+      tags: ["课堂管理", "奖励", "星星"]
+    },
+    hant: {
+      title: "星星記錄板",
+      desc: "課堂即時獎勵工具：給每位學生發星星、實時統計，明亮夢幻星空，適合少兒班課堂管理。",
+      tags: ["課堂管理", "獎勵", "星星"]
+    }
+  },
+  {
+    id: "measure-words",
+    file: "measure-words.html",
+    en: "Measure Word Practice",
+    purpose: "generator", script: "both", langs: ["mandarin"], roman: ["pinyin"],
+    emoji: "🔢", accent: "#4D6EF7", layout: "phone",
+    zh: {
+      title: "中文量词练习生成器",
+      desc: "输入名词与量词，生成「选对量词」互动练习，可下载学生版网页。清爽研学风格。",
+      tags: ["量词", "语法", "词汇"]
+    },
+    hant: {
+      title: "中文量詞練習產生器",
+      desc: "輸入名詞與量詞，產生「選對量詞」互動練習，可下載學生版網頁。清爽研學風格。",
+      tags: ["量詞", "語法", "詞彙"]
+    }
+  },
+  {
+    id: "bamboo-scholar",
+    file: "bamboo-scholar.html",
+    en: "Bamboo Forest Scholar",
+    purpose: "game", script: "both", langs: ["mandarin"], roman: ["pinyin"],
+    emoji: "🎋", accent: "#00DF89", layout: "wide",
+    zh: {
+      title: "竹林学者",
+      desc: "竹林主题的中文闯关游戏：认字、辨词、答题进阶，薄荷青绿渐变与柔和扩散阴影，适合研学场景。",
+      tags: ["闯关", "汉字", "竹林"]
+    },
+    hant: {
+      title: "竹林學者",
+      desc: "竹林主題的中文闖關遊戲：認字、辨詞、答題進階，薄荷青綠漸變與柔和擴散陰影，適合研學場景。",
+      tags: ["闖關", "漢字", "竹林"]
+    }
+  },
+  {
     id: "story-cards",
     file: "story-cards.html",
     en: "Picture Story Cards Generator",
@@ -382,10 +450,14 @@ const PHASES = {
   "train":            ["before"],
   "cantonese-game":   ["before"],
   "bingo":            ["before"],
+  "measure-words":    ["before"],
+  "bamboo-scholar":   ["before"],
   "whiteboard":       ["during"],
   "spinner":          ["during"],
   "story-cards":      ["during"],
   "listen-choose":    ["during"],
+  "character-workshop":["during"],
+  "star-rewards":     ["during"],
   "exercise":         ["after"],
   "vocab-reading":    ["after"],
   "reading-train":    ["after"],

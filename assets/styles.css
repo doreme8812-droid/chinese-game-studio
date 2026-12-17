@@ -56,8 +56,15 @@ body {
 .deco .d4 { top: 40%; right: 12%; font-size: 26px; color: #FFB800; }
 .deco .d5 { top: 70%; right: 22%; font-size: 20px; color: var(--brand); }
 .deco .d6 { bottom: 26%; right: 9%; font-size: 30px; }
-.deco .d7 { top: 12%; left: 46%; font-size: 22px; color: #FF7E9F; }
+.deco .d7 { top: 8%; left: 10%; font-size: 20px; color: #FF7E9F; }
 @keyframes float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-16px) rotate(8deg); } }
+/* 彩色圆点碎片：实心圆、无边框、柔和漂浮（参考图元素） */
+.deco .dot { border-radius: 50%; opacity: .7; }
+.dot-mint   { width: 26px; height: 26px; top: 30%; right: 30%; background: #7DE7B6; animation: float 8s ease-in-out infinite; }
+.dot-orange { width: 18px; height: 18px; top: 62%; left: 14%; background: #FFB067; animation: float 10s ease-in-out infinite reverse; }
+.dot-pink   { width: 34px; height: 34px; top: 16%; right: 10%; background: #FFA8BE; animation: float 12s ease-in-out infinite; }
+.dot-blue   { width: 16px; height: 16px; top: 47%; left: 8%; background: #8EC5FC; animation: float 9s ease-in-out infinite reverse; }
+.dot-lav    { width: 22px; height: 22px; bottom: 12%; right: 16%; background: #C4A7F5; animation: float 11s ease-in-out infinite; }
 
 a { color: inherit; text-decoration: none; }
 
@@ -91,17 +98,29 @@ a { color: inherit; text-decoration: none; }
   padding: 64px 24px 30px; text-align: center;
 }
 .hero-brand {
-  display: inline-block;
+  display: block; width: fit-content; margin: 0 auto 12px;
   font-size: 14px; font-weight: 800; letter-spacing: 3px;
-  color: var(--ink); margin-bottom: 12px;
+  color: var(--ink);
   padding: 5px 16px; border-radius: 999px;
   background: var(--grad-mo);   /* 主見澱色：粉→琥珀金 */
   box-shadow: 0 8px 18px rgba(255, 155, 90, .28);
 }
 .headline {
-  font-size: 40px; font-weight: 900; letter-spacing: 1px; line-height: 1.3;
+  position: relative; display: inline-block;
+  font-family: "LXGW WenKai", "霞鹜文楷", "STKaiti", "KaiTi", "PingFang SC", serif;
+  font-size: 44px; font-weight: 800; letter-spacing: 2px; line-height: 1.35;
   color: var(--ink);
+  text-shadow: 0 3px 0 rgba(255, 255, 255, .7);
 }
+/* 标题两侧手绘星芒（伪元素，简繁共用） */
+.headline::before, .headline::after {
+  position: absolute; top: 2px; font-family: inherit; font-size: 30px;
+  color: var(--orange); text-shadow: 0 3px 6px rgba(255, 155, 90, .3);
+  animation: sparkle 3.4s ease-in-out infinite;
+}
+.headline::before { content: "✦"; left: -44px; }
+.headline::after  { content: "✦"; right: -44px; animation-delay: 1.2s; }
+@keyframes sparkle { 0%,100% { transform: scale(1) rotate(0); opacity: .9; } 50% { transform: scale(1.25) rotate(14deg); opacity: 1; } }
 /* 关键词「就能上课」：元气暖橙渐变文字 */
 .headline .hl {
   background: var(--grad-orange);
@@ -257,10 +276,24 @@ a { color: inherit; text-decoration: none; }
 }
 .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
 .card-top {
-  height: 116px; position: relative;
+  height: 116px; position: relative; overflow: hidden;
   display: grid; place-items: center;
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 40%, #fff) 0%, color-mix(in srgb, var(--c) 22%, #fff) 100%);
 }
+/* 插画窗：右上/左下两个同色柔和圆弧剪纸（彩色对彩色，绝不掉白） */
+.card-top::before {
+  content: ""; position: absolute; z-index: 0;
+  width: 150px; height: 150px; right: -46px; top: -70px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 34%, #fff);
+}
+.card-top::after {
+  content: ""; position: absolute; z-index: 0;
+  width: 96px; height: 96px; left: -34px; bottom: -58px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 30%, #fff);
+}
+.card-top .emoji, .card-top .type-tag { z-index: 1; }
 .card-top .emoji {
   font-size: 50px; filter: drop-shadow(0 6px 8px rgba(31, 46, 128, .16));
   transform: translateZ(0);

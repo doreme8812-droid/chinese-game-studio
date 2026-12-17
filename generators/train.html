@@ -7,8 +7,8 @@
 <style id="kd-kids-theme">
 /* 儿童类生成器统一风格 - 由中文游戏工坊注入（外壳统一：圆润中文字体 + 标题品牌色；玩法区与对错配色不动） */
 :root{
-  --kd-primary:#FF7A45;
-  --kd-primary-d:#E85C2A;
+  --kd-primary:#FF7E9F;
+  --kd-primary-d:#FF4B72;
 }
 body{
   font-family:'Varela Round','Noto Sans TC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif !important;
@@ -21,12 +21,12 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
     <script src="https://unpkg.com/pinyin-pro@3.18.2/dist/index.js"></script>
     <style>
         :root {
-            --bg-color: #fdf6e3;
-            --primary-color: #66bb6a;
-            --secondary-color: #ffca28;
-            --text-color: #3e2723;
-            --crate-bg: #ffcc80;
-            --crate-border: #795548;
+            --bg-color: #E3F6FF;
+            --primary-color: #FF7E9F;
+            --secondary-color: #FFD166;
+            --text-color: #24305E;
+            --crate-bg: #FFF3C4;
+            --crate-border: #FFD166;
         }
 
         body {
@@ -42,22 +42,22 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             user-select: none;
         }
 
-        h1 { margin: 10px 0; font-size: 1.4rem; color: #5d4037; }
+        h1 { margin: 10px 0; font-size: 1.4rem; color: #24305E; }
 
         /* --- 老师设置面板 (Teacher Panel) --- */
         #setup-panel {
             display: flex; /* 默认显示 */
             background: white; padding: 20px; border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15); width: 90%; max-width: 900px;
+            box-shadow: 0 14px 32px rgba(77,168,255,0.16); width: 90%; max-width: 900px;
             z-index: 100; flex-direction: column; gap: 15px;
-            max-height: 90vh; overflow-y: auto; border: 4px solid var(--primary-color);
+            max-height: 90vh; overflow-y: auto; border: none;
         }
 
-        .config-row { display: flex; gap: 15px; align-items: center; background: #f5f5f5; padding: 10px; border-radius: 8px; }
+        .config-row { display: flex; gap: 15px; align-items: center; background: #EAF7FF; padding: 10px; border-radius: 18px; }
         .input-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; flex-grow: 1; }
         .input-col { display: flex; flex-direction: column; }
-        .input-col label { font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: #555; }
-        textarea { height: 150px; border: 2px solid #e0e0e0; border-radius: 8px; padding: 8px; font-size: 15px; resize: none; font-family: inherit; }
+        .input-col label { font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: #24305E; }
+        textarea { height: 150px; border: none; border-radius: 16px; background:#F3F5FC; padding: 8px; font-size: 15px; resize: none; font-family: inherit; }
         textarea:focus { border-color: var(--primary-color); outline: none; }
 
         /* --- 学生开始封面 (Student Start Screen) --- */
@@ -68,7 +68,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
         }
         .start-card {
             background: white; padding: 40px; border-radius: 20px; text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 500px; width: 80%;
+            box-shadow: 0 14px 32px rgba(77,168,255,0.18); max-width: 500px; width: 80%; border-radius: 28px;
         }
 
         /* --- 游戏主画面 (Game Area) --- */
@@ -80,7 +80,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
         .header-bar {
             width: 100%; padding: 10px 20px; box-sizing: border-box;
             display: flex; justify-content: space-between; align-items: center;
-            background: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.72); border-bottom:1px solid rgba(255,255,255,0.8);
         }
 
         /* 新增：头部按钮组 */
@@ -89,7 +89,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
         }
 
         .hint-display {
-            font-size: 1.4rem; color: #00796b; font-weight: bold; margin: 10px 0;
+            font-size: 1.4rem; color: #24305E; font-weight: bold; margin: 10px 0;
             min-height: 1.5em; text-align: center; padding: 0 20px;
         }
 
@@ -104,59 +104,58 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 
         /* --- 木箱堆场 --- */
         #crate-yard {
-            flex-grow: 1; width: 95%; background: #d7ccc8;
-            border-top: 4px solid #8d6e63; border-radius: 15px 15px 0 0;
+            flex-grow: 1; width: 95%; background: rgba(255,255,255,0.55);
+            border-top: none; border-radius: 28px 28px 0 0;
             padding: 20px; overflow-y: auto;
             display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start;
-            gap: 12px; box-shadow: inset 0 10px 20px rgba(0,0,0,0.1);
+            gap: 12px;
         }
 
         .word-crate {
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            background: var(--crate-bg); border: 3px solid var(--crate-border); border-radius: 6px;
+            background: var(--crate-bg); border: none; border-radius: 16px;
             padding: 8px 12px; min-width: 60px; height: 60px; cursor: pointer;
-            box-shadow: 3px 5px 0 rgba(0,0,0,0.2); transition: all 0.1s;
-            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.1) 0, rgba(255,255,255,0.1) 2px, transparent 2px, transparent 8px);
+            box-shadow: 0 6px 0 rgba(255,209,102,0.5), 0 6px 14px rgba(255,158,0,0.18); transition: all 0.14s cubic-bezier(0.34,1.56,0.64,1);
         }
-        .word-crate:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+        .word-crate:active { transform: translateY(3px) scale(0.96); box-shadow: 0 2px 0 rgba(255,209,102,0.5); }
         .word-crate.disabled { opacity: 0; pointer-events: none; transform: scale(0.8); }
 
-        .crate-char { font-size: 1.4rem; font-weight: bold; color: #3e2723; }
-        .crate-rom { font-size: 0.8rem; color: #5d4037; }
+        .crate-char { font-size: 1.4rem; font-weight: bold; color: #24305E; }
+        .crate-rom { font-size: 0.8rem; color: #24305E; }
 
         /* --- 按钮样式 --- */
         .btn-primary {
             background-color: var(--primary-color); color: white; border: none;
             padding: 12px 30px; border-radius: 30px; font-size: 1.1rem; font-weight: bold;
-            cursor: pointer; align-self: center; transition: transform 0.1s; box-shadow: 0 4px 0 #388e3c;
+            cursor: pointer; align-self: center; transition: transform 0.14s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 6px 16px rgba(255,126,159,0.35);
         }
-        .btn-primary:active { transform: translateY(4px); box-shadow: none; }
+        .btn-primary:active { transform: translateY(3px) scale(0.97); box-shadow: 0 2px 8px rgba(255,126,159,0.3); }
 
         .btn-export {
-            background-color: #ff9800; color: white; border: none;
-            padding: 12px 30px; border-radius: 30px; font-size: 1.1rem; font-weight: bold;
-            cursor: pointer; box-shadow: 0 4px 0 #e65100; transition: transform 0.1s;
+            background: linear-gradient(135deg,#FF8A5B,#FFB703); color: white; border: none;
+            padding: 12px 30px; border-radius: 999px; font-size: 1.1rem; font-weight: 800;
+            cursor: pointer; box-shadow: 0 6px 16px rgba(255,138,91,0.35); transition: transform 0.14s cubic-bezier(0.34,1.56,0.64,1);
         }
         .btn-export:active { transform: translateY(4px); box-shadow: none; }
 
         /* 小型导出按钮 (用于预览页) */
         .btn-export-small {
-            background-color: #ff9800; color: white; border: none;
-            padding: 8px 15px; border-radius: 5px; cursor: pointer; box-shadow: 0 2px 0 #e65100;
+            background: linear-gradient(135deg,#FF8A5B,#FFB703); color: white; border: none;
+            padding: 8px 15px; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 10px rgba(255,138,91,0.3);
             font-size: 0.9rem;
         }
         .btn-export-small:active { transform: translateY(2px); box-shadow: none; }
 
         .btn-secondary {
-            background-color: #90a4ae; color: white; border: none;
-            padding: 8px 15px; border-radius: 5px; cursor: pointer; box-shadow: 0 3px 0 #607d8b;
+            background: #EEF1FF; color: #24305E; border: none;
+            padding: 8px 15px; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 10px rgba(31,46,128,0.1);
         }
         .btn-secondary:active { transform: translateY(3px); box-shadow: none; }
 
         /* --- 页脚署名 --- */
         #game-footer {
             width: 100%; text-align: center; padding: 10px 0 15px 0;
-            color: #5d4037; font-weight: bold; font-size: 1rem;
+            color: #24305E; font-weight: bold; font-size: 1rem;
             text-shadow: 1px 1px 0 rgba(255,255,255,0.6);
             font-family: "Comic Sans MS", "Microsoft YaHei", sans-serif;
             flex-shrink: 0; /* 防止被挤压 */
@@ -173,7 +172,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 
         #toast {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            background: #333; color: white; padding: 10px 25px; border-radius: 20px;
+            background: rgba(36,48,94,0.92); color: white; padding: 10px 25px; border-radius: 999px;
             opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 2000;
             font-size: 1.1rem;
         }
@@ -182,7 +181,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
         #end-screen {
             display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
             background: white; padding: 40px; border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; z-index: 200; width: 80%; max-width: 400px;
+            box-shadow: 0 14px 32px rgba(77,168,255,0.2); text-align: center; z-index: 200; width: 80%; max-width: 400px; border-radius:28px;
         }
         
         #fireworks-canvas {
@@ -534,10 +533,10 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             // Engine
             const engine = document.createElementNS("http://www.w3.org/2000/svg", "g");
             engine.innerHTML = `
-                <rect x="${startX+15}" y="${yBase-40}" width="20" height="40" fill="#d32f2f" stroke="#b71c1c" stroke-width="2"/>
-                <path d="M${startX+10} ${yBase-50} L${startX+40} ${yBase-50} L${startX+35} ${yBase-40} L${startX+15} ${yBase-40} Z" fill="#b71c1c"/>
-                <path d="M${startX} ${yBase} L${startX+90} ${yBase} L${startX+90} ${yBase+70} L${startX} ${yBase+70} Z" fill="url(#train-body-grad)" stroke="#b71c1c" stroke-width="2"/>
-                <path d="M${startX+90} ${yBase-20} L${startX+140} ${yBase-20} L${startX+140} ${yBase+70} L${startX+90} ${yBase+70} Z" fill="#c62828" stroke="#b71c1c" stroke-width="2"/>
+                <rect x="${startX+15}" y="${yBase-40}" width="20" height="40" fill="#FF6B6B" stroke="rgba(255,107,107,0.5)" stroke-width="2"/>
+                <path d="M${startX+10} ${yBase-50} L${startX+40} ${yBase-50} L${startX+35} ${yBase-40} L${startX+15} ${yBase-40} Z" fill="#FF5252"/>
+                <path d="M${startX} ${yBase} L${startX+90} ${yBase} L${startX+90} ${yBase+70} L${startX} ${yBase+70} Z" fill="#FF7E9F" stroke="rgba(255,78,120,0.5)" stroke-width="2"/>
+                <path d="M${startX+90} ${yBase-20} L${startX+140} ${yBase-20} L${startX+140} ${yBase+70} L${startX+90} ${yBase+70} Z" fill="#FF6B6B" stroke="rgba(255,107,107,0.5)" stroke-width="2"/>
                 <rect x="${startX+100}" y="${yBase-10}" width="30" height="30" fill="#81d4fa" stroke="#0277bd" stroke-width="2"/>
                 <use href="#wheel-def" transform="translate(${startX+35}, ${yBase+85}) scale(1.3)" class="svg-wheel" />
                 <use href="#wheel-def" transform="translate(${startX+115}, ${yBase+85}) scale(1.5)" class="svg-wheel" />
@@ -554,13 +553,14 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                 g.onclick = () => handleCarriageClick(i);
                 g.innerHTML = `
                     <rect x="-15" y="50" width="15" height="8" fill="#5d4037"/>
-                    <rect x="0" y="0" width="${carWidth}" height="80" rx="6" fill="#ffecb3" stroke="#ffb300" stroke-width="3"/>
-                    <line x1="0" y1="20" x2="${carWidth}" y2="20" stroke="#ffca28" stroke-width="2"/>
-                    <line x1="0" y1="60" x2="${carWidth}" y2="60" stroke="#ffca28" stroke-width="2"/>
+                    const carColors=["#FFF3C4","#D7FBE8","#DDF2FF"]; const cc=carColors[i%3]; const cs=["#FFD166","#2EC4B6","#4DA8FF"]; const cst=cs[i%3];
+                    <rect x="0" y="0" width="${carWidth}" height="80" rx="14" fill="${cc}" stroke="${cst}" stroke-width="2.5"/>
+                    <line x1="0" y1="20" x2="${carWidth}" y2="20" stroke="${cst}" stroke-width="1.5" opacity="0.5"/>
+                    <line x1="0" y1="60" x2="${carWidth}" y2="60" stroke="${cst}" stroke-width="1.5" opacity="0.5"/>
                     <use href="#wheel-def" x="25" y="85" class="svg-wheel"/>
                     <use href="#wheel-def" x="75" y="85" class="svg-wheel"/>
-                    <text id="svg-char-${i}" x="50" y="45" text-anchor="middle" fill="#4e342e" font-size="28" font-weight="bold"></text>
-                    <text id="svg-rom-${i}" x="50" y="70" text-anchor="middle" fill="#795548" font-size="14"></text>
+                    <text id="svg-char-${i}" x="50" y="45" text-anchor="middle" fill="#24305E" font-size="28" font-weight="bold"></text>
+                    <text id="svg-rom-${i}" x="50" y="70" text-anchor="middle" fill="#6B7280" font-size="14"></text>
                 `;
                 group.appendChild(g);
                 currX += carWidth + gap;

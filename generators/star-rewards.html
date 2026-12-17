@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星星記錄板 | Star Board | Sing1 Kei4 Baan2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Varela Round','Noto Sans SC','PingFang SC',sans-serif;
+            background: linear-gradient(135deg, #E3F6FF, #E8EAFF);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            color: #24305E;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        header {
+            background-color: #FFFDF7;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 14px 32px rgba(77,168,255,0.16);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            color: #24305E;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .main-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .sub-text {
+            font-size: 0.85rem;
+            color: #6E7BA3;
+            margin-top: 3px;
+        }
+        
+        input {
+            padding: 12px 18px;
+            border: 2px solid #DCE8FF;
+            border-radius: 50px;
+            background: #F4F9FF;
+            font-size: 18px;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: 'Varela Round','Noto Sans SC','PingFang SC',sans-serif;
+        }
+        
+        input:focus {
+            border-color: #FF8A5B;
+        }
+        
+        .counter {
+            background: linear-gradient(135deg,#FF8A5B,#FFB703);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 6px 16px rgba(255,138,91,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 150px;
+        }
+        
+        .counter span {
+            font-size: 36px;
+        }
+        
+        .stars-container {
+            position: relative;
+            min-height: 60vh;
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 24px;
+            padding: 30px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .star {
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .star:hover {
+            transform: scale(1.2);
+        }
+        
+        .star svg {
+            width: 100%;
+            height: 100%;
+            transition: all 1s ease;
+            color: #D8CFE8; /* 未点亮：柔和浅紫灰 */
+        }
+        
+        .star.active svg {
+            color: #FFC300; /* 点亮后：立体金黄 */
+            filter: drop-shadow(0 0 10px #FFB703) drop-shadow(0 2px 2px rgba(190,120,0,.45)); /* 发光立体 */
+            transform: scale(1.12);
+        }
+        
+        h1 {
+            color: #EC6B3D;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 8px rgba(77,168,255,0.35);
+            font-size: 2.5rem;
+        }
+        
+        .instructions {
+            text-align: center;
+            color: #6E7BA3;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .moon {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #FFD86B;
+            border-radius: 50%;
+            box-shadow: 0 0 24px rgba(255,184,3,0.55);
+            z-index: 1;
+        }
+        
+        .moon::before {
+            display: none;
+            content: "";
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 15px;
+            height: 15px;
+            background: #ccc;
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(255,255,255,.45);
+        }
+        
+        .moon::after {
+            display: none;
+            content: "";
+            position: absolute;
+            top: 25px;
+            left: 20px;
+            width: 8px;
+            height: 8px;
+            background: #ccc;
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(255,255,255,.45);
+        }
+        
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(77,168,255,0.12);
+            z-index: 0;
+        }
+        
+        .record-section {
+            background-color: #FFFDF7;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .record-section h2 {
+            color: #EC6B3D;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .record-btn {
+            background: linear-gradient(135deg,#FF8A5B,#FFB703);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto 20px;
+            box-shadow: 0 6px 16px rgba(255,138,91,0.3);
+            transition: transform 0.3s;
+            font-family: 'Varela Round','Noto Sans SC','PingFang SC',sans-serif;
+        }
+        
+        .record-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: block;
+        }
+        
+        .records-table th, .records-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 2px solid #EAF2FF;
+        }
+        
+        .records-table th {
+            background: linear-gradient(135deg,#FF8A5B,#FFB703);
+            color: white;
+        }
+        
+        .records-table tr:nth-child(even) {
+            background-color: #F4F9FF;
+        }
+        
+        .records-table tr:hover {
+            background-color: #EAF4FF;
+        }
+        
+        .records-table td {
+            color: #24305E;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .input-group {
+                width: 100%;
+                margin: 10px 0;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .records-table {
+                font-size: 14px;
+            }
+            
+            .records-table th, .records-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ 星星記錄板 ✨</h1>
+            <div class="input-group">
+                <label>
+                    <div class="main-text">學生姓名</div>
+                    <div class="sub-text">Student Name | Hok6 Saang1 Ming4 Sing3</div>
+                </label>
+                <input type="text" id="student-name" placeholder="輸入學生姓名">
+            </div>
+            <div class="input-group">
+                <label>
+                    <div class="main-text">日期</div>
+                    <div class="sub-text">Date | Jat6 Kei4</div>
+                </label>
+                <input type="date" id="date">
+            </div>
+            <div class="counter">
+                <div class="main-text">已點亮星星</div>
+                <div class="sub-text">Stars Lit | Ji5 Dim2 Loeng6 Sing1 Sing1</div>
+                <span id="stars-count">0</span>
+            </div>
+            <p class="instructions">
+                <span class="main-text">點擊星星可以點亮哦！</span><br>
+                <span class="sub-text">Click on stars to light them up! | Tik1 Haak6 Sing1 Sing1 Ho2 Ji5 Dim2 Loeng6!</span>
+            </p>
+        </header>
+        
+        <div class="stars-container" id="stars-container">
+            <!-- 星星将通过JavaScript动态添加 -->
+        </div>
+        
+        <div class="record-section">
+            <h2>✨ 記錄區域 ✨</h2>
+            <button class="record-btn" id="record-btn">記錄當前星星</button>
+            
+            <div class="records-table-container">
+                <table class="records-table">
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>學生姓名</th>
+                            <th>星星數量</th>
+                        </tr>
+                    </thead>
+                    <tbody id="records-body">
+                        <!-- 记录将通过JavaScript动态添加 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="moon"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置默认日期为今天
+            const today = new Date();
+            const formattedDate = today.toISOString().substr(0, 10);
+            document.getElementById('date').value = formattedDate;
+            
+            const starsContainer = document.getElementById('stars-container');
+            const starsCountElement = document.getElementById('stars-count');
+            const recordBtn = document.getElementById('record-btn');
+            const recordsBody = document.getElementById('records-body');
+            
+            let starsCount = 0;
+            const totalStars = 25; // 星星总数
+            let activeStars = new Set(); // 存储已点亮星星的ID
+            
+            // 从localStorage加载记录
+            let records = JSON.parse(localStorage.getItem('starRecords')) || [];
+            renderRecords();
+            
+            // 创建星星
+            createStars();
+            
+            function createStars() {
+                const containerWidth = starsContainer.offsetWidth;
+                const containerHeight = starsContainer.offsetHeight;
+                
+                // 清除现有星星
+                starsContainer.innerHTML = '';
+                
+                // 创建网格系统来放置星星
+                const cols = 5;
+                const rows = 5;
+                const cellWidth = containerWidth / cols;
+                const cellHeight = containerHeight / rows;
+                
+                for (let i = 0; i < totalStars; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.dataset.id = i; // 给每个星星一个唯一ID
+                    
+                    // 随机大小（2-4厘米）
+                    const minSize = 2 * 16; // 2cm ≈ 32px
+                    const maxSize = 4 * 16; // 4cm ≈ 64px
+                    const size = Math.floor(Math.random() * (maxSize - minSize) + minSize);
+                    
+                    // 计算网格位置
+                    const col = i % cols;
+                    const row = Math.floor(i / cols);
+                    
+                    // 在网格单元格内随机位置
+                    const padding = 20; // 边距
+                    const maxX = (col + 1) * cellWidth - size - padding;
+                    const minX = col * cellWidth + padding;
+                    const maxY = (row + 1) * cellHeight - size - padding;
+                    const minY = row * cellHeight + padding;
+                    
+                    // 确保位置在网格内
+                    const x = Math.random() * (maxX - minX) + minX;
+                    const y = Math.random() * (maxY - minY) + minY;
+                    
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.left = `${x}px`;
+                    star.style.top = `${y}px`;
+                    
+                    // 添加SVG星星
+                    star.innerHTML = `
+                        <svg viewBox="0 0 576 512">
+                            <path fill="currentColor" d="M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z"/>
+                        </svg>
+                    `;
+                    
+                    // 如果这个星星之前被点亮过，恢复点亮状态
+                    if (activeStars.has(i)) {
+                        star.classList.add('active');
+                    }
+                    
+                    // 点击事件
+                    star.addEventListener('click', function() {
+                        const starId = parseInt(this.dataset.id);
+                        
+                        // 如果星星已经点亮，不做任何操作
+                        if (activeStars.has(starId)) {
+                            return;
+                        }
+                        
+                        // 点亮星星
+                        this.classList.add('active');
+                        activeStars.add(starId);
+                        starsCount = activeStars.size;
+                        starsCountElement.textContent = starsCount;
+                    });
+                    
+                    starsContainer.appendChild(star);
+                }
+                
+                // 添加一些云朵装饰
+                addClouds();
+            }
+            
+            function addClouds() {
+                for (let i = 0; i < 5; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    
+                    const size = Math.random() * 30 + 20;
+                    cloud.style.width = `${size}px`;
+                    cloud.style.height = `${size}px`;
+                    
+                    cloud.style.left = `${Math.random() * starsContainer.offsetWidth}px`;
+                    cloud.style.top = `${Math.random() * starsContainer.offsetHeight}px`;
+                    cloud.style.opacity = `${Math.random() * 0.3 + 0.1}`;
+                    
+                    starsContainer.appendChild(cloud);
+                }
+            }
+            
+            // 记录按钮点击事件
+            recordBtn.addEventListener('click', function() {
+                const studentName = document.getElementById('student-name').value || '未命名學生';
+                const date = document.getElementById('date').value;
+                
+                if (starsCount === 0) {
+                    alert('請先點亮一些星星再記錄！');
+                    return;
+                }
+                
+                // 创建新记录
+                const newRecord = {
+                    date: date,
+                    studentName: studentName,
+                    starCount: starsCount,
+                    timestamp: new Date().getTime() // 用于排序
+                };
+                
+                // 添加到记录列表
+                records.unshift(newRecord);
+                
+                // 只保留最近10条记录
+                if (records.length > 10) {
+                    records = records.slice(0, 10);
+                }
+                
+                // 保存到localStorage
+                localStorage.setItem('starRecords', JSON.stringify(records));
+                
+                // 重新渲染记录
+                renderRecords();
+                
+                alert('記錄成功！');
+            });
+            
+            // 渲染记录
+            function renderRecords() {
+                recordsBody.innerHTML = '';
+                
+                if (records.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td colspan="3" style="text-align: center; color: #6E7BA3;">尚無記錄</td>`;
+                    recordsBody.appendChild(row);
+                    return;
+                }
+                
+                records.forEach(record => {
+                    const row = document.createElement('tr');
+                    
+                    // 格式化日期
+                    const dateObj = new Date(record.date);
+                    const formattedDate = `${dateObj.getFullYear()}/${(dateObj.getMonth() + 1).toString().padStart(2, '0')}/${dateObj.getDate().toString().padStart(2, '0')}`;
+                    
+                    row.innerHTML = `
+                        <td>${formattedDate}</td>
+                        <td>${record.studentName}</td>
+                        <td>${record.starCount}</td>
+                    `;
+                    
+                    recordsBody.appendChild(row);
+                });
+            }
+            
+            // 响应窗口大小变化
+            window.addEventListener('resize', function() {
+                createStars();
+            });
+        });
+    </script>
+</body>
+</html>

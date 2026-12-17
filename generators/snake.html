@@ -7,8 +7,8 @@
 <style id="kd-kids-theme">
 /* 儿童类生成器统一风格 - 由中文游戏工坊注入（外壳统一：圆润中文字体 + 标题品牌色；玩法区与对错配色不动） */
 :root{
-  --kd-primary:#FF7A45;
-  --kd-primary-d:#E85C2A;
+  --kd-primary:#FF8A5B;
+  --kd-primary-d:#FF6B35;
 }
 body{
   font-family:'Varela Round','Noto Sans TC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif !important;
@@ -21,15 +21,15 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
     <script src="https://unpkg.com/pinyin-pro@3.18.2/dist/index.js"></script>
     <style>
         :root {
-            --bg-color: #a5d6a7;
+            --bg-color: #DFF5D0;
             --ui-bg: rgba(255, 255, 255, 0.95);
-            --primary-color: #2e7d32;
-            --text-color: #1b5e20;
+            --primary-color: #2EC4B6;
+            --text-color: #24305E;
         }
 
         body {
             font-family: "Microsoft YaHei", "Heiti SC", "STXihei", "华文细黑", sans-serif;
-            background-color: #e8f5e9;
+            background-color: #F3FBE8;
             color: var(--text-color);
             margin: 0;
             display: flex;
@@ -56,7 +56,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
         #top-ui {
             position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
             width: 90%; max-width: 800px; background: var(--ui-bg);
-            padding: 15px 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 15px 25px; border-radius: 28px; box-shadow: 0 12px 28px rgba(46,196,182,0.18); border: none;
             display: flex; flex-direction: column; align-items: center; z-index: 10;
         }
 
@@ -70,17 +70,17 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
             display: flex; gap: 10px;
         }
 
-        #target-sentence { font-size: 1.2rem; color: #558b2f; margin-bottom: 10px; min-height: 1.2em; text-align: center;}
+        #target-sentence { font-size: 1.2rem; color: #24305E; margin-bottom: 10px; min-height: 1.2em; text-align: center;}
         
         #collected-bar {
-            display: flex; gap: 8px; min-height: 50px; background: rgba(0,0,0,0.05);
-            width: 100%; border-radius: 8px; padding: 5px;
+            display: flex; gap: 8px; min-height: 50px; background: rgba(224,252,239,0.85);
+            width: 100%; border-radius: 999px; padding: 5px;
             align-items: center; justify-content: center; flex-wrap: wrap;
         }
 
         .collected-word {
-            background: white; padding: 5px 12px; border-radius: 15px; border: 2px solid #81c784;
-            color: #2e7d32; font-weight: bold; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: #fff; padding: 5px 12px; border-radius: 999px; border: none;
+            color: #15803d; box-shadow: 0 4px 10px rgba(46,196,182,0.18); font-weight: bold; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             display: flex; flex-direction: column; align-items: center; line-height: 1.1;
         }
         .cw-char { font-size: 1.1rem; } .cw-rom { font-size: 0.7rem; color: #666; }
@@ -100,64 +100,64 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
         #setup-panel {
             display: flex; /* 默认显示 */
             background: white; padding: 20px; border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15); width: 90%; max-width: 900px;
+            box-shadow: 0 14px 32px rgba(77,168,255,0.16); width: 90%; max-width: 900px;
             z-index: 100; flex-direction: column; gap: 15px;
-            max-height: 90vh; overflow-y: auto; border: 4px solid var(--primary-color);
+            max-height: 90vh; overflow-y: auto; border: none;
         }
 
-        .config-row { display: flex; gap: 15px; align-items: center; background: #f1f8e9; padding: 10px; border-radius: 8px; }
+        .config-row { display: flex; gap: 15px; align-items: center; background: #E0FCEF; padding: 10px; border-radius: 18px; }
         .input-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; flex-grow: 1; }
         .input-col { display: flex; flex-direction: column; }
-        .input-col label { font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: #33691e; }
-        textarea { height: 150px; border: 2px solid #c5e1a5; border-radius: 8px; padding: 8px; resize: none; font-family: inherit;}
+        .input-col label { font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: #24305E; }
+        textarea { height: 150px; border: none; border-radius: 16px; background:#F3F5FC; padding: 8px; resize: none; font-family: inherit;}
         textarea:focus { border-color: var(--primary-color); outline: none; }
 
         /* --- 学生开始封面 --- */
         #student-start-screen {
             display: none; /* 默认隐藏，学生模式下显示 */
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: #e8f5e9; flex-direction: column;
+            background: #F3FBE8; flex-direction: column;
             align-items: center; justify-content: center; z-index: 300;
         }
         .start-card {
             background: white; padding: 40px; border-radius: 20px; text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 500px; width: 80%;
+            box-shadow: 0 14px 32px rgba(77,168,255,0.18); max-width: 500px; width: 80%; border-radius: 28px;
         }
 
         /* --- 按钮 --- */
         .btn-primary {
             background-color: var(--primary-color); color: white; border: none;
             padding: 12px 30px; border-radius: 30px; font-size: 1.1rem; font-weight: bold;
-            cursor: pointer; box-shadow: 0 4px 0 #1b5e20; transition: transform 0.1s;
+            cursor: pointer; box-shadow: 0 6px 16px rgba(46,196,182,0.32); transition: transform 0.14s cubic-bezier(0.34,1.56,0.64,1);
         }
-        .btn-primary:active { transform: translateY(4px); box-shadow: none; }
+        .btn-primary:active { transform: translateY(3px) scale(0.97); box-shadow: 0 2px 8px rgba(46,196,182,0.3); }
         
         .btn-export {
-            background-color: #ff9800; color: white; border: none;
-            padding: 12px 30px; border-radius: 30px; font-size: 1.1rem; font-weight: bold;
-            cursor: pointer; box-shadow: 0 4px 0 #e65100; transition: transform 0.1s;
+            background: linear-gradient(135deg,#FF8A5B,#FFB703); color: white; border: none;
+            padding: 12px 30px; border-radius: 999px; font-size: 1.1rem; font-weight: 800;
+            cursor: pointer; box-shadow: 0 6px 16px rgba(255,138,91,0.35); transition: transform 0.14s cubic-bezier(0.34,1.56,0.64,1);
         }
         .btn-export:active { transform: translateY(4px); box-shadow: none; }
 
         /* 小型导出按钮 (用于预览页) */
         .btn-export-small {
-            background-color: #ff9800; color: white; border: none;
-            padding: 8px 15px; border-radius: 5px; cursor: pointer; box-shadow: 0 2px 0 #e65100;
+            background: linear-gradient(135deg,#FF8A5B,#FFB703); color: white; border: none;
+            padding: 8px 15px; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 10px rgba(255,138,91,0.3);
             font-size: 0.9rem;
         }
         .btn-export-small:active { transform: translateY(2px); box-shadow: none; }
 
         .btn-secondary {
-            background-color: #78909c; color: white; border: none;
-            padding: 8px 15px; border-radius: 5px; cursor: pointer; box-shadow: 0 2px 0 #546e7a;
+            background: #EEF1FF; color: #24305E; border: none;
+            padding: 8px 15px; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 10px rgba(31,46,128,0.1);
         }
         .btn-secondary:active { transform: translateY(2px); box-shadow: none; }
 
         /* --- 通用 --- */
         #toast {
             position: fixed; bottom: 50px; left: 50%; transform: translateX(-50%);
-            background: rgba(0,0,0,0.8); color: white; padding: 12px 30px;
-            border-radius: 30px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 2000;
+            background: rgba(36,48,94,0.92); color: white; padding: 12px 30px;
+            border-radius: 999px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 2000;
             font-size: 1.1rem; text-align: center;
         }
         #toast.show { opacity: 1; }
@@ -165,7 +165,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
         #end-screen {
             display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
             background: white; padding: 40px; border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; z-index: 200; width: 80%; max-width: 400px;
+            box-shadow: 0 14px 32px rgba(77,168,255,0.2); text-align: center; z-index: 200; width: 80%; max-width: 400px; border-radius:28px;
         }
         
         #fireworks-canvas {
@@ -181,7 +181,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 
     <!-- 老师设置面板 (ROLE = teacher 时显示) -->
     <div id="setup-panel">
-        <h2 style="margin:0; text-align:center; color:#2e7d32;">🐍 贪吃蛇：题目编辑器 (老师版)</h2>
+        <h2 style="margin:0; text-align:center; color:#24305E;">🐍 贪吃蛇：题目编辑器 (老师版)</h2>
         <div class="config-row">
             <div>
                 <label>选择语言：</label>
@@ -220,8 +220,8 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
     <!-- 学生开始封面 (ROLE = student 时显示) -->
     <div id="student-start-screen">
         <div class="start-card">
-            <h1 style="color:#2e7d32; margin-bottom: 10px;">🐍 灵动贪吃蛇 <br><span style="font-size:0.7em; color:#558b2f;">Snake Game: Practice</span></h1>
-            <p style="color:#558b2f; margin-bottom: 30px; line-height: 1.5;">
+            <h1 style="color:#24305E; margin-bottom: 10px;">🐍 灵动贪吃蛇 <br><span style="font-size:0.7em; color:#2EC4B6;">Snake Game: Practice</span></h1>
+            <p style="color:#2EC4B6; margin-bottom: 30px; line-height: 1.5;">
                 请点击下方按钮开始练习<br>Click the button to start<br>
                 <span style="font-size:0.9em; color:#777;">(每次随机抽取 10 题 / 10 random questions)</span>
             </p>
@@ -253,7 +253,7 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
 
     <!-- 结算 -->
     <div id="end-screen">
-        <h2 style="font-size: 2rem; margin-bottom: 0; color:#2e7d32;">🎉 挑战成功！<br><span style="font-size:0.6em;">Challenge Complete!</span></h2>
+        <h2 style="font-size: 2rem; margin-bottom: 0; color:#24305E;">🎉 挑战成功！<br><span style="font-size:0.6em;">Challenge Complete!</span></h2>
         <p style="margin: 15px 0;">本次得分 / Final Score</p>
         <div style="font-size: 4rem; color: #ef5350; margin: 10px 0; font-weight: bold;" id="end-score">0</div>
         <button class="btn-primary" onclick="location.reload()">再来一次 / Play Again</button>
@@ -584,12 +584,12 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                     const s = this.segments[i]; ctx.beginPath();
                     const size = 18 - (i/this.segments.length)*8;
                     ctx.arc(s.x, s.y, size, 0, Math.PI*2);
-                    ctx.fillStyle = i % 2 === 0 ? '#4caf50' : '#81c784'; ctx.fill();
-                    ctx.strokeStyle = '#2e7d32'; ctx.stroke();
+                    ctx.fillStyle = i % 2 === 0 ? '#57E389' : '#2EC4B6'; ctx.fill();
+                    ctx.strokeStyle = 'rgba(46,196,182,0.5)'; ctx.stroke();
                 }
                 ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle);
                 ctx.beginPath(); ctx.ellipse(5, 0, 22, 18, 0, 0, Math.PI*2);
-                ctx.fillStyle = '#4caf50'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#57E389'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle='rgba(46,196,182,0.5)'; ctx.stroke();
                 ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(12, -8, 6, 0, Math.PI*2); ctx.fill();
                 ctx.beginPath(); ctx.arc(12, 8, 6, 0, Math.PI*2); ctx.fill();
                 ctx.fillStyle = 'black'; ctx.beginPath(); ctx.arc(14, -8, 2, 0, Math.PI*2); ctx.fill();
@@ -616,9 +616,10 @@ h1,.title,.brand-title,.app-title,header h1,.header-title,.app-header h1{
                 ctx.save(); ctx.translate(this.x, this.y + floatY);
                 ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2);
                 // 干扰项颜色也是红色，强制学生阅读文字
-                ctx.fillStyle = '#ef5350'; 
-                ctx.fill(); ctx.strokeStyle = '#c62828'; ctx.lineWidth = 2; ctx.stroke();
-                ctx.beginPath(); ctx.arc(-10, -10, 6, 0, Math.PI*2); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
+                const g=ctx.createRadialGradient(-10,-12,2,0,0,r); g.addColorStop(0,'#FFD08A'); g.addColorStop(0.45,'#FF8A5B'); g.addColorStop(1,'#FF5C00');
+                ctx.fillStyle = g;
+                ctx.fill(); ctx.strokeStyle = 'rgba(255,92,0,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.beginPath(); ctx.arc(-10, -10, 7, 0, Math.PI*2); ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill();
                 ctx.beginPath(); ctx.ellipse(5, -r, 10, 5, -Math.PI/4, 0, Math.PI*2); ctx.fillStyle = '#66bb6a'; ctx.fill();
                 ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.font = 'bold 24px "STXihei"'; ctx.fillText(this.data.char, 0, -5);

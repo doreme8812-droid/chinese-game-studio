@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>竹林学者 - HSK 分级中文学习游戏</title>
+    <!-- 引入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+SC:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto Sans SC', 'PingFang SC', 'Inter', sans-serif;
+            background-color: #EAF7FF;
+            background-image:
+                radial-gradient(ellipse at 10% 15%, rgba(232,234,255,0.95) 0%, transparent 55%),
+                radial-gradient(ellipse at 90% 80%, rgba(234,247,255,0.95) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 110%, rgba(232,234,255,0.85) 0%, transparent 60%),
+                radial-gradient(ellipse at 0% 65%, rgba(234,247,255,0.8) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+        /* 主题色 - 清爽研学 */
+        .bamboo-bg { background: linear-gradient(135deg, #00DF89, #3AF072); }
+        .bamboo-text { color: #1F2E80; }
+        .scroll-bg { background: rgba(255,255,255,0.92); }
+        .scroll-border { border-color: transparent; }
+
+        /* 动画 */
+        @keyframes sway {
+            0%, 100% { transform: rotate(-1deg); }
+            50% { transform: rotate(1deg); }
+        }
+        .bamboo-sway { animation: sway 4s ease-in-out infinite; }
+        
+        .game-button {
+            transition: all 0.2s ease;
+            border-radius: 999px;
+            box-shadow: 0 10px 24px rgba(31,46,128,0.12);
+        }
+        .game-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(31,46,128,0.16);
+        }
+        .game-button:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: 0 6px 16px rgba(31,46,128,0.12);
+        }
+        .game-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* ===== 清爽研学换肤（仅视觉，JS 逻辑零改动） ===== */
+        #game-container {
+            background: rgba(255,255,255,0.92) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: none !important;
+            border-radius: 28px !important;
+            box-shadow: 0 20px 44px rgba(31,46,128,0.08) !important;
+        }
+        h1.bamboo-text { font-family: 'LXGW WenKai', 'KaiTi', serif; }
+        button { border-radius: 999px !important; }
+        .text-green-700, .text-green-800, .text-green-600, .text-green-500 { color: #1F2E80 !important; }
+        .bg-green-50, .bg-green-100 { background-color: rgba(77,110,247,0.08) !important; }
+        .border-green-100 { border-color: rgba(77,110,247,0.18) !important; }
+        .border-green-600 { border-color: #4D6EF7 !important; }
+        .text-blue-600 { color: #4D6EF7 !important; }
+        .bg-blue-50 { background-color: rgba(77,110,247,0.08) !important; }
+        .text-purple-700 { color: #6B4DDB !important; }
+        .bg-green-500 { background-color: #00DF89 !important; }
+        .bg-red-500 { background-color: #FF6B81 !important; }
+        .hover\:bg-green-50:hover { background-color: rgba(77,110,247,0.12) !important; }
+        .hover\:bg-green-200:hover { background-color: rgba(77,110,247,0.18) !important; }
+        .hover\:text-green-600:hover, .hover\:text-green-800:hover { color: #4D6EF7 !important; }
+        .bg-yellow-400 { background: linear-gradient(90deg, #00DF89, #3AF072) !important; }
+        #answer-input {
+            background: #F3F5FC !important;
+            border: none !important;
+            border-radius: 16px !important;
+            box-shadow: none !important;
+        }
+        #answer-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(77,110,247,0.18) !important; }
+
+        /* 加载动画 */
+        .dot-pulse {
+            display: inline-flex;
+            align-items: center;
+        }
+        .dot-pulse::after {
+            content: " .";
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: " ."; }
+            40% { content: " .."; }
+            60% { content: " ..."; }
+            80%, 100% { content: " ...."; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="game-container" class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-6 md:p-8 border-4 scroll-border relative overflow-hidden">
+        
+        <!-- 装饰元素 -->
+        <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none text-9xl select-none">🎋</div>
+
+        <!-- 头部 -->
+        <header class="text-center mb-8 relative z-10">
+            <h1 class="text-3xl md:text-4xl font-extrabold bamboo-text bamboo-sway tracking-wide">
+                竹林学者
+            </h1>
+            <p class="text-sm text-green-700 mt-2 font-medium tracking-wider uppercase">Chinese Proficiency Master</p>
+            <p id="game-status" class="text-sm text-gray-500 mt-3 h-6">欢迎来到中文学习的旅程！</p>
+        </header>
+
+        <!-- 场景容器 -->
+        <main id="scene-container" class="relative z-10 min-h-[400px] flex flex-col justify-center">
+            <!-- 场景内容将由 JS 动态注入 -->
+        </main>
+        
+        <!-- TTS 加载指示器 -->
+        <div id="tts-loading" class="fixed top-6 right-6 bg-white px-4 py-2 rounded-full shadow-lg border border-gray-200 flex items-center space-x-2 hidden z-50 animate-pulse">
+            <span class="text-green-600 text-lg">🔊</span>
+            <span class="text-xs font-bold text-gray-600">正在生成普通话...</span>
+        </div>
+
+    </div>
+    
+    <!-- 反馈容器 -->
+    <div id="feedback-container" class="fixed bottom-10 left-0 w-full flex justify-center pointer-events-none z-50"></div>
+
+    <script>
+        // =================================================================
+        // I. 数据中心 (Data Center)
+        // =================================================================
+
+        // 为了节省空间并模拟从文件读取，这里使用压缩格式 [Chinese, Pinyin, English]
+        // 数据源自用户提供的 New HSK 1-3 Word Lists
+        const rawVocabulary = {
+            'HSK 1': [
+                ["爱","ài","love"],["八","bā","eight"],["爸爸","bà ba","dad"],["吧","ba","(particle)"],
+                ["白","bái","white"],["白天","bái tiān","day"],["百","bǎi","hundred"],["班","bān","class"],
+                ["半","bàn","half"],["半年","bàn nián","half a year"],["半天","bàn tiān","half day"],["帮","bāng","help"],
+                ["帮忙","bāng máng","help"],["包","bāo","package"],["包子","bāo zi","bun"],["杯子","bēi zi","cup"],
+                ["北京","Běi jīng","Beijing"],["本","běn","(measure word for books)"],["比","bǐ","compare"],["别","bié","don't"],
+                ["不","bù","no"],["不客气","bú kè qi","you're welcome"],["菜","cài","dish/vegetable"],["茶","chá","tea"],
+                ["吃","chī","to eat"],["吃饭","chī fàn","have meal"],["出","chū","out"],["出租车","chū zū chē","taxi"],
+                ["穿","chuān","wear"],["次","cì","time (frequency)"],["从","cóng","from"],["错","cuò","wrong"],
+                ["打电话","dǎ diàn huà","make a phone call"],["大","dà","big"],["大家","dà jiā","everyone"],["但是","dàn shì","but"],
+                ["到","dào","arrive"],["的","de","of"],["得","de","(particle)"],["等","děng","wait"],
+                ["弟弟","dì di","younger brother"],["第一","dì yī","first"],["点","diǎn","o'clock"],["电脑","diàn nǎo","computer"],
+                ["电视","diàn shì","TV"],["电影","diàn yǐng","movie"],["东西","dōng xi","thing"],["懂","dǒng","understand"],
+                ["读","dú","read"],["对","duì","correct"],["对不起","duì bu qǐ","sorry"],["多","duō","many"],
+                ["多少","duō shao","how many"],["儿子","ér zi","son"],["二","èr","two"],["饭店","fàn diàn","restaurant"],
+                ["飞机","fēi jī","airplane"],["分钟","fēn zhōng","minute"],["高兴","gāo xìng","happy"],["个","gè","(measure word)"],
+                ["工作","gōng zuò","job/work"],["狗","gǒu","dog"],["汉语","Hàn yǔ","Chinese language"],["好","hǎo","good"],
+                ["号","hào","number/day"],["喝","hē","drink"],["和","hé","and"],["很","hěn","very"],
+                ["后面","hòu mian","behind"],["回","huí","return"],["会","huì","can/know how to"],["几","jǐ","how many"],
+                ["家","jiā","home/family"],["叫","jiào","be called"],["今天","jīn tiān","today"],["九","jiǔ","nine"],
+                ["开","kāi","open/drive"],["看","kàn","look/read"],["看见","kàn jiàn","see"],["块","kuài","piece/yuan"],
+                ["来","lái","come"],["老师","lǎo shī","teacher"],["了","le","(particle)"],["冷","lěng","cold"],
+                ["里","lǐ","inside"],["零","líng","zero"],["六","liù","six"],["妈妈","mā ma","mother"],
+                ["吗","ma","(question particle)"],["买","mǎi","buy"],["猫","māo","cat"],["没","méi","not"],
+                ["没关系","méi guān xi","it doesn't matter"],["米饭","mǐ fàn","rice"],["名字","míng zi","name"],["明天","míng tiān","tomorrow"],
+                ["哪","nǎ","which"],["哪儿","nǎr","where"],["那","nà","that"],["呢","ne","(particle)"],
+                ["能","néng","can"],["你","nǐ","you"],["年","nián","year"],["女儿","nǚ ér","daughter"],
+                ["朋友","péng you","friend"],["漂亮","piào liang","beautiful"],["苹果","píng guǒ","apple"],["七","qī","seven"],
+                ["钱","qián","money"],["前面","qián mian","front"],["请","qǐng","please"],["去","qù","go"],
+                ["热","rè","hot"],["人","rén","person"],["认识","rèn shi","know/meet"],["三","sān","three"],
+                ["商店","shāng diàn","store"],["上","shàng","up/above"],["上午","shàng wǔ","morning"],["少","shǎo","few"],
+                ["谁","shéi","who"],["什么","shén me","what"],["十","shí","ten"],["时候","shí hou","time/moment"],
+                ["是","shì","be"],["书","shū","book"],["水","shuǐ","water"],["水果","shuǐ guǒ","fruit"],
+                ["睡觉","shuì jiào","sleep"],["说话","shuō huà","speak"],["四","sì","four"],["岁","suì","years old"],
+                ["他","tā","he"],["她","tā","she"],["太","tài","too"],["天气","tiān qì","weather"],
+                ["听","tīng","listen"],["同学","tóng xué","classmate"],["喂","wèi","hello (phone)"],["我","wǒ","I/me"],
+                ["我们","wǒ men","we"],["五","wǔ","five"],["喜欢","xǐ huan","like"],["下","xià","down"],
+                ["下午","xià wǔ","afternoon"],["下雨","xià yǔ","rain"],["先生","xiān sheng","Mr."],["现在","xiàn zài","now"],
+                ["想","xiǎng","want/think"],["小","xiǎo","small"],["小姐","xiǎo jiě","Miss"],["些","xiē","some"],
+                ["写","xiě","write"],["谢谢","xiè xie","thank you"],["星期","xīng qī","week"],["学生","xué shēng","student"],
+                ["学习","xué xí","study"],["学校","xué xiào","school"],["一","yī","one"],["一点儿","yì diǎnr","a little"],
+                ["医生","yī shēng","doctor"],["医院","yī yuàn","hospital"],["衣服","yī fu","clothes"],["椅子","yǐ zi","chair"],
+                ["有","yǒu","have"],["月","yuè","month"],["再见","zài jiàn","goodbye"],["在","zài","at/in"],
+                ["怎么","zěn me","how"],["怎么样","zěn me yàng","how is it"],["这","zhè","this"],["中国","Zhōng guó","China"],
+                ["中午","zhōng wǔ","noon"],["住","zhù","live"],["桌子","zhuō zi","table"],["字","zì","character"],
+                ["昨天","zuó tiān","yesterday"],["坐","zuò","sit"],["做","zuò","do"]
+            ],
+            'HSK 2': [
+                ["爱情","ài qíng","Love"],["安排","ān pái","arrange"],["安全","ān quán","safety"],["按","àn","press"],
+                ["按照","àn zhào","according to"],["百分之","bǎi fēn zhī","percent"],["棒","bàng","excellent"],["包子","bāo zi","steamed bun"],
+                ["保护","bǎo hù","protect"],["保证","bǎo zhèng","guarantee"],["抱","bào","hug"],["抱歉","bào qiàn","sorry"],
+                ["倍","bèi","times/fold"],["笨","bèn","stupid"],["比如","bǐ rú","for example"],["毕业","bì yè","graduate"],
+                ["遍","biàn","time (frequency)"],["标准","biāo zhǔn","standard"],["表格","biǎo gé","form"],["表示","biǎo shì","express"],
+                ["表演","biǎo yǎn","perform"],["表扬","biǎo yáng","praise"],["饼干","bǐng gān","biscuit"],["并且","bìng qiě","and/besides"],
+                ["博士","bó shì","doctor (PhD)"],["不过","bú guò","however"],["不得不","bù dé bù","have to"],["不管","bù guǎn","no matter"],
+                ["不仅","bù jǐn","not only"],["部分","bù fen","part"],["擦","cā","wipe"],["猜","cāi","guess"],
+                ["材料","cái liào","material"],["参观","cān guān","visit"],["餐厅","cān tīng","restaurant"],["厕所","cè suǒ","toilet"],
+                ["差不多","chà bu duō","almost"],["长城","Cháng chéng","Great Wall"],["长江","Cháng jiāng","Yangtze River"],["尝","cháng","taste"],
+                ["场","chǎng","(measure word)"],["超过","chāo guò","exceed"],["成功","chéng gōng","success"],["成为","chéng wéi","become"],
+                ["诚实","chéng shí","honest"],["乘坐","chéng zuò","take (vehicle)"],["吃惊","chī jīng","surprised"],["重新","chóng xīn","again"],
+                ["抽烟","chōu yān","smoke"],["出差","chū chāi","business trip"],["出发","chū fā","set out"],["出生","chū shēng","be born"],
+                ["出现","chū xiàn","appear"],["厨房","chú fáng","kitchen"],["传真","chuán zhēn","fax"],["窗户","chuāng hu","window"],
+                ["词语","cí yǔ","word/expression"],["从来","cóng lái","always/never"],["粗心","cū xīn","careless"],["存","cún","deposit"],
+                ["错误","cuò wù","mistake"],["答案","dá àn","answer"],["打扮","dǎ ban","dress up"],["打扰","dǎ rǎo","disturb"],
+                ["打印","dǎ yìn","print"],["打招呼","dǎ zhāo hu","greet"],["打折","dǎ zhé","discount"],["打针","dǎ zhēn","injection"],
+                ["大概","dà gài","probably"],["大使馆","dà shǐ guǎn","embassy"],["大约","dà yuē","approximately"],["大夫","dài fu","doctor"],
+                ["戴","dài","wear (accessories)"],["当","dāng","serve as"],["当时","dāng shí","at that time"],["刀","dāo","knife"],
+                ["导游","dǎo yóu","tour guide"],["倒","dǎo","fall/topple"],["到处","dào chù","everywhere"],["到底","dào dǐ","on earth"],
+                ["道歉","dào qiàn","apologize"],["得意","dé yì","proud of oneself"],["得","dei","must"],["登机牌","dēng jī pái","boarding pass"],
+                ["等","děng","wait"],["低","dī","low"],["底","dǐ","bottom"],["地点","dì diǎn","location"],
+                ["地球","dì qiú","earth"],["地址","dì zhǐ","address"],["调查","diào chá","investigate"],["掉","diào","fall/drop"],
+                ["丢","diū","lose"],["动作","dòng zuò","action"],["堵车","dǔ chē","traffic jam"],["肚子","dù zi","belly"],
+                ["断","duàn","break"],["对","duì","correct"],["对话","duì huà","dialogue"],["对面","duì miàn","opposite"],
+                ["顿","dùn","(measure word for meals)"],["朵","duǒ","(measure word for flowers)"],["而","ér","and/but"],["儿童","ér tóng","children"],
+                ["发","fā","send"],["发生","fā shēng","happen"],["发展","fā zhǎn","develop"],["法律","fǎ lǜ","law"],
+                ["翻译","fān yì","translate"],["烦恼","fán nǎo","worried"],["反对","fǎn duì","oppose"],["方法","fāng fǎ","method"],
+                ["方面","fāng miàn","aspect"],["方向","fāng xiàng","direction"],["房东","fáng dōng","landlord"],["放弃","fàng qì","give up"],
+                ["放暑假","fàng shǔ jià","have summer vacation"],["放松","fàng sōng","relax"],["份","fèn","portion"],["丰富","fēng fù","rich/abundant"],
+                ["否则","fǒu zé","otherwise"],["符合","fú hé","accord with"],["父亲","fù qīn","father"],["付款","fù kuǎn","pay"],
+                ["负责","fù zé","be responsible for"],["复印","fù yìn","copy"],["复杂","fù zá","complex"],["富","fù","rich"],
+                ["改变","gǎi biàn","change"],["干杯","gān bēi","cheers"],["赶","gǎn","catch up"],["敢","gǎn","dare"],
+                ["感动","gǎn dòng","moved"],["感觉","gǎn jué","feel"],["感情","gǎn qíng","emotion"],["感谢","gǎn xiè","thank"],
+                ["干","gān","dry"],["刚才","gāng cái","just now"],["高速公路","gāo sù gōng lù","highway"],["胳膊","gē bo","arm"],
+                ["各","gè","each"],["工资","gōng zī","wage"],["公里","gōng lǐ","kilometer"],["功夫","gōng fu","Kung Fu"],
+                ["共同","gòng tóng","common"],["购物","gòu wù","shopping"],["够","gòu","enough"],["估计","gū jì","estimate"],
+                ["鼓励","gǔ lì","encourage"],["故意","gù yì","intentional"],["顾客","gù kè","customer"],["挂","guà","hang"],
+                ["关键","guān jiàn","key/crucial"],["观众","guān zhòng","audience"],["管理","guǎn lǐ","manage"],["光","guāng","light/only"],
+                ["广播","guǎng bō","broadcast"],["广告","guǎng gào","advertisement"],["逛","guàng","stroll"],["规定","guī dìng","rule"],
+                ["国籍","guó jí","nationality"],["国际","guó jì","international"],["果汁","guǒ zhī","juice"],["过程","guò chéng","process"],
+                ["海洋","hǎi yáng","ocean"],["害羞","hài xiū","shy"],["寒假","hán jià","winter vacation"],["汗","hàn","sweat"],
+                ["好处","hǎo chu","benefit"],["好像","hǎo xiàng","seem"],["号码","hào mǎ","number"],["合格","hé gé","qualified"]
+            ],
+            'HSK 3': [
+                ["阿姨","ā yí","aunt"],["啊","a","ah"],["矮","ǎi","short"],["爱好","ài hào","hobby"],
+                ["安静","ān jìng","quiet"],["把","bǎ","(particle)"],["班","bān","class"],["搬","bān","move"],
+                ["办法","bàn fǎ","method"],["办公室","bàn gōng shì","office"],["半","bàn","half"],["帮忙","bāng máng","help"],
+                ["包","bāo","bag"],["饱","bǎo","full"],["北方","běi fāng","North"],["被","bèi","by (passive)"],
+                ["鼻子","bí zi","nose"],["比较","bǐ jiào","compare/relatively"],["比赛","bǐ sài","competition"],["笔记本","bǐ jì běn","notebook"],
+                ["必须","bì xū","must"],["变化","biàn huà","change"],["别人","bié rén","others"],["冰箱","bīng xiāng","refrigerator"],
+                ["不但","bú dàn","not only"],["而且","ér qiě","but also"],["菜单","cài dān","menu"],["参加","cān jiā","participate"],
+                ["草","cǎo","grass"],["层","céng","floor/layer"],["差","chà","bad/short of"],["长","cháng","long"],
+                ["超市","chāo shì","supermarket"],["衬衫","chèn shān","shirt"],["成绩","chéng jì","score"],["城市","chéng shì","city"],
+                ["迟到","chí dào","late"],["出现","chū xiàn","appear"],["除了","chú le","except"],["船","chuán","boat"],
+                ["春","chūn","spring"],["词典","cí diǎn","dictionary"],["聪明","cōng ming","smart"],["打扫","dǎ sǎo","clean"],
+                ["打算","dǎ suàn","plan"],["带","dài","bring"],["担心","dān xīn","worry"],["蛋糕","dàn gāo","cake"],
+                ["当然","dāng rán","of course"],["灯","dēng","lamp"],["地","de","(particle)"],["地方","dì fang","place"],
+                ["地铁","dì tiě","subway"],["地图","dì tú","map"],["电梯","diàn tī","elevator"],["电子邮件","diàn zǐ yóu jiàn","email"],
+                ["东","dōng","East"],["冬","dōng","Winter"],["动物","dòng wù","animal"],["短","duǎn","short"],
+                ["段","duàn","segment"],["锻炼","duàn liàn","exercise"],["多么","duō me","how (emphatic)"],["饿","è","hungry"],
+                ["耳朵","ěr duo","ear"],["发","fā","send"],["发烧","fā shāo","fever"],["发现","fā xiàn","discover"],
+                ["方便","fāng biàn","convenient"],["放","fàng","put"],["放心","fàng xīn","rest assured"],["分","fēn","minute/point"],
+                ["附近","fù jìn","nearby"],["复习","fù xí","review"],["干净","gān jìng","clean"],["感冒","gǎn mào","cold (illness)"],
+                ["感兴趣","gǎn xìng qù","interested"],["刚才","gāng cái","just now"],["个子","gè zi","height"],["根据","gēn jù","according to"],
+                ["跟","gēn","with"],["更","gèng","more"],["公斤","gōng jīn","kilogram"],["公园","gōng yuán","park"],
+                ["故事","gù shi","story"],["刮风","guā fēng","windy"],["关","guān","close"],["关系","guān xi","relationship"],
+                ["关心","guān xīn","care for"],["关于","guān yú","about"],["国家","guó jiā","country"],["过","guò","pass"],
+                ["过去","guò qù","past"],["还是","hái shì","or"],["害怕","hài pà","afraid"],["航班","háng bān","flight"],
+                ["黑板","hēi bǎn","blackboard"],["后来","hòu lái","later"],["护照","hù zhào","passport"],["花","huā","flower/spend"],
+                ["画","huà","draw/paint"],["坏","huài","bad"],["欢迎","huān yíng","welcome"],["环境","huán jìng","environment"],
+                ["换","huàn","change"],["黄河","Huáng Hé","Yellow River"],["会议","huì yì","meeting"],["或者","huò zhě","or"],
+                ["几乎","jī hū","almost"],["机会","jī huì","opportunity"],["极","jí","extremely"],["记得","jì de","remember"],
+                ["季节","jì jié","season"],["检查","jiǎn chá","check"],["简单","jiǎn dān","simple"],["见面","jiàn miàn","meet"],
+                ["健康","jiàn kāng","healthy"],["讲","jiǎng","speak"],["教","jiāo","teach"],["角","jiǎo","horn/corner"],
+                ["脚","jiǎo","foot"],["接","jiē","receive/meet"],["街道","jiē dào","street"],["节目","jié mù","program"],
+                ["节日","jié rì","holiday"],["结婚","jié hūn","marry"],["结束","jié shù","finish"],["解决","jiě jué","solve"],
+                ["借","jiè","borrow"],["经常","jīng cháng","often"],["经过","jīng guò","pass by"],["经理","jīng lǐ","manager"],
+                ["久","jiǔ","long time"],["旧","jiù","old"],["句子","jù zi","sentence"],["决定","jué dìng","decide"],
+                ["可爱","kě ài","cute"],["渴","kě","thirsty"],["刻","kè","quarter"],["客人","kè rén","guest"],
+                ["空调","kōng tiáo","air conditioner"],["口","kǒu","mouth"],["哭","kū","cry"],["裤子","kù zi","pants"],
+                ["筷子","kuài zi","chopsticks"],["蓝","lán","blue"],["老","lǎo","old"],["离开","lí kāi","leave"],
+                ["礼物","lǐ wù","gift"],["历史","lì shǐ","history"],["脸","liǎn","face"],["练习","liàn xí","practice"],
+                ["辆","liàng","(measure word for vehicles)"],["聊天","liáo tiān","chat"],["了解","liǎo jiě","understand"],["邻居","lín jū","neighbor"],
+                ["留学","liú xué","study abroad"],["楼","lóu","building"],["绿","lǜ","green"],["马","mǎ","horse"],
+                ["马上","mǎ shàng","immediately"],["满意","mǎn yì","satisfied"],["帽子","mào zi","hat"],["米","mǐ","meter"],
+                ["面包","miàn bāo","bread"],["面条","miàn tiáo","noodles"],["明白","míng bai","understand"],["拿","ná","hold"]
+            ]
+        };
+
+        // 单词数据结构转换
+        let vocabularyData = {};
+        for (const [level, words] of Object.entries(rawVocabulary)) {
+            vocabularyData[level] = words.map(w => ({
+                chinese: w[0],
+                pinyin: w[1],
+                english: w[2]
+            }));
+        }
+
+        // =================================================================
+        // II. 游戏核心逻辑
+        // =================================================================
+
+        let score = 0;
+        let currentQuestionIndex = 0;
+        let incorrectAnswers = [];
+        let questions = []; 
+        let currentLevel = 'HSK 1'; 
+        const QUIZ_SIZE = 10; 
+
+        const gameScenes = {
+            START: 'start',
+            LEVEL_SELECT: 'level_select',
+            GAME: 'game',
+            RESULTS: 'results'
+        };
+
+        // 题目类型配置
+        const questionTypes = [
+            // 1. 汉字 -> 拼音
+            { 
+                type: 'mcq_pinyin', 
+                weight: 3, 
+                questionTemplate: (word) => `请选择汉字 <span class="text-3xl font-bold text-green-700 mx-1 align-middle">${word.chinese}</span> 的正确拼音。`, 
+                answerField: 'pinyin', 
+                hint: 'chinese' 
+            },
+            // 2. 拼音 -> 汉字/意思
+            { 
+                type: 'mcq_meaning_hanzi', 
+                weight: 2, 
+                questionTemplate: (word) => `请选择拼音 <span class="font-mono text-xl text-blue-600 mx-1 bg-blue-50 px-2 py-1 rounded">${word.pinyin}</span> 对应的中文意思。`, 
+                answerField: 'chinese', 
+                hint: 'pinyin' 
+            },
+            // 3. 英文 -> 中文
+            { 
+                type: 'mcq_meaning_english', 
+                weight: 3, 
+                questionTemplate: (word) => `请选择英文 "<span class="italic font-semibold text-purple-700">${word.english}</span>" 对应的中文词语。`, 
+                answerField: 'chinese', 
+                hint: 'english' 
+            },
+            // 4. 听力 -> 选汉字
+            { 
+                type: 'fill_hanzi', 
+                weight: 2, 
+                questionTemplate: (word) => `听发音 🔊，写出对应的汉字 (提示: ${word.english})。`, 
+                answerField: 'chinese', 
+                requiresAudio: true, 
+                hint: 'english' 
+            },
+            // 5. 听力 -> 写拼音
+            { 
+                type: 'fill_pinyin', 
+                weight: 2, 
+                questionTemplate: (word) => `听发音 🔊，写出对应的拼音。`, 
+                answerField: 'pinyin_no_tone', 
+                requiresAudio: true, 
+                hint: 'none' 
+            }
+        ];
+
+        // 工具函数：随机乱序
+        function getRandomElements(arr, num) {
+            const shuffled = [...arr].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, num);
+        }
+
+        // 生成试卷
+        function generateQuiz(level, count) {
+            const quiz = [];
+            const vocabPool = vocabularyData[level];
+            
+            // 加权随机池
+            const typePool = questionTypes.flatMap(type => Array(type.weight).fill(type));
+            
+            // 随机抽取单词
+            const safeCount = Math.min(count, vocabPool.length);
+            const quizWords = getRandomElements(vocabPool, safeCount);
+
+            for (let i = 0; i < quizWords.length; i++) {
+                const correctWord = quizWords[i];
+                const randomType = getRandomElements(typePool, 1)[0];
+                const questionType = randomType.type;
+                const answerField = randomType.answerField;
+
+                let correctAnswer;
+                // 处理拼音答案（去声调用于输入匹配）
+                if (answerField === 'pinyin_no_tone') {
+                    correctAnswer = normalizePinyin(correctWord.pinyin);
+                } else if (correctWord[answerField]) {
+                    correctAnswer = correctWord[answerField];
+                } else {
+                    correctAnswer = correctWord.chinese;
+                }
+
+                let questionObj = {
+                    id: i + 1,
+                    type: questionType.startsWith('mcq') ? 'mcq' : 'fill',
+                    chinese: correctWord.chinese,
+                    pinyin: correctWord.pinyin,
+                    english: correctWord.english,
+                    correctAnswer: correctAnswer,
+                    question: randomType.questionTemplate(correctWord),
+                    requiresAudio: randomType.requiresAudio || false
+                };
+                
+                // 生成干扰项 (Distractors)
+                if (questionObj.type === 'mcq') {
+                    const incorrectPool = vocabPool.filter(w => w.chinese !== correctWord.chinese);
+                    const numOptions = Math.min(3, incorrectPool.length);
+                    
+                    const distractors = getRandomElements(incorrectPool, numOptions).map(word => {
+                        if (answerField === 'pinyin') return word.pinyin;
+                        if (answerField === 'chinese') return word.chinese;
+                        return word.pinyin;
+                    });
+                    
+                    let displayCorrectAnswer = answerField === 'pinyin' ? correctWord.pinyin : correctWord.chinese;
+                    questionObj.options = getRandomElements([...distractors, displayCorrectAnswer], distractors.length + 1);
+                }
+
+                quiz.push(questionObj);
+            }
+            return quiz;
+        }
+
+        // 拼音标准化 (去除声调，保留字母和空格)
+        function normalizePinyin(pinyin) {
+            return pinyin.replace(/\s/g, '').replace(/[āáǎàēéěèīíǐìōóǒòūúǔùüǖǘǚǜ]/g, (char) => {
+                const map = {
+                    'ā':'a', 'á':'a', 'ǎ':'a', 'à':'a',
+                    'ē':'e', 'é':'e', 'ě':'e', 'è':'e',
+                    'ī':'i', 'í':'i', 'ǐ':'i', 'ì':'i',
+                    'ō':'o', 'ó':'o', 'ǒ':'o', 'ò':'o', 
+                    'ū':'u', 'ú':'u', 'ǔ':'u', 'ù':'u',
+                    'ü':'v', 'ǖ':'v', 'ǘ':'v', 'ǚ':'v', 'ǜ':'v'
+                };
+                return map[char] || char;
+            }).toLowerCase();
+        }
+
+        // =================================================================
+        // III. API 服务 (TTS & LLM)
+        // =================================================================
+
+        // --- TTS 辅助函数 ---
+        function base64ToArrayBuffer(base64) {
+            try {
+                const binaryString = atob(base64);
+                const len = binaryString.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
+                return bytes.buffer;
+            } catch (e) { return new ArrayBuffer(0); }
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+            const view = new DataView(buffer);
+            const writeString = (offset, str) => { for (let i=0; i<str.length; i++) view.setUint8(offset+i, str.charCodeAt(i)); };
+            
+            writeString(0, 'RIFF'); view.setUint32(4, 36 + pcm16.length * 2, true); writeString(8, 'WAVE');
+            writeString(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeString(36, 'data');
+            view.setUint32(40, pcm16.length * 2, true);
+            for (let i = 0; i < pcm16.length; i++) view.setInt16(44 + i * 2, pcm16[i], true);
+            
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        // Gemini TTS
+        async function speakChinese(text) {
+            const loadingEl = document.getElementById('tts-loading');
+            loadingEl.classList.remove('hidden');
+
+            const apiKey = ""; // 自动注入
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: `用标准普通话朗读: ${text}` }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } },
+                        languageCode: "zh-CN"
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            try {
+                // 简单的重试逻辑
+                let response;
+                for(let i=0; i<2; i++) {
+                    try {
+                        response = await fetch(apiUrl, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+                        if(response.ok) break;
+                    } catch(e) { await new Promise(r => setTimeout(r, 1000)); }
+                }
+
+                if (!response?.ok) throw new Error('TTS API Error');
+                
+                const result = await response.json();
+                const audioData = result.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                
+                if (audioData) {
+                    const wavBlob = pcmToWav(new Int16Array(base64ToArrayBuffer(audioData)), 24000);
+                    const audio = new Audio(URL.createObjectURL(wavBlob));
+                    audio.play();
+                    audio.onended = () => loadingEl.classList.add('hidden');
+                }
+            } catch (error) {
+                console.error(error);
+                showFeedback("语音生成失败，请检查网络。", "error");
+                loadingEl.classList.add('hidden');
+            }
+        }
+
+        // Gemini LLM 例句生成
+        async function generateExampleSentence(hanzi, english, elementId) {
+            const resultEl = document.getElementById(elementId);
+            const btn = resultEl.previousElementSibling;
+            const originalText = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="dot-pulse">思考中</span>';
+            resultEl.innerHTML = '';
+
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `请用中文词语 "${hanzi}" (意思: ${english}) 造一个适合 ${currentLevel} 水平的简单例句，并附带英文翻译。格式：\n中文例句\nEnglish Translation` }] }]
+                    })
+                });
+                
+                const data = await response.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "生成失败";
+                const lines = text.split('\n').filter(l => l.trim());
+                
+                resultEl.innerHTML = `
+                    <div class="bg-green-50 p-3 rounded-lg border border-green-100 mt-2 text-left animate-fade-in">
+                        <p class="text-gray-800 font-medium mb-1">📝 ${lines[0] || ''}</p>
+                        <p class="text-gray-500 text-sm italic">${lines[1] || ''}</p>
+                    </div>
+                `;
+            } catch (e) {
+                resultEl.innerHTML = '<span class="text-red-400 text-xs">生成失败，请重试</span>';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        // =================================================================
+        // IV. 界面交互 (UI Interaction)
+        // =================================================================
+
+        const sceneContainer = document.getElementById('scene-container');
+        const gameStatus = document.getElementById('game-status');
+
+        function showScene(sceneName) {
+            // 简单的淡入效果
+            sceneContainer.style.opacity = 0;
+            setTimeout(() => {
+                sceneContainer.innerHTML = '';
+                switch(sceneName) {
+                    case gameScenes.START: renderStart(); break;
+                    case gameScenes.LEVEL_SELECT: renderLevelSelect(); break;
+                    case gameScenes.GAME: renderGame(); break;
+                    case gameScenes.RESULTS: renderResults(); break;
+                }
+                sceneContainer.style.opacity = 1;
+            }, 200);
+        }
+
+        function renderStart() {
+            gameStatus.textContent = "专业对外汉语辅助工具";
+            sceneContainer.innerHTML = `
+                <div class="text-center space-y-6">
+                    <div class="p-6 bg-green-50 rounded-xl border-2 border-green-100">
+                        <h3 class="font-bold text-green-800 mb-3 text-lg">🌟 学习特色</h3>
+                        <ul class="text-left space-y-2 text-gray-600 text-sm mx-auto max-w-xs list-disc pl-5">
+                            <li>HSK 3.0 标准词汇库 (Level 1-3)</li>
+                            <li>AI 智能发音纠正听力</li>
+                            <li>语境化例句生成</li>
+                        </ul>
+                    </div>
+                    <button onclick="showScene(gameScenes.LEVEL_SELECT)" class="game-button w-full md:w-2/3 bamboo-bg text-white font-bold py-4 px-8 rounded-full text-xl shadow-lg mx-auto block">
+                        开始测验 (Start Quiz)
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderLevelSelect() {
+            gameStatus.textContent = "请选择适合您的等级";
+            const levels = Object.keys(vocabularyData);
+            
+            const buttons = levels.map(level => `
+                <button onclick="startGame('${level}')" class="game-button w-full bg-white border-2 border-green-600 text-green-800 font-bold py-4 px-6 rounded-xl text-lg flex justify-between items-center group hover:bg-green-50">
+                    <div class="flex items-center">
+                        <span class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3 text-sm group-hover:bg-green-200">📚</span>
+                        ${level}
+                    </div>
+                    <span class="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded group-hover:bg-white">
+                        ${rawVocabulary[level].length} 词
+                    </span>
+                </button>
+            `).join('');
+
+            sceneContainer.innerHTML = `
+                <div class="space-y-4 max-w-sm mx-auto">
+                    ${buttons}
+                    <button onclick="showScene(gameScenes.START)" class="text-gray-400 text-sm hover:text-gray-600 mt-4 block w-full text-center">返回主页</button>
+                </div>
+            `;
+        }
+
+        function renderGame() {
+            const q = questions[currentQuestionIndex];
+            if(!q) return nextQuestion(); // End check
+
+            const progress = Math.round(((currentQuestionIndex) / questions.length) * 100);
+            
+            gameStatus.innerHTML = `
+                <div class="flex items-center justify-between text-xs md:text-sm px-1">
+                    <span class="font-bold text-green-700 bg-green-100 px-2 py-1 rounded">${currentLevel}</span>
+                    <div class="flex-1 mx-4 h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-yellow-400 transition-all duration-500" style="width: ${progress}%"></div>
+                    </div>
+                    <span class="text-gray-500">${currentQuestionIndex + 1}/${questions.length}</span>
+                </div>
+            `;
+
+            let audioBtn = '';
+            if (q.question.includes('发音') || q.requiresAudio) {
+                audioBtn = `
+                    <button onclick="speakChinese('${q.chinese}')" class="mb-4 bg-white border-2 border-red-400 text-red-500 hover:bg-red-50 hover:text-red-600 font-bold w-16 h-16 rounded-full inline-flex items-center justify-center shadow-md transition transform hover:scale-105">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                    </button>
+                `;
+            }
+
+            let inputArea = '';
+            if (q.type === 'mcq') {
+                inputArea = `<div class="grid grid-cols-1 gap-3 mt-6">
+                    ${q.options.map((opt, i) => `
+                        <button onclick="checkAnswer('${opt.replace(/'/g, "\\'")}')" class="game-button bg-white border border-gray-200 hover:border-green-500 hover:bg-green-50 text-gray-700 font-medium py-3 px-4 rounded-xl text-left transition relative overflow-hidden group">
+                            <span class="inline-block w-6 h-6 text-xs bg-gray-100 text-gray-500 rounded-full text-center leading-6 mr-2 group-hover:bg-green-200 group-hover:text-green-800">${String.fromCharCode(65+i)}</span>
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>`;
+            } else {
+                inputArea = `
+                    <div class="mt-8 relative">
+                        <input id="answer-input" type="text" class="w-full p-4 border-b-2 border-gray-300 focus:border-green-500 outline-none text-center text-xl bg-transparent" placeholder="在此输入答案..." autocomplete="off">
+                        <button onclick="handleInputSubmit()" class="absolute right-0 bottom-2 text-green-600 hover:text-green-800">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </button>
+                    </div>
+                `;
+            }
+
+            sceneContainer.innerHTML = `
+                <div class="text-center animate-fade-in">
+                    ${audioBtn}
+                    <h2 class="text-xl md:text-2xl text-gray-800 font-bold leading-relaxed">
+                        ${q.question}
+                    </h2>
+                    ${inputArea}
+                </div>
+            `;
+
+            if(q.type === 'fill') {
+                setTimeout(() => {
+                    const input = document.getElementById('answer-input');
+                    if(input) {
+                        input.focus();
+                        input.onkeydown = (e) => { if(e.key === 'Enter') handleInputSubmit(); };
+                    }
+                }, 100);
+            }
+        }
+
+        function renderResults() {
+            gameStatus.textContent = "测验完成";
+            const percentage = Math.round((score / questions.length) * 100);
+            const isPass = percentage >= 80;
+
+            let content = `
+                <div class="text-center mb-8">
+                    <div class="text-6xl mb-2">${isPass ? '🏆' : '💪'}</div>
+                    <h2 class="text-2xl font-bold ${isPass ? 'text-green-600' : 'text-yellow-600'}">${isPass ? '太棒了！' : '继续加油！'}</h2>
+                    <div class="text-4xl font-black text-gray-800 my-4">${score}<span class="text-xl text-gray-400">/${questions.length}</span></div>
+                    <p class="text-gray-500 text-sm">正确率 ${percentage}%</p>
+                </div>
+            `;
+
+            if (incorrectAnswers.length > 0) {
+                content += `
+                    <div class="bg-red-50 rounded-xl p-4 mb-6">
+                        <h3 class="text-red-800 font-bold mb-3 flex items-center"><span class="mr-2">📝</span> 错题本</h3>
+                        <div class="space-y-4 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+                            ${incorrectAnswers.map((err, idx) => `
+                                <div class="bg-white p-3 rounded-lg shadow-sm border border-red-100">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <span class="text-lg font-bold text-gray-800">${err.chinese}</span>
+                                            <span class="text-sm text-gray-500 font-mono ml-2">${err.pinyin}</span>
+                                        </div>
+                                        <button onclick="speakChinese('${err.chinese}')" class="text-gray-400 hover:text-green-600">🔊</button>
+                                    </div>
+                                    <div class="text-xs text-gray-500 mt-1 mb-2">意思: ${err.english}</div>
+                                    <div class="text-sm border-t border-gray-100 pt-2 mt-1">
+                                        <span class="text-red-500">你的回答: ${err.userAnswer || '空'}</span>
+                                        <span class="text-gray-300 mx-2">|</span>
+                                        <span class="text-green-600">正确: ${err.displayAnswer || err.correctAnswer}</span>
+                                    </div>
+                                    <div class="mt-2 text-right">
+                                        <button onclick="generateExampleSentence('${err.chinese.replace(/'/g,"\\'")}', '${err.english.replace(/'/g,"\\'")}', 'ai-res-${idx}')" class="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded hover:bg-yellow-200 transition">✨ AI 造句</button>
+                                    </div>
+                                    <div id="ai-res-${idx}"></div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            content += `
+                <div class="flex gap-3">
+                    <button onclick="startGame('${currentLevel}')" class="flex-1 game-button bg-gray-100 text-gray-700 font-bold py-3 rounded-xl hover:bg-gray-200">再练一次</button>
+                    <button onclick="showScene(gameScenes.LEVEL_SELECT)" class="flex-1 game-button bamboo-bg text-white font-bold py-3 rounded-xl">换个等级</button>
+                </div>
+            `;
+
+            sceneContainer.innerHTML = content;
+        }
+
+        // =================================================================
+        // V. 逻辑控制 (Logic Control)
+        // =================================================================
+
+        function startGame(level) {
+            currentLevel = level;
+            score = 0;
+            currentQuestionIndex = 0;
+            incorrectAnswers = [];
+            questions = generateQuiz(level, QUIZ_SIZE);
+            showScene(gameScenes.GAME);
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                showScene(gameScenes.RESULTS);
+            } else {
+                renderGame();
+            }
+        }
+
+        function handleInputSubmit() {
+            const val = document.getElementById('answer-input').value;
+            if(val.trim()) checkAnswer(val);
+        }
+
+        function checkAnswer(userAnswer) {
+            const currentQ = questions[currentQuestionIndex];
+            // 标准化处理：去空格，转小写
+            const cleanUser = normalizePinyin(userAnswer);
+            const cleanCorrect = normalizePinyin(currentQ.correctAnswer);
+            
+            const isCorrect = cleanUser === cleanCorrect;
+
+            if (isCorrect) {
+                score++;
+                showFeedback("🎉 回答正确！", "success");
+            } else {
+                // 记录错题
+                incorrectAnswers.push({
+                    ...currentQ,
+                    userAnswer: userAnswer,
+                    displayAnswer: currentQ.type === 'mcq' ? (currentQ.correctAnswer.match(/[\u4e00-\u9fa5]/) ? currentQ.chinese : currentQ.pinyin) : currentQ.correctAnswer
+                });
+                showFeedback("💔 回答错误", "error");
+            }
+
+            currentQuestionIndex++;
+            setTimeout(nextQuestion, 1200);
+        }
+
+        function showFeedback(msg, type) {
+            const el = document.getElementById('feedback-container');
+            const color = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+            el.innerHTML = `
+                <div class="${color} text-white px-6 py-3 rounded-full shadow-lg font-bold animate-bounce-in transform transition-all">
+                    ${msg}
+                </div>
+            `;
+            setTimeout(() => { el.innerHTML = ''; }, 1000);
+        }
+
+        // 启动
+        sceneContainer.style.transition = 'opacity 0.2s ease';
+        showScene(gameScenes.START);
+
+    </script>
+    
+    <style>
+        @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
+        
+        @keyframes bounce-in { 0% { transform: scale(0.8); opacity: 0; } 50% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        .animate-bounce-in { animation: bounce-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(234,247,255,0.6); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #B9C6F5; border-radius: 999px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+    </style>
+</body>
+</html>
