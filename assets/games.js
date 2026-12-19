@@ -465,13 +465,13 @@ const PHASES = {
   "level-test":       ["before"]
 };
 const PHASE_DEFS = [
-  { v: "before", icon: "🎒", accent: "#EEF2FF",
+  { v: "before", icon: "🎒", accent: "#EAF4F2",
     zh:   { name: "课堂前 · 备课", desc: "生成上课要用的游戏和材料" },
     hant: { name: "課堂前 · 備課", desc: "產生上課要用的遊戲和材料" } },
-  { v: "during", icon: "🎓", accent: "#FFF2E8",
+  { v: "during", icon: "🎓", accent: "#FFF1E8",
     zh:   { name: "课堂中 · 上课互动", desc: "打开就能投屏使用的工具和游戏" },
     hant: { name: "課堂中 · 上課互動", desc: "開啟就能投屏使用的工具和遊戲" } },
-  { v: "after", icon: "📚", accent: "#E9FBF2",
+  { v: "after", icon: "📚", accent: "#FDF6DF",
     zh:   { name: "课堂后 · 练习巩固", desc: "生成练习发给学生自学" },
     hant: { name: "課堂後 · 練習鞏固", desc: "產生練習發給學生自學" } }
 ];

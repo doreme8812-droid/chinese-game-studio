@@ -9,30 +9,30 @@
 </head>
 <body>
 
-  <!-- 背景：有机波浪剪纸感大色块（淡蓝→浅灰打底，淡紫粉/淡蓝波浪叠层） -->
+  <!-- 背景：暖白宣纸底 + 雾青 / 蜜桃柔和叠层（与官网翡翠青 VI 统一） -->
   <svg class="bg-waves" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <linearGradient id="wv-base" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#EAF7FF"/><stop offset="1" stop-color="#F2F4F7"/>
+        <stop offset="0" stop-color="#FAF9F6"/><stop offset="1" stop-color="#F4F1EA"/>
       </linearGradient>
       <linearGradient id="wv-lav" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#E8EAFF"/><stop offset="1" stop-color="#F1EAFE"/>
+        <stop offset="0" stop-color="#EAF4F2"/><stop offset="1" stop-color="#DDEDE9"/>
       </linearGradient>
       <linearGradient id="wv-pink" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#FFE9F0"/><stop offset="1" stop-color="#F3E8FF"/>
+        <stop offset="0" stop-color="#FFF1E8"/><stop offset="1" stop-color="#FDE3D2"/>
       </linearGradient>
     </defs>
     <rect width="1440" height="900" fill="url(#wv-base)"/>
     <path d="M0,0 H1440 V150 C1180,265 940,85 660,175 C400,255 200,145 0,245 Z" fill="url(#wv-lav)"/>
-    <path d="M1440,120 C1240,210 1300,430 1050,470 C830,505 790,650 980,745 C1130,818 1320,770 1440,705 Z" fill="#EAF7FF" opacity=".9"/>
-    <path d="M0,555 C240,462 480,608 720,558 C960,508 1180,645 1440,555 V900 H0 Z" fill="url(#wv-pink)" opacity=".85"/>
-    <path d="M0,700 C260,615 520,742 800,690 C1080,638 1280,745 1440,688 V900 H0 Z" fill="#E8EAFF" opacity=".8"/>
+    <path d="M1440,120 C1240,210 1300,430 1050,470 C830,505 790,650 980,745 C1130,818 1320,770 1440,705 Z" fill="#EAF4F2" opacity=".9"/>
+    <path d="M0,555 C240,462 480,608 720,558 C960,508 1180,645 1440,555 V900 H0 Z" fill="url(#wv-pink)" opacity=".8"/>
+    <path d="M0,700 C260,615 520,742 800,690 C1080,638 1280,745 1440,688 V900 H0 Z" fill="#FDF6DF" opacity=".85"/>
   </svg>
-  <!-- 手绘感灵动装饰元素 -->
+  <!-- 手绘感灵动装饰元素（低饱和翡翠青系） -->
   <div class="deco" aria-hidden="true">
-    <svg class="d d1" viewBox="0 0 100 100"><path d="M50 5l10 28 28 10-28 10-10 28-10-28-28-10 28-10z" fill="#FFB25C"/></svg>
-    <svg class="d d2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#CFE0FF"/></svg>
-    <svg class="d d3" viewBox="0 0 100 100"><path d="M50 6c12 28 28 44 44 44-16 0-32 16-44 44C38 84 22 68 6 68c16 0 32-16 44-44z" fill="#FFD9E4"/></svg>
+    <svg class="d d1" viewBox="0 0 100 100"><path d="M50 5l10 28 28 10-28 10-10 28-10-28-28-10 28-10z" fill="#E8C98A"/></svg>
+    <svg class="d d2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#CDE5E0"/></svg>
+    <svg class="d d3" viewBox="0 0 100 100"><path d="M50 6c12 28 28 44 44 44-16 0-32 16-44 44C38 84 22 68 6 68c16 0 32-16 44-44z" fill="#F7DCC8"/></svg>
     <span class="d d4">✦</span>
     <span class="d d5">✺</span>
     <span class="d d6">📖</span>
@@ -200,8 +200,8 @@
       history.replaceState(null, '', location.pathname + '?' + p.toString());
     }
 
-    // 糖果色（用于筛选药丸）
-    const CANDY = ['#EAF7FF', '#FFF1E6', '#E6FDF3', '#F1EAFE', '#FFE9F0', '#FFF6DE', '#E8FBFF'];
+    // 翡翠青 VI 柔和浅色（用于筛选药丸，与官网统一）
+    const CANDY = ['#EAF4F2', '#FFF1E8', '#FDF6DF', '#EDF3FF', '#EAF4F2', '#FFF1E8', '#FDF6DF'];
 
     function renderFilterRow(elId, opts, cur, key) {
       const el = document.getElementById(elId);
