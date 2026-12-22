@@ -1,459 +1,230 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>中文教学工具库 · 对外汉语课堂互动工具</title>
-  <meta name="description" content="对外汉语老师自主生成课堂游戏与互动工具的网站：选类型、输词句、一键生成可下载的学生版网页游戏。支持简体 / 繁体两个入口版。" />
-  <link rel="stylesheet" href="assets/styles.css" />
+  <title>Chinese with Dora — Mandarin & Cantonese lessons</title>
+  <meta name="description" content="Friendly one-to-one Mandarin and Cantonese lessons for learners around the world. Explore courses and free practice games." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231f7a6d'/><text y='.9em' x='50' text-anchor='middle' font-size='70' fill='white'>語</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <header class="site-header" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Chinese with Dora home">
+        <span class="brand-mark" aria-hidden="true">語</span>
+        <span class="brand-text">Chinese <em>with</em> Dora</span>
+      </a>
 
-  <!-- 背景：暖白宣纸底 + 雾青 / 蜜桃柔和叠层（与官网翡翠青 VI 统一） -->
-  <svg class="bg-waves" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="wv-base" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#FAF9F6"/><stop offset="1" stop-color="#F4F1EA"/>
-      </linearGradient>
-      <linearGradient id="wv-lav" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#EAF4F2"/><stop offset="1" stop-color="#DDEDE9"/>
-      </linearGradient>
-      <linearGradient id="wv-pink" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#FFF1E8"/><stop offset="1" stop-color="#FDE3D2"/>
-      </linearGradient>
-    </defs>
-    <rect width="1440" height="900" fill="url(#wv-base)"/>
-    <path d="M0,0 H1440 V150 C1180,265 940,85 660,175 C400,255 200,145 0,245 Z" fill="url(#wv-lav)"/>
-    <path d="M1440,120 C1240,210 1300,430 1050,470 C830,505 790,650 980,745 C1130,818 1320,770 1440,705 Z" fill="#EAF4F2" opacity=".9"/>
-    <path d="M0,555 C240,462 480,608 720,558 C960,508 1180,645 1440,555 V900 H0 Z" fill="url(#wv-pink)" opacity=".8"/>
-    <path d="M0,700 C260,615 520,742 800,690 C1080,638 1280,745 1440,688 V900 H0 Z" fill="#FDF6DF" opacity=".85"/>
-  </svg>
-  <!-- 手绘感灵动装饰元素（低饱和翡翠青系） -->
-  <div class="deco" aria-hidden="true">
-    <svg class="d d1" viewBox="0 0 100 100"><path d="M50 5l10 28 28 10-28 10-10 28-10-28-28-10 28-10z" fill="#E8C98A"/></svg>
-    <svg class="d d2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#CDE5E0"/></svg>
-    <svg class="d d3" viewBox="0 0 100 100"><path d="M50 6c12 28 28 44 44 44-16 0-32 16-44 44C38 84 22 68 6 68c16 0 32-16 44-44z" fill="#F7DCC8"/></svg>
-    <span class="d d4">✦</span>
-    <span class="d d5">✺</span>
-    <span class="d d6">📖</span>
-    <span class="d d7">✦</span>
-    <!-- 彩色圆点碎片（参考图：薄荷/橙/粉实心圆，柔和漂浮） -->
-    <span class="d dot dot-mint"></span>
-    <span class="d dot dot-orange"></span>
-    <span class="d dot dot-pink"></span>
-    <span class="d dot dot-blue"></span>
-    <span class="d dot dot-lav"></span>
-  </div>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#courses">Courses</a>
+        <a href="#how">How it works</a>
+        <a href="#games">Free games</a>
+        <a href="tools.html">Teaching tools</a>
+        <a href="#contact">Contact</a>
+      </nav>
 
-  <!-- 简体 / 繁体 切换（右上角悬浮胶囊，不挡主视觉） -->
-  <div class="ed-float" id="ed-float">
-    <button id="ed-simple">简体版</button>
-    <button id="ed-trad">繁体版</button>
-  </div>
+      <a class="btn btn-sm btn-primary nav-cta" href="booking.html">Book a lesson</a>
 
-  <!-- 主视觉 -->
-  <section class="hero">
-    <div class="hero-brand">Chinese with Dora</div>
-    <h1 class="headline" id="ui-heroTitle">挑一个工具，输几个词，就能上课</h1>
-    <p class="subtitle" id="ui-heroText"></p>
-    <div class="hero-stats">
-      <div class="stat"><b id="stat-total">0</b><span id="ui-statTools"></span></div>
-      <div class="stat"><b id="stat-gen">0</b><span id="ui-statGen"></span></div>
-      <div class="stat"><b id="ui-statLang"></b><span>双语支持</span></div>
-    </div>
-  </section>
-
-  <!-- 控制条：泡泡搜索框 + 多彩药丸筛选 -->
-  <section class="controls">
-    <div class="search-bubble">
-      <span class="ico">🔎</span>
-      <input id="search" type="text" placeholder="" />
-    </div>
-    <div class="ed-hint" id="ui-edHint"></div>
-
-    <div class="filters-wrap">
-      <button class="filter-toggle" id="filterToggle" aria-expanded="false">
-        <span class="ft-ico">⚙️</span>
-        <span id="ft-label">筛选</span>
-        <span class="filter-badge" id="filterBadge" hidden>0</span>
-        <span class="ft-car" id="ft-car">▾</span>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
       </button>
-      <div class="filters-panel" id="filtersPanel" hidden>
-        <div class="filters">
-          <div class="filter-row">
-            <span class="filter-label" id="lb-purpose"></span>
-            <span class="chips" id="f-purpose"></span>
-          </div>
-          <div class="filter-row">
-            <span class="filter-label" id="lb-script"></span>
-            <span class="chips" id="f-script"></span>
-          </div>
-          <div class="filter-row">
-            <span class="filter-label" id="lb-lang"></span>
-            <span class="chips" id="f-lang"></span>
-          </div>
-          <div class="filter-row">
-            <span class="filter-label" id="lb-roman"></span>
-            <span class="chips" id="f-roman"></span>
-          </div>
-        </div>
-        <div class="share-row">
-          <button class="chip ghost" id="copy-link">复制本页链接</button>
-        </div>
-      </div>
     </div>
-  </section>
+  </header>
 
-  <!-- 工具区：默认按「课堂前/中/后」三段色块展示；筛选或搜索时切换为平铺结果 -->
-  <main id="main"></main>
-
-  <!-- 弹窗 -->
-  <div class="modal" id="modal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <span class="m-emoji" id="m-emoji">🎮</span>
-        <div>
-          <div class="m-title" id="m-title">标题</div>
-          <div class="m-sub" id="m-sub">副标题</div>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Mandarin &amp; Cantonese, made simple</p>
+          <h1>Learn Chinese with <span class="hl-brand">confidence.</span></h1>
+          <p class="hero-lead">
+            Friendly one-to-one lessons for curious minds around the world.
+            Mandarin and Cantonese, tailored to your level and your goals —
+            <span lang="zh-Hant">一對一，輕鬆開口。</span>
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#courses">Explore courses</a>
+            <a class="btn btn-ghost" href="#games">Free games</a>
+            <a class="btn btn-ghost" href="tools.html">Teaching tools</a>
+          </div>
+          <ul class="hero-points">
+            <li>1-on-1 lessons</li>
+            <li>All levels, kids &amp; adults</li>
+            <li>Learn from anywhere</li>
+          </ul>
         </div>
-        <div class="spacer"></div>
-        <a class="icon-btn" id="m-open" target="_blank" rel="noopener">新标签打开 ↗</a>
-        <a class="icon-btn" id="m-download" download>下载工具文件</a>
-        <button class="icon-btn primary" id="m-close">关闭 ✕</button>
-      </div>
-      <div class="modal-frame-wrap" id="m-frame-wrap">
-        <iframe id="m-frame" title="tool" src="about:blank" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
-      </div>
-    </div>
-  </div>
 
-  <footer class="footer">
-    <p id="ui-footer"></p>
-    <p style="margin-top:6px; opacity:.7;">由 <b>Chinese with Dora</b> 出品</p>
+        <div class="hero-art" aria-hidden="true">
+          <div class="card-stack">
+            <div class="float-card fc-1"><span class="fc-zi">你</span><span class="fc-py">nǐ</span><span class="fc-en">you</span></div>
+            <div class="float-card fc-2"><span class="fc-zi">好</span><span class="fc-py">hǎo</span><span class="fc-en">good</span></div>
+            <div class="float-card fc-3"><span class="fc-zi">多謝</span><span class="fc-py">dō jeh</span><span class="fc-en">thank you</span></div>
+            <span class="spark s1"></span>
+            <span class="spark s2"></span>
+            <span class="spark s3"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro-strip">
+      <div class="wrap strip-grid">
+        <div class="strip-item"><span class="strip-num">1:1</span><span>Personal lessons built around you</span></div>
+        <div class="strip-item"><span class="strip-num">2</span><span>Mandarin &amp; Cantonese</span></div>
+        <div class="strip-item"><span class="strip-num">∞</span><span>Flexible times across time zones</span></div>
+      </div>
+    </section>
+
+    <!-- 功能路线枢纽：一眼看清「学生学/订课」与「老师用工具库」两条主线 -->
+    <section class="section" id="routes">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Where to go</p>
+          <h2>Everything in one place</h2>
+          <p class="section-sub">Pick what you're here for — lessons, practice games, or classroom tools.</p>
+        </div>
+        <div class="route-grid">
+          <article class="route-card route-learn">
+            <div class="route-icon" aria-hidden="true">學</div>
+            <p class="course-tag">For learners</p>
+            <h3>Learn &amp; book</h3>
+            <p class="course-cn">上課 · 訂課 · 練習</p>
+            <p>Explore Mandarin &amp; Cantonese courses, book a lesson, or warm up with free practice games.</p>
+            <ul class="route-links">
+              <li><a href="#courses">Courses <span>→</span></a></li>
+              <li><a href="booking.html">Book a lesson <span>→</span></a></li>
+              <li><a href="#games">Free practice games <span>→</span></a></li>
+            </ul>
+          </article>
+          <article class="route-card route-teach">
+            <div class="route-icon" aria-hidden="true">教</div>
+            <p class="course-tag course-tag-accent">For teachers</p>
+            <h3>Teaching tools library</h3>
+            <p class="course-cn">中文教學工具庫 · 20 款</p>
+            <p>20 classroom generators &amp; tools — input words, generate downloadable games. Simplified &amp; Traditional editions, pinyin / Yale / Jyutping.</p>
+            <ul class="route-links">
+              <li><a href="tools.html">Open tool library <span>→</span></a></li>
+              <li><a href="tools.html?ed=simplified">简体版 · Mandarin <span>→</span></a></li>
+              <li><a href="tools.html?ed=traditional">繁體版 · Cantonese <span>→</span></a></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about" id="about">
+      <div class="wrap about-inner">
+        <div class="about-badge" aria-hidden="true">語</div>
+        <div class="about-copy">
+          <p class="eyebrow">Your teacher</p>
+          <h2>Hi, I'm Dora.</h2>
+          <p>
+            I help learners go from “I know a few words” to real, everyday conversation.
+            My lessons are warm, practical and built around what <em>you</em> want to do with
+            the language — travel, family, work, exams, or simply enjoying a new culture.
+          </p>
+          <p>
+            Whether you're starting from zero or polishing your tones, we'll move at your pace.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="courses">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Learn together</p>
+          <h2>Ways we can work together</h2>
+          <p class="section-sub">Pick the path that fits where you are now.</p>
+        </div>
+
+        <div class="course-grid">
+          <article class="course-card">
+            <div class="course-icon ci-mandarin" aria-hidden="true">普</div>
+            <p class="course-tag">Popular</p>
+            <h3>Mandarin Chinese</h3>
+            <p class="course-cn">普通話</p>
+            <p>From your first hello to confident conversation, HSK prep and beyond.</p>
+            <a class="text-link" href="booking.html">Book a lesson <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="course-card">
+            <div class="course-icon ci-cantonese" aria-hidden="true">粵</div>
+            <p class="course-tag">Conversation</p>
+            <h3>Cantonese</h3>
+            <p class="course-cn">粵語</p>
+            <p>Everyday Cantonese for real life — speaking, listening and local expressions.</p>
+            <a class="text-link" href="booking.html">Book a lesson <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="course-card course-featured">
+            <div class="course-icon ci-trial" aria-hidden="true">試</div>
+            <p class="course-tag course-tag-accent">New students</p>
+            <h3>Trial lesson</h3>
+            <p class="course-cn">30 分鐘 · 首課半價</p>
+            <p>Not sure where to start? A focused 30-minute introduction at half price.</p>
+            <a class="text-link" href="booking.html">Get my trial lesson <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Simple process</p>
+          <h2>How it works</h2>
+        </div>
+        <div class="steps">
+          <div class="step"><span class="step-no">1</span><h3>Pick a time</h3><p>See my open slots and choose one that suits your schedule.</p></div>
+          <div class="step"><span class="step-no">2</span><h3>Book &amp; pay</h3><p>Reserve your spot securely. New students can start with a half-price trial.</p></div>
+          <div class="step"><span class="step-no">3</span><h3>Start learning</h3><p>Meet on video and let's get talking — from lesson one.</p></div>
+        </div>
+        <p class="note">Ready to try it? <a href="booking.html">Pick a time and book your lesson</a>, or <a href="#contact">get in touch</a> if you have questions first.</p>
+      </div>
+    </section>
+
+    <section class="section" id="games">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">No sign-up needed</p>
+          <h2>Free practice games</h2>
+          <p class="section-sub">Open a game and start playing — each card shows the level it suits, from HSK 1 to HSK 6 plus Cantonese.</p>
+        </div>
+
+        <div class="game-filters" id="gameFilters" role="group" aria-label="Filter games">
+          <button class="filter active" data-filter="all">All</button>
+          <button class="filter" data-filter="vocab">Vocabulary</button>
+          <button class="filter" data-filter="hanzi">Characters</button>
+          <button class="filter" data-filter="speaking">Speaking &amp; listening</button>
+          <button class="filter" data-filter="sentences">Sentences</button>
+          <button class="filter" data-filter="test">Level test</button>
+        </div>
+
+        <div class="game-grid" id="gameGrid"></div>
+      </div>
+    </section>
+
+    <section class="section cta" id="contact">
+      <div class="wrap cta-inner">
+        <p class="eyebrow">Let's begin</p>
+        <h2>Ready to start learning?</h2>
+        <p>Tell me a little about yourself and what you'd like to learn — I'll get back to you soon.</p>
+        <a class="btn btn-primary btn-lg" id="contactBtn" href="mailto:doreme8812@gmail.com?subject=Lesson%20enquiry">Email Dora</a>
+        <p class="cta-hint" id="contactHint">doreme8812@gmail.com</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="footer-brand">Chinese with Dora</span>
+      <span class="footer-note">Mandarin &amp; Cantonese, with care.</span>
+      <span class="footer-year">© <span id="year"></span></span>
+    </div>
   </footer>
 
-  <script src="assets/games.js"></script>
-  <script>
-    // ---------- 状态 ----------
-    // edition: 入口版（simplified 简体版 / traditional 繁体版）
-    const LS_KEY = 'gs_edition';
-    const params = new URLSearchParams(location.search);
-    let edition = params.get('ed') === 'traditional' ? 'traditional'
-      : (params.get('ed') === 'simplified' ? 'simplified'
-      : (localStorage.getItem(LS_KEY) === 'traditional' ? 'traditional' : 'simplified'));
-
-    const S = {
-      purpose: params.get('purpose') || 'all',
-      script: params.get('script') || 'all',
-      lang: params.get('lang') || 'all',
-      roman: params.get('roman') || 'all',
-      q: params.get('q') || ''
-    };
-
-    const grid = document.getElementById('main');
-    const searchEl = document.getElementById('search');
-
-    const txtOf = g => (edition === 'traditional' ? g.hant : g.zh);
-    const U = () => UI[edition];
-
-    function langText(g) {
-      const Uu = U();
-      if (g.langs.length > 1) return Uu.langBoth;
-      return g.langs[0] === 'mandarin' ? Uu.langMandarin : Uu.langCantonese;
-    }
-    const srcOf = g => g.path || ('generators/' + g.file);
-
-    // ---------- 版本基础可见性 ----------
-    function editionVisible(g) {
-      return edition === 'simplified' ? g.script !== 'traditional' : g.script !== 'simplified';
-    }
-    function scriptOpts() {
-      return edition === 'simplified'
-        ? SCRIPT_OPTS.filter(o => o.v !== 'traditional')
-        : SCRIPT_OPTS.filter(o => o.v !== 'simplified');
-    }
-
-    // ---------- 筛选 ----------
-    function matches(g) {
-      if (!editionVisible(g)) return false;
-      if (S.purpose !== 'all' && g.purpose !== S.purpose) return false;
-      if (S.script !== 'all' && g.script !== S.script) return false;
-      if (S.lang !== 'all' && !(g.langs || []).includes(S.lang)) return false;
-      if (S.roman !== 'all' && !(g.roman || []).includes(S.roman)) return false;
-      if (S.q) {
-        const t = txtOf(g);
-        const hay = (t.title + ' ' + g.en + ' ' + t.desc + ' ' + t.tags.join(' ')).toLowerCase();
-        if (!hay.includes(S.q.toLowerCase())) return false;
-      }
-      return true;
-    }
-
-    // ---------- URL（可分享的筛选链接） ----------
-    function updateURL() {
-      const p = new URLSearchParams();
-      p.set('ed', edition);
-      if (S.purpose !== 'all') p.set('purpose', S.purpose);
-      if (S.script !== 'all') p.set('script', S.script);
-      if (S.lang !== 'all') p.set('lang', S.lang);
-      if (S.roman !== 'all') p.set('roman', S.roman);
-      if (S.q) p.set('q', S.q);
-      history.replaceState(null, '', location.pathname + '?' + p.toString());
-    }
-
-    // 翡翠青 VI 柔和浅色（用于筛选药丸，与官网统一）
-    const CANDY = ['#EAF4F2', '#FFF1E8', '#FDF6DF', '#EDF3FF', '#EAF4F2', '#FFF1E8', '#FDF6DF'];
-
-    function renderFilterRow(elId, opts, cur, key) {
-      const el = document.getElementById(elId);
-      el.innerHTML = '';
-      opts.forEach((o, i) => {
-        const b = document.createElement('button');
-        b.className = 'chip' + (o.v === cur ? ' active' : '');
-        b.textContent = edition === 'traditional' ? o.hant : o.zh;
-        if (o.v !== cur) b.style.background = CANDY[i % CANDY.length];
-        b.onclick = () => { S[key] = o.v; updateURL(); renderAll(); };
-        el.appendChild(b);
-      });
-    }
-
-    function renderFilters() {
-      renderFilterRow('f-purpose', PURPOSES, S.purpose, 'purpose');
-      renderFilterRow('f-script', scriptOpts(), S.script, 'script');
-      renderFilterRow('f-lang', LANG_OPTS, S.lang, 'lang');
-      renderFilterRow('f-roman', ROMAN_OPTS, S.roman, 'roman');
-    }
-
-    function hasActiveFilters() {
-      return S.purpose !== 'all' || S.script !== 'all' || S.lang !== 'all' || S.roman !== 'all' || !!S.q;
-    }
-
-    function cardEl(g) {
-      const t = txtOf(g);
-      const Uu = U();
-      const typeTag = g.purpose === 'generator' ? Uu.typeGen : (g.purpose === 'tool' ? Uu.typeTool : Uu.typeGame);
-      const typeCls = g.purpose === 'generator' ? 'type-gen' : (g.purpose === 'tool' ? 'type-tool' : 'type-game');
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <div class="card-top" style="--c:${g.accent};">
-          <span class="emoji">${g.emoji}</span>
-          <span class="type-tag ${typeCls}">${typeTag}</span>
-        </div>
-        <div class="card-body">
-          <div class="card-title">${t.title}<span class="en">${g.en}</span></div>
-          <div class="card-desc">${t.desc}</div>
-          <div class="tags">
-            <span class="tag lang">${langText(g)}</span>
-            ${t.tags.map(s => `<span class="tag">${s}</span>`).join('')}
-          </div>
-        </div>`;
-      card.onclick = () => openModal(g);
-      return card;
-    }
-
-    function cardsGrid(list) {
-      const grid = document.createElement('div');
-      grid.className = 'grid tight';
-      list.forEach(g => grid.appendChild(cardEl(g)));
-      return grid;
-    }
-
-    function render() {
-      const list = GAMES.filter(matches);
-      const Uu = U();
-      grid.innerHTML = '';
-      if (!list.length) {
-        grid.innerHTML = '<div class="empty">' + Uu.empty + '</div>';
-        return;
-      }
-
-      if (hasActiveFilters()) {
-        const head = document.createElement('div');
-        head.className = 'flat-head';
-        head.textContent = Uu.filterResult.replace('%d', list.length);
-        grid.appendChild(head);
-        grid.appendChild(cardsGrid(list));
-        return;
-      }
-
-      PHASE_DEFS.forEach(pd => {
-        const items = list.filter(g => (PHASES[g.id] || []).includes(pd.v));
-        if (!items.length) return;
-        const def = edition === 'traditional' ? pd.hant : pd.zh;
-        const sec = document.createElement('section');
-        sec.className = 'phase phase-' + pd.v;
-        sec.style.setProperty('--ph', pd.accent);
-        sec.innerHTML = `
-          <div class="phase-head">
-            <span class="ph-icon">${pd.icon}</span>
-            <div>
-              <div class="ph-name">${def.name}</div>
-              <div class="ph-desc">${def.desc}</div>
-            </div>
-            <span class="ph-count">${items.length}</span>
-          </div>`;
-        sec.appendChild(cardsGrid(items));
-        grid.appendChild(sec);
-      });
-    }
-
-    function renderStats() {
-      const visible = GAMES.filter(editionVisible);
-      document.getElementById('stat-total').textContent = visible.length;
-      document.getElementById('stat-gen').textContent = visible.filter(g => g.purpose === 'generator').length;
-    }
-
-    function applyI18N() {
-      const Uu = U();
-      document.title = Uu.siteName + ' · ' + Uu.tagline;
-      document.getElementById('ui-heroTitle').innerHTML =
-        Uu.heroTitle.replace(/(就能上[课課])$/, '<span class="hl">$1</span>');
-      document.getElementById('ui-heroText').textContent = Uu.heroText;
-      document.getElementById('ui-statTools').textContent = Uu.statTools;
-      document.getElementById('ui-statGen').textContent = Uu.statGen;
-      document.getElementById('ui-statLang').textContent = Uu.statLang;
-      document.getElementById('ui-edHint').textContent = Uu.edHint;
-      document.getElementById('ui-footer').textContent = Uu.footer;
-      document.getElementById('lb-purpose').textContent = Uu.labelPurpose;
-      document.getElementById('lb-script').textContent = Uu.labelScript;
-      document.getElementById('lb-lang').textContent = Uu.labelLang;
-      document.getElementById('lb-roman').textContent = Uu.labelRoman;
-      document.getElementById('ed-simple').textContent = Uu.edSimple;
-      document.getElementById('ed-trad').textContent = Uu.edTraditional;
-      document.getElementById('m-open').textContent = Uu.newTab;
-      document.getElementById('m-download').textContent = Uu.download;
-      document.getElementById('m-close').textContent = Uu.close;
-      document.getElementById('copy-link').textContent = Uu.copyLink;
-      document.getElementById('ft-label').textContent = Uu.filterToggle;
-      searchEl.placeholder = Uu.search;
-      document.getElementById('ed-simple').classList.toggle('active', edition === 'simplified');
-      document.getElementById('ed-trad').classList.toggle('active', edition === 'traditional');
-      document.body.classList.toggle('edition-traditional', edition === 'traditional');
-    }
-
-    function renderAll() { applyI18N(); renderFilters(); updateFilterBadge(); render(); renderStats(); }
-
-    // ---------- 版本切换 ----------
-    function setEdition(ed) {
-      if (edition === ed) return;
-      edition = ed;
-      localStorage.setItem(LS_KEY, ed);
-      S.script = 'all';
-      updateURL();
-      renderAll();
-    }
-    document.getElementById('ed-simple').onclick = () => setEdition('simplified');
-    document.getElementById('ed-trad').onclick = () => setEdition('traditional');
-
-    // ---------- 弹窗 ----------
-    const modal = document.getElementById('modal');
-    const frame = document.getElementById('m-frame');
-    const frameWrap = document.getElementById('m-frame-wrap');
-
-    function openModal(g) {
-      const Uu = U();
-      const t = txtOf(g);
-      document.getElementById('m-emoji').textContent = g.emoji;
-      document.getElementById('m-title').textContent = t.title;
-      document.getElementById('m-sub').textContent = g.en + ' · ' + langText(g) + ' · ' +
-        (g.purpose === 'generator' ? Uu.subGen : (g.purpose === 'tool' ? Uu.subTool : Uu.subGame));
-      frameWrap.className = 'modal-frame-wrap' + (g.layout === 'phone' ? ' phone' : '');
-      document.querySelector('.modal-box').classList.toggle('xl', g.purpose === 'tool');
-      const src = srcOf(g);
-      frame.src = src;
-      document.getElementById('m-open').href = src;
-      const dlBtn = document.getElementById('m-download');
-      if (g.purpose === 'tool') {
-        dlBtn.style.display = 'none';
-      } else {
-        dlBtn.style.display = '';
-        dlBtn.href = src;
-      }
-      modal.classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-    function hideHostBadge(doc) {
-      try {
-        if (!doc) return;
-        doc.querySelectorAll('a[href*="netlify"], [id*="netlify"]').forEach(el => {
-          (el.closest('div') || el).style.display = 'none';
-        });
-      } catch (e) { }
-    }
-    hideHostBadge(document);
-    frame.addEventListener('load', () => hideHostBadge(frame.contentDocument));
-
-    function closeModal() {
-      modal.classList.remove('open');
-      frame.src = 'about:blank';
-      document.body.style.overflow = '';
-    }
-    document.getElementById('m-close').onclick = closeModal;
-    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-    // ---------- 搜索 ----------
-    searchEl.addEventListener('input', e => { S.q = e.target.value.trim(); updateURL(); render(); });
-
-    // ---------- 复制分享链接 ----------
-    document.getElementById('copy-link').onclick = function () {
-      const Uu = U();
-      const url = location.href;
-      const done = () => {
-        this.textContent = Uu.copied;
-        setTimeout(() => { this.textContent = Uu.copyLink; }, 1800);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done));
-      } else {
-        fallbackCopy(url, done);
-      }
-    };
-    function fallbackCopy(text, cb) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); cb(); } catch (e) { prompt('请手动复制此链接：', text); }
-      document.body.removeChild(ta);
-    }
-
-    // ---------- 筛选折叠 ----------
-    const ftBtn = document.getElementById('filterToggle');
-    const ftPanel = document.getElementById('filtersPanel');
-    const ftBadge = document.getElementById('filterBadge');
-    const ftCar = document.getElementById('ft-car');
-    function activeFilterCount() {
-      let n = 0;
-      if (S.purpose !== 'all') n++;
-      if (S.script !== 'all') n++;
-      if (S.lang !== 'all') n++;
-      if (S.roman !== 'all') n++;
-      return n;
-    }
-    function updateFilterBadge() {
-      const n = activeFilterCount();
-      if (n > 0) { ftBadge.hidden = false; ftBadge.textContent = n; }
-      else { ftBadge.hidden = true; }
-    }
-    function setFilterOpen(open) {
-      ftPanel.hidden = !open;
-      ftBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      ftCar.textContent = open ? '▴' : '▾';
-      ftBtn.classList.toggle('open', open);
-    }
-    ftBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      setFilterOpen(ftPanel.hidden);
-    });
-    document.addEventListener('click', e => {
-      if (!ftPanel.hidden && !document.querySelector('.filters-wrap').contains(e.target)) setFilterOpen(false);
-    });
-
-    // ---------- 启动 ----------
-    searchEl.value = S.q;
-    updateURL();
-    renderAll();
-    if (activeFilterCount() > 0) setFilterOpen(true);
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>

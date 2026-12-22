@@ -1,0 +1,375 @@
+/* ============================================================
+   Chinese with Dora — 主站视觉系统 v3
+   设计语言：简洁专业 · 建立信任 · 无边框 · 圆润大色块 · 充足留白
+   配色比例：60% 暖白底 / 30% 翡翠青 / 10% 暖杏橙
+   ------------------------------------------------------------
+   维护提示：
+   1) 所有颜色集中在下方 :root，改一处即全站生效。
+   2) 旧变量别名（--bg / --line / --ink-soft 等）保留给 booking.html
+      共用，请勿删除，否则订课子页面会失色。
+   3) 功能类名（.filter / .game-card / .nav-links / .menu-toggle /
+      .game-ico / .game-label 等）与 app.js 挂钩，重构时已完整保留。
+   4) v3 修复：补齐 --radius-card（v2 缺失导致所有卡片圆角=0 变直角）。
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+:root{
+  /* ---- 核心色彩（严格 60 / 30 / 10） ---- */
+  --bg-page:#FAF9F6;      /* 60% 暖白宣纸底 */
+  --surface:#FFFFFF;      /* 卡片与按钮纯白 */
+  --brand:#1F7A6D;        /* 30% 翡翠青主色：印章 / 主标题强调 / 主按钮 / 底部 CTA */
+  --brand-dark:#165B51;   /* 主按钮悬停态 */
+  --brand-tint:#EAF4F2;   /* 雾青大色块：浅色分区 / 粵语图标底 / 悬浮字卡 1 */
+  --accent:#E87A48;       /* 10% 暖杏橙：转化亮点 / Trial 标签 / 底部 CTA 按钮 */
+  --accent-tint:#FFF1E8;  /* 浅蜜桃大色块：Trial 整卡 / 普通话图标底 / 悬浮字卡 3 */
+  --butter-tint:#FDF6DF;  /* 柔麦黄：悬浮字卡 2 */
+  --sky-tint:#EDF3FF;     /* 浅雾蓝：辅助标签 / 游戏卡片底 */
+  --ink:#1E293B;          /* 主文字深炭墨 */
+  --ink-muted:#64748B;    /* 辅助说明灰 */
+
+  /* ---- 兼容别名：供 booking.html 共用，勿删 ---- */
+  --bg:var(--bg-page);
+  --line:#E9EFEC;
+  --ink-soft:var(--ink-muted);
+  --brand-deep:var(--brand-dark);
+  --brand-soft:var(--brand-tint);
+  --accent-soft:var(--accent-tint);
+  --radius:24px;
+  --font:var(--font-ui);
+
+  /* ---- 设计令牌 ---- */
+  --radius-lg:32px;       /* 大分区色块 */
+  --radius-card:24px;     /* 卡片（v3 补齐：所有 var(--radius-card) 依赖它） */
+  --radius-icon:18px;     /* 图标方块 */
+  --shadow-card:0 18px 42px rgba(30,41,59,.06);
+  --shadow-lift:0 26px 56px rgba(30,41,59,.11);
+  --shadow-brand:0 18px 42px rgba(31,122,109,.20);
+  --font-ui:"Plus Jakarta Sans","PingFang SC","STXihei","Microsoft YaHei","PingFang TC","Microsoft JhengHei",sans-serif;
+  --font-display:"LXGW WenKai TC","LXGW WenKai","KaiTi","STKaiti",serif;
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-ui);
+  color:var(--ink);
+  background:var(--bg-page);
+  line-height:1.65;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+[lang="zh-Hant"],[lang="zh-TW"]{font-family:"PingFang TC","Microsoft JhengHei",var(--font-ui)}
+.wrap{width:min(1120px,92vw);margin-inline:auto}
+
+/* ---------- buttons：胶囊 + 轻柔按压回弹 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  padding:.9em 1.6em;border:0;border-radius:999px;
+  font-size:.95rem;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,box-shadow .2s;
+  box-shadow:var(--shadow-card);
+}
+.btn:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+.btn:active{transform:translateY(0) scale(.97);box-shadow:var(--shadow-card)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-dark)}
+.btn-ghost{background:var(--surface);color:var(--ink)}
+.btn-ghost:hover{background:var(--brand-tint);color:var(--brand)}
+.btn-lg{padding:1.05em 2.1em;font-size:1.05rem}
+.btn-sm{padding:.62em 1.15em;font-size:.88rem}
+
+/* ---------- header：通透无边框 ---------- */
+.site-header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(250,249,246,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:74px;gap:1rem}
+.brand{display:flex;align-items:center;gap:.65em;font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;
+  background:var(--brand);color:#fff;
+  display:grid;place-items:center;
+  font-family:var(--font-display);font-size:1.35rem;
+  box-shadow:0 8px 20px rgba(31,122,109,.22);
+}
+.brand-text em{font-style:normal;font-weight:500;color:var(--ink-muted)}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-links a{font-size:.93rem;color:var(--ink-muted);font-weight:600;transition:color .2s}
+.nav-links a:hover{color:var(--brand)}
+.nav-links a.nav-active{color:var(--brand);font-weight:800}
+.nav-cta{display:inline-flex;background:var(--accent);color:#fff;box-shadow:0 10px 24px rgba(232,122,72,.22)}
+.nav-cta:hover{background:#D9693A}
+.menu-toggle{
+  display:none;flex-direction:column;gap:5px;
+  background:var(--surface);border:0;border-radius:14px;padding:.7em;
+  cursor:pointer;box-shadow:var(--shadow-card);
+  transition:transform .2s,box-shadow .2s;
+}
+.menu-toggle:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
+.menu-toggle span{width:22px;height:2px;background:var(--ink);border-radius:2px;transition:.2s}
+
+/* ---------- hero ---------- */
+.hero{padding:5.5rem 0 3.5rem;overflow:hidden}
+.hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:center}
+.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:.75rem;font-weight:800;color:var(--brand);margin-bottom:.9rem}
+.hero h1{
+  font-size:clamp(2.3rem,5vw,3.6rem);line-height:1.12;letter-spacing:-.035em;
+  font-weight:800;max-width:14ch;color:var(--ink);
+}
+.hero h1 .hl-brand{color:var(--brand)}   /* 主标题翡翠青强调 */
+.hero-lead{margin-top:1.3rem;font-size:1.1rem;color:var(--ink-muted);max-width:47ch}
+.hero-lead span{color:var(--ink)}
+.hero-actions{display:flex;gap:.85rem;margin-top:2.1rem;flex-wrap:wrap}
+.hero-points{list-style:none;display:flex;gap:1.6rem;margin-top:2.4rem;flex-wrap:wrap}
+.hero-points li{font-size:.9rem;color:var(--ink-muted);padding-left:1.2rem;position:relative;font-weight:500}
+.hero-points li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* 悬浮字卡：无边框低饱和三色（圆角 24px 真正生效） */
+.hero-art{position:relative;height:390px}
+.card-stack{position:relative;width:100%;height:100%}
+.float-card{
+  position:absolute;width:150px;border:0;border-radius:var(--radius-card);
+  padding:1.3rem 1.1rem;box-shadow:var(--shadow-card);
+  display:flex;flex-direction:column;align-items:center;gap:.15rem;
+  animation:floaty 6s ease-in-out infinite;
+}
+.fc-1{top:28px;left:18px;transform:rotate(-7deg);background:var(--brand-tint);animation-delay:0s}
+.fc-2{top:112px;left:168px;transform:rotate(5deg);background:var(--butter-tint);z-index:2;animation-delay:.8s}
+.fc-3{top:236px;left:62px;transform:rotate(-3deg);background:var(--accent-tint);animation-delay:1.6s}
+@keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-10px}}
+.fc-zi{font-family:var(--font-display);font-size:2.6rem;font-weight:400;color:var(--brand-dark);line-height:1.2}
+.fc-2 .fc-zi{color:#8A6B1E}
+.fc-3 .fc-zi{color:var(--accent)}
+.fc-py{font-size:.95rem;color:var(--accent);font-weight:700}
+.fc-en{font-size:.8rem;color:var(--ink-muted)}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--accent);opacity:.45}
+.s1{top:58px;right:38px}.s2{bottom:66px;right:28px;width:7px;height:7px}.s3{top:196px;left:8px;width:6px;height:6px;background:var(--brand)}
+
+/* ---------- intro strip：居中白色圆角大卡片 ---------- */
+.intro-strip{padding:0 3vw 1rem;background:transparent}
+.strip-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;
+  background:var(--surface);border:0;border-radius:var(--radius-lg);
+  padding:2rem 2.4rem;box-shadow:var(--shadow-card);
+}
+.strip-item{display:flex;align-items:center;gap:1rem;font-size:.95rem;color:var(--ink-muted);font-weight:500}
+.strip-num{font-family:var(--font-display);font-size:2rem;color:var(--brand);line-height:1;min-width:1.6em}
+
+/* ---------- sections ---------- */
+.section{padding:5.5rem 0}
+.section-head{max-width:620px;margin-bottom:2.8rem}
+.section-head h2{font-size:clamp(1.9rem,3.5vw,2.55rem);letter-spacing:-.025em;line-height:1.2;font-weight:800}
+.section-sub{margin-top:.85rem;color:var(--ink-muted)}
+
+/* 老师介绍 */
+.about-inner{display:flex;gap:2.5rem;align-items:center}
+.about-badge{
+  flex:none;width:118px;height:118px;border:0;border-radius:var(--radius-lg);
+  background:var(--brand-tint);color:var(--brand);
+  display:grid;place-items:center;
+  font-family:var(--font-display);font-size:3.4rem;
+  box-shadow:var(--shadow-card);
+}
+.about-copy{max-width:660px}
+.about-copy h2{font-size:2.1rem;margin-bottom:1rem;letter-spacing:-.02em}
+.about-copy p{color:var(--ink-muted);margin-bottom:.9rem}
+.about-copy em{color:var(--brand);font-style:normal;font-weight:700}
+
+/* ---------- courses：无边框浮雕卡 ---------- */
+.course-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem}
+.course-card{
+  background:var(--surface);border:0;border-radius:var(--radius-card);
+  padding:2.1rem;box-shadow:var(--shadow-card);position:relative;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
+}
+.course-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lift)}
+.course-featured{background:var(--accent-tint)}   /* Trial 整卡浅蜜桃 */
+.course-icon{
+  width:56px;height:56px;border:0;border-radius:var(--radius-icon);
+  display:grid;place-items:center;
+  font-family:var(--font-display);font-size:1.6rem;margin-bottom:1.4rem;
+}
+.ci-mandarin{background:var(--accent-tint);color:var(--accent)}   /* 普：蜜桃底 + 杏橙字 */
+.ci-cantonese{background:var(--brand-tint);color:var(--brand)}     /* 粵：雾青底 + 翡翠青字 */
+.ci-trial{background:var(--surface);color:var(--accent);box-shadow:var(--shadow-card)} /* Trial 图标纯白底 */
+.course-tag{
+  display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;
+  font-weight:800;color:var(--brand);background:var(--brand-tint);
+  padding:.35em .85em;border-radius:999px;margin-bottom:.55rem;
+}
+.course-tag-accent{color:#fff;background:var(--accent)}             /* New students 杏橙胶囊 */
+.course-card h3{font-size:1.45rem;letter-spacing:-.01em}
+.course-cn{color:var(--ink-muted);font-size:.95rem;margin:.15rem 0 .85rem;font-family:var(--font-display)}
+.course-card p:not(.course-tag):not(.course-cn){color:var(--ink-muted);font-size:.95rem;min-height:4.5em}
+.text-link{display:inline-block;margin-top:1.2rem;color:var(--brand);font-weight:700;font-size:.92rem}
+.text-link:hover{color:var(--brand-dark)}
+.text-link span{display:inline-block;transition:transform .2s}
+.text-link:hover span{transform:translateX(5px)}
+
+/* ---------- routes：功能路线枢纽双卡 ---------- */
+.route-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6rem}
+.route-card{
+  background:var(--surface);border:0;border-radius:var(--radius-card);
+  padding:2.1rem;box-shadow:var(--shadow-card);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
+}
+.route-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lift)}
+.route-teach{background:var(--brand-tint)}
+.route-icon{
+  width:56px;height:56px;border:0;border-radius:var(--radius-icon);
+  display:grid;place-items:center;font-family:var(--font-display);font-size:1.6rem;margin-bottom:1.2rem;
+}
+.route-learn .route-icon{background:var(--accent-tint);color:var(--accent)}
+.route-teach .route-icon{background:var(--surface);color:var(--brand);box-shadow:var(--shadow-card)}
+.route-card h3{font-size:1.45rem;letter-spacing:-.01em}
+.route-card>p:not(.course-tag):not(.course-cn){color:var(--ink-muted);font-size:.95rem;margin:.5rem 0 1.2rem}
+.route-links{list-style:none;display:flex;flex-direction:column;gap:.15rem}
+.route-links a{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.7rem .9rem;border-radius:14px;background:var(--surface);
+  color:var(--brand);font-weight:700;font-size:.92rem;
+  transition:transform .18s,box-shadow .18s;
+}
+.route-teach .route-links a{background:rgba(255,255,255,.85)}
+.route-links a:hover{transform:translateX(4px);box-shadow:var(--shadow-card)}
+.route-links a span{transition:transform .18s}
+.route-links a:hover span{transform:translateX(4px)}
+
+/* ---------- how：圆角雾青大色块（左右留白） ---------- */
+.section-tint{background:transparent}
+#how.section-tint{
+  background:var(--brand-tint);
+  border-radius:var(--radius-lg);
+  margin:0 3vw;
+  padding:5rem 0;
+}
+#how.section-tint .wrap{width:min(1040px,90vw)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem}
+.step{
+  position:relative;padding:1.7rem;background:var(--surface);
+  border:0;border-radius:var(--radius-card);box-shadow:var(--shadow-card);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
+}
+.step:hover{transform:translateY(-5px);box-shadow:var(--shadow-lift)}
+.step-no{
+  width:46px;height:46px;border-radius:15px;
+  background:var(--brand);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:1.1rem;margin-bottom:1.1rem;
+}
+.step h3{font-size:1.18rem;margin-bottom:.4rem}
+.step p{color:var(--ink-muted);font-size:.93rem}
+.note{
+  margin-top:1.8rem;font-size:.9rem;color:var(--ink-muted);
+  background:var(--surface);border:0;border-radius:18px;padding:1rem 1.3rem;
+  box-shadow:var(--shadow-card);
+}
+.note a{color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- games：胶囊筛选 + 圆润无硬边卡片 ---------- */
+.game-filters{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:2rem}
+.filter{
+  padding:.6em 1.25em;border:0;border-radius:999px;
+  background:var(--surface);color:var(--ink-muted);
+  font-size:.88rem;font-weight:600;cursor:pointer;
+  box-shadow:var(--shadow-card);
+  transition:transform .2s,background .2s,color .2s,box-shadow .2s;
+}
+.filter:hover{transform:translateY(-2px);color:var(--brand);box-shadow:var(--shadow-lift)}
+.filter.active{background:var(--brand);color:#fff;box-shadow:0 12px 26px rgba(31,122,109,.24)}
+.filter:active{transform:translateY(0) scale(.96)}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.1rem}
+.game-card{
+  background:var(--surface);border:0;border-radius:var(--radius-card);
+  padding:1.4rem;display:flex;flex-direction:column;gap:.35rem;
+  box-shadow:var(--shadow-card);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
+}
+.game-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lift)}
+.game-card.hidden{display:none}
+.game-top{display:flex;align-items:center;gap:.75rem;margin-bottom:.3rem}
+.game-ico{
+  width:42px;height:42px;border:0;border-radius:14px;
+  background:var(--brand-tint);color:var(--brand);
+  display:grid;place-items:center;font-family:var(--font-display);
+  font-size:1.25rem;font-weight:400;flex:none;
+}
+/* 马卡龙柔色循环，让游戏卡更有童趣但不刺眼 */
+.game-card:nth-child(5n+2) .game-ico{background:var(--accent-tint);color:var(--accent)}
+.game-card:nth-child(5n+3) .game-ico{background:var(--butter-tint);color:#8A6B1E}
+.game-card:nth-child(5n+4) .game-ico{background:var(--sky-tint);color:#4A72B8}
+.game-card:nth-child(5n+5) .game-ico{background:#F2EAF6;color:#8B61A6}
+.game-card h3{font-size:1.02rem}
+.game-cn{font-size:.82rem;color:var(--accent);font-weight:700;font-family:var(--font-display)}
+.game-card p{font-size:.84rem;color:var(--ink-muted);flex:1}
+.game-meta{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.7rem}
+.game-label{font-size:.72rem;color:var(--brand);background:var(--sky-tint);padding:.28em .7em;border-radius:999px;font-weight:600}
+.game-level{font-size:.72rem;color:var(--brand-dark);background:var(--brand-tint);padding:.28em .7em;border-radius:999px;font-weight:600}
+.game-play{font-size:.82rem;color:var(--brand);font-weight:700;margin-left:auto}
+
+/* ---------- bottom CTA：翡翠青大色块 + 杏橙按钮 ---------- */
+.cta{
+  background:var(--brand);color:#fff;
+  border-radius:var(--radius-lg);
+  margin:0 3vw 5rem;padding:4.8rem 1.5rem;
+  text-align:center;box-shadow:var(--shadow-brand);
+}
+.cta .eyebrow{color:rgba(255,255,255,.72)}
+.cta h2{font-size:clamp(2rem,4.2vw,2.8rem);letter-spacing:-.025em}
+.cta p:not(.eyebrow):not(.cta-hint){max-width:540px;margin:1rem auto 1.9rem;color:rgba(255,255,255,.88)}
+.cta .btn-primary{background:var(--accent);color:#fff;box-shadow:0 14px 30px rgba(232,122,72,.28)}
+.cta .btn-primary:hover{background:#D9693A}
+.cta-hint{margin-top:1.3rem;font-size:.85rem;color:rgba(255,255,255,.78)}
+
+/* ---------- footer ---------- */
+.site-footer{padding:1rem 0 3rem}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;font-size:.88rem;color:var(--ink-muted)}
+.footer-brand{font-weight:800;color:var(--ink)}
+
+/* ---------- responsive ---------- */
+@media(max-width:980px){
+  .nav-links{
+    display:none;position:absolute;top:74px;left:4vw;right:4vw;
+    background:var(--surface);border:0;border-radius:var(--radius-card);
+    flex-direction:column;align-items:stretch;
+    padding:.8rem 1.4rem;gap:0;box-shadow:var(--shadow-lift);
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:.8rem .3rem}
+  .menu-toggle{display:flex}
+  .nav-cta{display:none}
+  .hero-inner{grid-template-columns:1fr}
+  .hero-art{height:340px;max-width:420px}
+  .course-grid{grid-template-columns:1fr}
+  .route-grid{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .strip-grid{grid-template-columns:1fr}
+  .about-inner{align-items:flex-start}
+}
+@media(max-width:640px){
+  .hero{padding:3.5rem 0 2.5rem}
+  .hero h1{font-size:clamp(2rem,10vw,2.6rem)}
+  .hero-actions .btn{flex:1 1 auto}
+  .hero-art{height:300px}
+  .float-card{width:132px;padding:1.1rem .9rem}
+  .fc-zi{font-size:2.2rem}
+  .fc-2{left:130px}.fc-3{left:40px}
+  .strip-grid{padding:1.6rem;gap:1.1rem}
+  .section{padding:4rem 0}
+  #how.section-tint{margin:0 4vw;padding:3.5rem 0}
+  .cta{margin:0 4vw 3.5rem;padding:3.5rem 1.2rem}
+  .about-badge{width:92px;height:92px;font-size:2.6rem}
+  .game-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .float-card{animation:none}
+  .btn,.filter,.game-card,.course-card,.step{transition:none}
+}

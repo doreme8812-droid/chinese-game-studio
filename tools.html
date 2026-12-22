@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中文教学工具库 · Chinese with Dora</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231f7a6d'/><text y='.9em' x='50' text-anchor='middle' font-size='70' fill='white'>語</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <meta name="description" content="对外汉语老师自主生成课堂游戏与互动工具的网站：选类型、输词句、一键生成可下载的学生版网页游戏。支持简体 / 繁体两个入口版。" />
+  <link rel="stylesheet" href="assets/tools.css" />
+</head>
+<body>
+
+  <!-- 统一导航：与官网 / 订课页一致 -->
+  <header class="site-header" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="Chinese with Dora home">
+        <span class="brand-mark" aria-hidden="true">語</span>
+        <span class="brand-text">Chinese <em>with</em> Dora</span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="index.html#courses">Courses</a>
+        <a href="index.html#how">How it works</a>
+        <a href="index.html#games">Free games</a>
+        <a href="tools.html" class="nav-active">Teaching tools</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+      <a class="btn btn-sm btn-primary nav-cta" href="booking.html">Book a lesson</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 背景：暖白宣纸底 + 雾青 / 蜜桃柔和叠层（与官网翡翠青 VI 统一） -->
+  <svg class="bg-waves" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="wv-base" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FAF9F6"/><stop offset="1" stop-color="#F4F1EA"/>
+      </linearGradient>
+      <linearGradient id="wv-lav" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#EAF4F2"/><stop offset="1" stop-color="#DDEDE9"/>
+      </linearGradient>
+      <linearGradient id="wv-pink" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFF1E8"/><stop offset="1" stop-color="#FDE3D2"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#wv-base)"/>
+    <path d="M0,0 H1440 V150 C1180,265 940,85 660,175 C400,255 200,145 0,245 Z" fill="url(#wv-lav)"/>
+    <path d="M1440,120 C1240,210 1300,430 1050,470 C830,505 790,650 980,745 C1130,818 1320,770 1440,705 Z" fill="#EAF4F2" opacity=".9"/>
+    <path d="M0,555 C240,462 480,608 720,558 C960,508 1180,645 1440,555 V900 H0 Z" fill="url(#wv-pink)" opacity=".8"/>
+    <path d="M0,700 C260,615 520,742 800,690 C1080,638 1280,745 1440,688 V900 H0 Z" fill="#FDF6DF" opacity=".85"/>
+  </svg>
+  <!-- 手绘感灵动装饰元素（低饱和翡翠青系） -->
+  <div class="deco" aria-hidden="true">
+    <svg class="d d1" viewBox="0 0 100 100"><path d="M50 5l10 28 28 10-28 10-10 28-10-28-28-10 28-10z" fill="#E8C98A"/></svg>
+    <svg class="d d2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#CDE5E0"/></svg>
+    <svg class="d d3" viewBox="0 0 100 100"><path d="M50 6c12 28 28 44 44 44-16 0-32 16-44 44C38 84 22 68 6 68c16 0 32-16 44-44z" fill="#F7DCC8"/></svg>
+    <span class="d d4">✦</span>
+    <span class="d d5">✺</span>
+    <span class="d d6">📖</span>
+    <span class="d d7">✦</span>
+    <!-- 彩色圆点碎片（参考图：薄荷/橙/粉实心圆，柔和漂浮） -->
+    <span class="d dot dot-mint"></span>
+    <span class="d dot dot-orange"></span>
+    <span class="d dot dot-pink"></span>
+    <span class="d dot dot-blue"></span>
+    <span class="d dot dot-lav"></span>
+  </div>
+
+  <!-- 简体 / 繁体 切换（右上角悬浮胶囊，不挡主视觉） -->
+  <div class="ed-float" id="ed-float">
+    <button id="ed-simple">简体版</button>
+    <button id="ed-trad">繁体版</button>
+  </div>
+
+  <!-- 主视觉 -->
+  <section class="hero">
+    <div class="hero-brand">Chinese with Dora</div>
+    <h1 class="headline" id="ui-heroTitle">挑一个工具，输几个词，就能上课</h1>
+    <p class="subtitle" id="ui-heroText"></p>
+    <div class="hero-stats">
+      <div class="stat"><b id="stat-total">0</b><span id="ui-statTools"></span></div>
+      <div class="stat"><b id="stat-gen">0</b><span id="ui-statGen"></span></div>
+      <div class="stat"><b id="ui-statLang"></b><span>双语支持</span></div>
+    </div>
+  </section>
+
+  <!-- 控制条：泡泡搜索框 + 多彩药丸筛选 -->
+  <section class="controls">
+    <div class="search-bubble">
+      <span class="ico">🔎</span>
+      <input id="search" type="text" placeholder="" />
+    </div>
+    <div class="ed-hint" id="ui-edHint"></div>
+
+    <div class="filters-wrap">
+      <button class="filter-toggle" id="filterToggle" aria-expanded="false">
+        <span class="ft-ico">⚙️</span>
+        <span id="ft-label">筛选</span>
+        <span class="filter-badge" id="filterBadge" hidden>0</span>
+        <span class="ft-car" id="ft-car">▾</span>
+      </button>
+      <div class="filters-panel" id="filtersPanel" hidden>
+        <div class="filters">
+          <div class="filter-row">
+            <span class="filter-label" id="lb-purpose"></span>
+            <span class="chips" id="f-purpose"></span>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label" id="lb-script"></span>
+            <span class="chips" id="f-script"></span>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label" id="lb-lang"></span>
+            <span class="chips" id="f-lang"></span>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label" id="lb-roman"></span>
+            <span class="chips" id="f-roman"></span>
+          </div>
+        </div>
+        <div class="share-row">
+          <button class="chip ghost" id="copy-link">复制本页链接</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工具区：默认按「课堂前/中/后」三段色块展示；筛选或搜索时切换为平铺结果 -->
+  <main id="main"></main>
+
+  <!-- 弹窗 -->
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="m-emoji" id="m-emoji">🎮</span>
+        <div>
+          <div class="m-title" id="m-title">标题</div>
+          <div class="m-sub" id="m-sub">副标题</div>
+        </div>
+        <div class="spacer"></div>
+        <a class="icon-btn" id="m-open" target="_blank" rel="noopener">新标签打开 ↗</a>
+        <a class="icon-btn" id="m-download" download>下载工具文件</a>
+        <button class="icon-btn primary" id="m-close">关闭 ✕</button>
+      </div>
+      <div class="modal-frame-wrap" id="m-frame-wrap">
+        <iframe id="m-frame" title="tool" src="about:blank" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p id="ui-footer"></p>
+    <p style="margin-top:6px; opacity:.7;">由 <b>Chinese with Dora</b> 出品 · <a href="index.html" style="color:var(--brand);font-weight:700;">返回官网首页</a> · <a href="booking.html" style="color:var(--accent);font-weight:700;">预约课程</a></p>
+  </footer>
+
+  <script src="assets/tools-data.js"></script>
+  <script src="assets/tools-app.js"></script>
+  <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".menu-toggle"),n=document.querySelector(".nav-links");if(t&&n){t.addEventListener("click",()=>n.classList.toggle("open"));n.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>n.classList.remove("open")));}});</script>
+</body>
+</html>

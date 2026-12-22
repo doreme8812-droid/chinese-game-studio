@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a lesson — Chinese with Dora</title>
+  <meta name="description" content="Choose a time and book your Mandarin or Cantonese lesson with Dora." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231f7a6d'/><text y='.9em' x='50' text-anchor='middle' font-size='70' fill='white'>語</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="booking.css" />
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="Chinese with Dora home">
+        <span class="brand-mark" aria-hidden="true">語</span>
+        <span class="brand-text">Chinese <em>with</em> Dora</span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="index.html#courses">Courses</a>
+        <a href="index.html#how">How it works</a>
+        <a href="booking.html" class="nav-active">Book a lesson</a>
+        <a href="index.html#games">Free games</a>
+        <a href="tools.html">Teaching tools</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+      <a class="btn btn-sm btn-primary nav-cta" href="#booking">Book a lesson</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="wrap">
+        <p class="eyebrow">Book a lesson</p>
+        <h1>Pick a time that works for you.</h1>
+        <p class="page-lead">Choose an open slot, tell me a little about yourself, and you're in. All times are shown in your timezone.</p>
+      </div>
+    </section>
+
+    <div class="demo-banner wrap">
+      <span class="demo-dot"></span>
+      <span><strong>Demo mode.</strong> Times and bookings below are sample data — nothing is saved to a real calendar yet. Backend + Google Calendar connection comes next.</span>
+      <button class="demo-reset" id="resetDemo" title="Reset demo data">Reset demo</button>
+    </div>
+
+    <section class="booking-shell wrap" id="booking">
+      <div class="booking-main">
+        <div class="booking-toolbar">
+          <div class="toolbar-left">
+            <h2>Available times</h2>
+            <p class="toolbar-sub" id="timezoneLabel">Shown in your local timezone</p>
+          </div>
+          <div class="toolbar-right">
+            <label class="tz-select">
+              <span>Timezone</span>
+              <select id="timezoneSelect">
+                <option value="local">My local time</option>
+                <option value="Asia/Shanghai">Beijing / Shanghai (GMT+8)</option>
+                <option value="Europe/London">London</option>
+                <option value="America/New_York">New York</option>
+                <option value="America/Los_Angeles">Los Angeles</option>
+                <option value="Australia/Sydney">Sydney</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="week-nav">
+          <button class="week-btn" id="prevWeek" aria-label="Previous week">←</button>
+          <span class="week-label" id="weekLabel">This week</span>
+          <button class="week-btn" id="nextWeek" aria-label="Next week">→</button>
+          <button class="week-today" id="thisWeek">Today</button>
+        </div>
+
+        <div class="legend">
+          <span><i class="lg lg-free"></i>Available</span>
+          <span><i class="lg lg-busy"></i>Busy</span>
+          <span><i class="lg lg-booked"></i>Booked</span>
+          <span><i class="lg lg-locked"></i>Locked (&lt;12h)</span>
+        </div>
+
+        <div class="calendar" id="calendar"></div>
+
+        <p class="booking-footnote">Lessons are 1-on-1 online. Slots are held for 30 minutes during checkout. Need another time? <a href="index.html#contact">Contact me</a>.</p>
+      </div>
+
+      <aside class="booking-side">
+        <div class="side-card">
+          <div class="side-head">
+            <h3>My bookings</h3>
+            <span class="side-count" id="bookingCount">0</span>
+          </div>
+          <div id="myBookings" class="my-bookings">
+            <p class="empty-state">No bookings yet. Pick a time on the calendar to get started.</p>
+          </div>
+        </div>
+
+        <div class="side-card trial-card">
+          <div class="trial-head"><span class="trial-ico" aria-hidden="true">試</span><h3>First lesson, half price</h3></div>
+          <p>New here? Your first 30-minute lesson is half price — one per student.</p>
+          <div class="trial-status" id="trialStatus">Eligible — select a slot and choose "Trial lesson".</div>
+        </div>
+
+        <div class="side-card teacher-card" id="teacherCard">
+          <div class="side-head"><h3>Teacher view</h3></div>
+          <label class="switch-row">
+            <span>Override mode</span>
+            <input type="checkbox" id="teacherMode" />
+            <span class="switch"></span>
+          </label>
+          <p class="teacher-hint">Turn on to see what Dora can do: book, change or cancel any lesson even inside the 12-hour lock.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section section-tint how-booking">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">Good to know</p><h2>Booking rules</h2></div>
+        <div class="rules-grid">
+          <div class="rule"><span class="rule-n">12h</span><div><h3>Free changes until 12 hours before</h3><p>You can book, reschedule or cancel any time up to 12 hours before the lesson. Inside 12 hours, please <a href="index.html#contact">message me</a> directly.</p></div></div>
+          <div class="rule"><span class="rule-n">1×</span><div><h3>One half-price trial</h3><p>The 30-minute trial at half price is available once per student. It's a no-refund booking if cancelled or missed.</p></div></div>
+          <div class="rule"><span class="rule-n">UTC</span><div><h3>Your time, your timezone</h3><p>Slots are stored in UTC and shown in whichever timezone you select, so there's no confusion across countries.</p></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="footer-brand">Chinese with Dora</span>
+      <span class="footer-note">Mandarin &amp; Cantonese, with care.</span>
+      <span class="footer-year">© <span id="year"></span></span>
+    </div>
+  </footer>
+
+  <!-- Booking modal -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <p class="eyebrow" id="modalEyebrow">Confirm your lesson</p>
+      <h2 id="modalTitle">Selected time</h2>
+      <p class="modal-slot" id="modalSlot"></p>
+
+      <form id="bookingForm">
+        <label class="field"><span>Your name</span><input id="fName" type="text" required placeholder="e.g. Alex Chen" /></label>
+        <label class="field"><span>Email</span><input id="fEmail" type="email" required placeholder="you@example.com" /></label>
+        <label class="field"><span>Lesson type</span>
+          <select id="fType">
+            <option value="regular">Regular lesson (Mandarin / Cantonese)</option>
+            <option value="trial">Trial lesson — 30 min, half price</option>
+          </select>
+        </label>
+        <label class="field"><span>What would you like to focus on? (optional)</span><textarea id="fNote" rows="2" placeholder="e.g. HSK4 speaking, Cantonese for travel…"></textarea></label>
+        <p class="modal-error" id="modalError" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="modalCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalConfirm">Confirm booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="booking.js"></script>
+</body>
+</html>
