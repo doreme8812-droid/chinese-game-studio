@@ -16,3 +16,8 @@ dist/
 
 # 本地临时
 .tmp/
+
+# 订课密钥与本地订单数据（绝不入库）
+.env
+data/
+.PAYMENT_SETUP.local

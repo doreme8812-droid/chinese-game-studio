@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify your email — Chinese with Dora</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231f7a6d'/><text y='.9em' x='50' text-anchor='middle' font-size='70' fill='white'>語</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="booking.css" />
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="Chinese with Dora home">
+        <span class="brand-mark" aria-hidden="true">語</span>
+        <span class="brand-text">Chinese <em>with</em> Dora</span>
+      </a>
+      <a class="btn btn-sm btn-primary nav-cta" href="booking.html">Book a lesson</a>
+    </div>
+  </header>
+  <main class="verify-wrap">
+    <div class="verify-card" id="verifyCard">
+      <div class="verify-ico" aria-hidden="true">✉</div>
+      <h1 id="verifyTitle">Verifying your email…</h1>
+      <p id="verifyMsg">One moment please.</p>
+      <div id="verifyActions" class="verify-actions" hidden></div>
+    </div>
+  </main>
+  <script>
+  (async () => {
+    const token = new URLSearchParams(location.search).get('token') || '';
+    const title = document.getElementById('verifyTitle');
+    const msg = document.getElementById('verifyMsg');
+    const actions = document.getElementById('verifyActions');
+    try {
+      const r = await fetch('/api/auth/verify?token=' + encodeURIComponent(token));
+      const d = await r.json();
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Invalid or expired link');
+      if (d.session) localStorage.setItem('dora_session', d.session);
+      title.textContent = 'Email verified ✓';
+      if (d.booking && d.paymentRequired) {
+        const b = d.booking;
+        const h = await fetch('/api/health').then(r => r.json()).catch(() => ({}));
+        const pay = h.pay || {};
+        const price = b.lessonType === 'trial' ? (pay.trialPrice || '20') : (pay.regularPrice || '38');
+        const cur = pay.currency || 'USD';
+        const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        msg.innerHTML = `Your time is reserved. Pay <strong>${esc(cur)} ${esc(price)}</strong> via <strong>one</strong> of these methods, and include your booking ID <code>${esc(b.id)}</code> in the note:
+          <ul style="text-align:left;margin:12px auto;max-width:400px;line-height:1.9">
+            <li><b>PayPal</b>: ${esc(pay.paypal || '')}</li>
+            ${pay.alipayId ? `<li><b>Alipay (overseas remittance / Alipay+)</b>: send via <a href="${esc(pay.alipayRemitUrl || 'https://remit.alipay.com')}" target="_blank">${esc(pay.alipayRemitUrl || 'remit.alipay.com')}</a> — Alipay ID <code>${esc(pay.alipayId)}</code>, Last Name <code>${esc(pay.alipayLastName)}</code>, First Name <code>${esc(pay.alipayFirstName)}</code></li>` : (pay.alipayLink ? `<li><b>Alipay (Alipay+ / overseas)</b>: <a href="${esc(pay.alipayLink)}" target="_blank">open payment link</a></li>` : '')}
+            <li><b>Wise tag</b>: ${esc(pay.wiseTag || '')}</li>
+          </ul>
+          Then click "I've paid" on the booking page. Dora checks her payment notification and confirms your final time by email.`;
+        actions.innerHTML = `<button class="btn btn-primary" id="paidBtn">I've paid → go to My bookings</button>`;
+        document.getElementById('paidBtn').onclick = () => { location.href = 'booking.html#myBookings'; };
+      } else if (d.booking) {
+        msg.textContent = 'Your booking is recorded. Dora will confirm your final time by email shortly.';
+        actions.innerHTML = `<a class="btn btn-primary" href="booking.html">My bookings</a>`;
+      } else {
+        msg.textContent = 'Your account is verified. You can now book a lesson.';
+        actions.innerHTML = `<a class="btn btn-primary" href="booking.html">Book a lesson</a>`;
+      }
+      actions.hidden = false;
+    } catch (e) {
+      title.textContent = 'Verification failed';
+      msg.textContent = e.message + '. The link may be expired or already used.';
+      actions.innerHTML = `<a class="btn btn-primary" href="booking.html">Back to booking</a>`;
+      actions.hidden = false;
+    }
+  })();
+  </script>
+</body>
+</html>

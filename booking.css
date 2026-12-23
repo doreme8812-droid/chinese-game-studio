@@ -115,6 +115,51 @@
 .modal-actions{display:flex;gap:.7rem;justify-content:flex-end;margin-top:.5rem}
 .modal-actions .btn{border:0}
 
+/* 新增：多步订课表单 / 支付标记 / 验证落地页 */
+.modal-lg{width:min(640px,100%)}
+.field-group{margin-bottom:1.15rem}
+.field-label{display:block;font-size:.82rem;font-weight:800;color:var(--brand-dark);letter-spacing:.04em;text-transform:uppercase;margin-bottom:.5rem}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.field-grid .field{margin-bottom:0}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.choice{display:block;cursor:pointer}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice span{display:flex;flex-direction:column;gap:.15rem;background:var(--bg-page);border-radius:16px;padding:.75rem .9rem;box-shadow:var(--shadow-card);transition:transform .15s,background .15s,box-shadow .15s}
+.choice span b{font-size:.95rem}
+.choice span small{font-size:.76rem;color:var(--ink-muted);font-weight:500}
+.choice input:checked + span{background:var(--brand);color:#fff;transform:translateY(-2px);box-shadow:0 10px 22px rgba(31,122,109,.22)}
+.choice input:checked + span small{color:rgba(255,255,255,.85)}
+.choice .pay-tag{color:var(--accent);font-weight:700}
+.pay-note{font-size:.78rem;color:#8A5A17;background:var(--butter-tint);border-radius:12px;padding:.55em .8em;margin-top:.55rem;font-weight:600}
+.field-hint{font-size:.78rem;color:var(--ink-muted);margin-top:.45rem}
+.field small{font-weight:500;color:var(--ink-muted)}
+.modal-success{background:var(--brand-tint);color:var(--brand-dark);border-radius:14px;padding:.8em 1em;font-size:.88rem;font-weight:600;margin-bottom:1rem;line-height:1.5}
+.bk-status{font-size:.7rem;font-weight:800;border-radius:999px;padding:.2em .6em;margin-left:auto;white-space:nowrap}
+.bk-status.pay{background:var(--accent-tint);color:var(--accent)}
+.bk-status.wait{background:var(--sky-tint);color:#185FA5}
+.bk-status.warn{background:var(--butter-tint);color:#854F0B}
+.bk-btn.pay{background:var(--accent);color:#fff}
+.bk-btn.pay:hover{background:#D9693A;color:#fff}
+.bk-btn[href]{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bk-pay-guide{background:var(--accent-tint);border-radius:12px;padding:.7rem .8rem;margin-top:.55rem;font-size:.76rem;line-height:1.7;color:#712B13}
+.bk-pay-guide code{background:rgba(0,0,0,.06);padding:.05em .35em;border-radius:5px;font-size:.72rem}
+.pg-title{font-weight:700;margin-bottom:.3rem}
+.pg-hint{margin-top:.4rem;opacity:.85;font-size:.72rem}
+.bk-pay-guide a{color:var(--brand-dark);font-weight:700}
+.demo-banner button[hidden],.teacher-card[hidden]{display:none!important}
+.timezoneLabel{color:var(--ink-muted)}
+
+.verify-wrap{min-height:70vh;display:grid;place-items:center;padding:2rem}
+.verify-card{background:var(--surface);border-radius:var(--radius-lg);padding:2.5rem;max-width:520px;width:100%;text-align:center;box-shadow:var(--shadow-card)}
+.verify-ico{width:64px;height:64px;border-radius:22px;background:var(--brand-tint);color:var(--brand);display:grid;place-items:center;font-size:1.8rem;margin:0 auto 1.2rem}
+.verify-card h1{font-size:1.7rem;margin-bottom:.7rem}
+.verify-card p{color:var(--ink-muted);line-height:1.6}
+.verify-actions{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:1.6rem}
+.verify-actions .btn{border:0}
+
+@media(max-width:560px){
+  .field-grid,.choice-row{grid-template-columns:1fr}
+}
 @media(max-width:900px){
   .booking-shell{grid-template-columns:1fr}
   .calendar{grid-template-columns:repeat(2,1fr);gap:.6rem}

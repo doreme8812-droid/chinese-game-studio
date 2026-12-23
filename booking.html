@@ -36,7 +36,7 @@
       <div class="wrap">
         <p class="eyebrow">Book a lesson</p>
         <h1>Pick a time that works for you.</h1>
-        <p class="page-lead">Choose an open slot, tell me a little about yourself, and you're in. All times are shown in your timezone.</p>
+        <p class="page-lead">Choose an open slot, tell me a little about yourself, and pay via PayPal, Alipay+ or Wise. Dora personally confirms your final time by email. Lessons run 08:00–22:00 Beijing time (UTC+8) — shown automatically in your local timezone.</p>
       </div>
     </section>
 
@@ -122,7 +122,7 @@
         <div class="rules-grid">
           <div class="rule"><span class="rule-n">12h</span><div><h3>Free changes until 12 hours before</h3><p>You can book, reschedule or cancel any time up to 12 hours before the lesson. Inside 12 hours, please <a href="index.html#contact">message me</a> directly.</p></div></div>
           <div class="rule"><span class="rule-n">1×</span><div><h3>One half-price trial</h3><p>The 30-minute trial at half price is available once per student. It's a no-refund booking if cancelled or missed.</p></div></div>
-          <div class="rule"><span class="rule-n">UTC</span><div><h3>Your time, your timezone</h3><p>Slots are stored in UTC and shown in whichever timezone you select, so there's no confusion across countries.</p></div></div>
+          <div class="rule"><span class="rule-n">8–22</span><div><h3>Beijing hours, your local time</h3><p>Lessons are available 08:00–22:00 Beijing time (UTC+8). The calendar automatically converts every slot to your own timezone, so what you see is always your local time — never Dora's middle of the night.</p></div></div>
         </div>
       </div>
     </section>
@@ -138,26 +138,55 @@
 
   <!-- Booking modal -->
   <div class="modal-backdrop" id="modal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="modalClose" aria-label="Close">×</button>
       <p class="eyebrow" id="modalEyebrow">Confirm your lesson</p>
       <h2 id="modalTitle">Selected time</h2>
       <p class="modal-slot" id="modalSlot"></p>
 
       <form id="bookingForm">
-        <label class="field"><span>Your name</span><input id="fName" type="text" required placeholder="e.g. Alex Chen" /></label>
-        <label class="field"><span>Email</span><input id="fEmail" type="email" required placeholder="you@example.com" /></label>
-        <label class="field"><span>Lesson type</span>
-          <select id="fType">
-            <option value="regular">Regular lesson (Mandarin / Cantonese)</option>
-            <option value="trial">Trial lesson — 30 min, half price</option>
-          </select>
-        </label>
+        <div class="field-group">
+          <span class="field-label">1 · Language</span>
+          <div class="choice-row" id="fLangGroup">
+            <label class="choice"><input type="radio" name="lang" value="mandarin" checked /><span><b>普通话</b><small>Mandarin</small></span></label>
+            <label class="choice"><input type="radio" name="lang" value="cantonese" /><span><b>粵語</b><small>Cantonese</small></span></label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">2 · Lesson length</span>
+          <div class="choice-row" id="fDurationGroup">
+            <label class="choice"><input type="radio" name="lesson" value="trial" checked /><span><b>30 min · Trial</b><small>Half price · pay later</small></span></label>
+            <label class="choice"><input type="radio" name="lesson" value="regular60" /><span><b>60 min · Regular</b><small class="pay-tag">Payment required to confirm</small></span></label>
+          </div>
+          <p class="pay-note" id="payNote" hidden>A 60-minute regular lesson needs payment before it can be confirmed. You'll complete payment right after verifying your email.</p>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">3 · About you</span>
+          <div class="field-grid">
+            <label class="field"><span>Your name</span><input id="fName" type="text" required placeholder="e.g. Alex Chen" /></label>
+            <label class="field"><span>Email <small>(used to sign up)</small></span><input id="fEmail" type="email" required placeholder="you@example.com" /></label>
+            <label class="field"><span>Native language</span><select id="fNative"></select></label>
+            <label class="field"><span>Second language</span><select id="fSecond"></select></label>
+          </div>
+        </div>
+
+        <div class="field-group" id="signupGroup">
+          <span class="field-label">4 · Create your password</span>
+          <div class="field-grid">
+            <label class="field"><span>Password</span><input id="fPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" /></label>
+            <label class="field"><span>Confirm password</span><input id="fPassword2" type="password" minlength="8" autocomplete="new-password" placeholder="Repeat password" /></label>
+          </div>
+          <p class="field-hint">We'll email a verification link to your address. Your lesson is only confirmed after you verify.</p>
+        </div>
+
         <label class="field"><span>What would you like to focus on? (optional)</span><textarea id="fNote" rows="2" placeholder="e.g. HSK4 speaking, Cantonese for travel…"></textarea></label>
         <p class="modal-error" id="modalError" hidden></p>
+        <div class="modal-success" id="modalSuccess" hidden></div>
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" id="modalCancel">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="modalConfirm">Confirm booking</button>
+          <button type="submit" class="btn btn-primary" id="modalConfirm">Continue · verify email</button>
         </div>
       </form>
     </div>
