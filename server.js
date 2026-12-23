@@ -65,9 +65,9 @@ const PAY = {
   paypal: process.env.PAY_PAYPAL || 'doreme8812@gmail.com',
   alipayLink: process.env.PAY_ALIPAY_LINK || '',
   alipayRemitUrl: process.env.PAY_ALIPAY_REMIT_URL || 'https://remit.alipay.com',
-  alipayId: process.env.PAY_ALIPAY_ID || '',
-  alipayLastName: process.env.PAY_ALIPAY_LAST_NAME || '',
-  alipayFirstName: process.env.PAY_ALIPAY_FIRST_NAME || '',
+  alipayId: process.env.PAY_ALIPAY_ID || 'doreme8812@gmail.com',
+  alipayLastName: process.env.PAY_ALIPAY_LAST_NAME || 'LI',
+  alipayFirstName: process.env.PAY_ALIPAY_FIRST_NAME || 'WEN SHUN',
   wiseTag: process.env.PAY_WISE_TAG || '@liw89',
   note: process.env.PAY_NOTE || 'Include your booking ID and name in the payment note.'
 };
