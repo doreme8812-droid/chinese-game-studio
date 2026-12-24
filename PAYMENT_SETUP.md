@@ -100,6 +100,7 @@
 4. 进入服务 → **Variables** → **Raw Editor**，一次性粘贴以下变量（把 `<发信密码>` 换成第 1 步的 16 位密码）：
 ```
 NODE_ENV=production
+BASE_URL=https://chinese-game-studio-production.up.railway.app
 FROM_EMAIL=Chinese with Dora <doreme8812@gmail.com>
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=465
@@ -125,7 +126,7 @@ PAY_NOTE=Include your booking ID and name in the payment note.
    - 服务 → **Variables** → 加一行 `DATA_DIR=/data`（告诉程序把订单存到 `/data`）
    - 挂硬盘（Railway 新版：**Settings 里没有 Volumes 菜单**，见下方说明）：回到**项目主画布** → 按 `⌘K`（Windows 用 `Ctrl+K`）打开命令面板 → 搜 `Volume` → 选 **Create Volume**；或在项目画布空白处**右键** → 选创建 Volume。然后选当前服务 `chinese-game-studio`，**Mount Path** 填 `/data`
    - 挂完 Railway 会自动重新部署一次。Railway 免费版含 0.5GB 卷空间，够存少量订单
-6. 打开 `https://<你的Railway域名>/api/health` 验证：`emailProvider` 应为 `gmail-smtp`，`pay` 含全部收款信息，`baseUrl` 为你的 Railway 域名
+6. 打开 `https://<你的Railway域名>/api/health` 验证：`emailProvider` 应为 `gmail-smtp`（若显示 `dev-outbox` 说明 `GMAIL_APP_PASSWORD` 没填或没填对，邮件不会真发）；`baseUrl` 应为 `https://<你的Railway域名>`（若显示 `http://localhost:8080`，说明 `BASE_URL` 没设且 Railway 未注入 `RAILWAY_PUBLIC_DOMAIN`，在 Variables 里显式加一行 `BASE_URL=https://<你的Railway域名>` 即修复）；`pay` 含全部收款信息
 7. 把工作台 `teaching-assistant/.env` 的 `VITE_BOOKING_API` 改成 `https://<你的Railway域名>`，重新构建工作台（`npm run build`），顶部「订课管理」即可连上线上订单
 
 **费用与限制**：Railway 新账号有 30 天试用（含 $5 额度，不用信用卡）；之后 Free 计划每月含 $1 额度、服务无访问 5–10 分钟会休眠（首次访问需等约 30 秒唤醒）；要常驻不休眠可升 Hobby（$5/月，含 $5 额度）。持久盘在 Free 计划即可用。
