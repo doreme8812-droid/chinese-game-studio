@@ -4,7 +4,9 @@
    Serves ./site statically AND exposes the booking API.
 
    Modes:
-     - Email: GMAIL_APP_PASSWORD set -> real mail via Gmail SMTP (no custom domain needed)
+     - Email: BREVO_API_KEY set      -> real mail via Brevo HTTPS API (works on Railway free tier,
+                                        no custom domain needed, verify one Gmail sender)
+              GMAIL_APP_PASSWORD set -> real mail via Gmail SMTP (needs SMTP egress / Pro plan)
               RESEND_API_KEY set     -> real mail via Resend API
               otherwise              -> dev outbox (data/outbox/*.json + console)
      - Payment: MANUAL VERIFICATION. Students pay via PayPal / Alipay+
@@ -50,6 +52,8 @@ const SECRET = process.env.SESSION_SECRET || 'dora-booking-dev-secret-change-me'
 const PUBLIC_HOST = process.env.RAILWAY_PUBLIC_DOMAIN || process.env.RENDER_EXTERNAL_HOSTNAME || '';
 const BASE_URL = (process.env.BASE_URL || (PUBLIC_HOST ? `https://${PUBLIC_HOST}` : `http://localhost:${PORT}`)).replace(/\/$/, '');
 const FROM_EMAIL = process.env.FROM_EMAIL || 'Chinese with Dora <doreme8812@gmail.com>';
+// Brevo HTTPS API（走 443，不受 Railway 免费套餐 SMTP 端口封锁；免费 300 封/天，验证单个发件邮箱即可）
+const BREVO_KEY = process.env.BREVO_API_KEY || '';
 // 通用 SMTP（默认 Gmail；换 QQ/163 等只需改 SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS/FROM_EMAIL）
 const SMTP_HOST = process.env.SMTP_HOST || 'smtp.gmail.com';
 const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
@@ -266,13 +270,47 @@ async function sendViaGmailSmtp(mail) {
   }
 }
 
-/* ---------- email module (Gmail SMTP / Resend API / dev outbox) ---------- */
+/* ---------- email module (Brevo HTTPS API / Gmail SMTP / Resend API / dev outbox) ---------- */
+function parseFromHeader(s) {
+  const m = String(s || '').match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1].replace(/^["']|["']$/g, '').trim() || 'Chinese with Dora', email: m[2].trim() }
+           : { name: 'Chinese with Dora', email: String(s || '').trim() };
+}
+async function sendViaBrevo(mail) {
+  const from = parseFromHeader(FROM_EMAIL);
+  const payload = {
+    sender: { name: from.name, email: from.email },
+    to: [{ email: mail.to }],
+    subject: mail.subject,
+    htmlContent: mail.html,
+    textContent: mail.text
+  };
+  if (mail.attachments && mail.attachments.length) {
+    payload.attachment = mail.attachments.map(a => ({ content: a.content, name: a.filename }));
+  }
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': BREVO_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) return { ok: false, error: `Brevo ${r.status}: ${JSON.stringify(body)}` };
+  return { ok: true, id: body.messageId || '' };
+}
 async function sendEmail({ to, subject, html, text, attachments, tag }) {
   const mail = {
     id: uid('mail'), to, subject, html, text: text || html.replace(/<[^>]+>/g, ' '),
     tag: tag || 'general', attachments: attachments || [], createdAt: Date.now()
   };
-  if (GMAIL_APP_PASSWORD) {
+  if (BREVO_KEY) {
+    const r = await sendViaBrevo(mail);
+    if (r.ok) {
+      mail.provider = 'brevo'; mail.providerId = r.id;
+    } else {
+      console.error('[mail] Brevo error', r.error);
+      mail.provider = 'brevo:error'; mail.error = r.error;
+    }
+  } else if (GMAIL_APP_PASSWORD) {
     const r = await sendViaGmailSmtp(mail);
     if (r.ok) {
       mail.provider = 'gmail-smtp';
@@ -597,7 +635,7 @@ const server = http.createServer(async (req, res) => {
   // health / public config
   if (req.method === 'GET' && p === '/api/health') {
     return json(res, 200, {
-      ok: true, emailProvider: GMAIL_APP_PASSWORD ? 'gmail-smtp' : (RESEND_KEY ? 'resend' : 'dev-outbox'), payment: 'manual',
+      ok: true, emailProvider: BREVO_KEY ? 'brevo' : (GMAIL_APP_PASSWORD ? 'gmail-smtp' : (RESEND_KEY ? 'resend' : 'dev-outbox')), payment: 'manual',
       baseUrl: BASE_URL,
       hours: { open: 8, close: 22, timezone: 'Asia/Shanghai', label: '08:00–22:00 Beijing time (UTC+8)' },
       pay: PAY
@@ -780,6 +818,18 @@ const server = http.createServer(async (req, res) => {
   if (p.startsWith('/api/admin/') && !isAdmin(req)) {
     return json(res, 401, { error: 'Admin token required' });
   }
+  // 一键测试发信：验证真实邮件通道是否可用（需 admin token）
+  if (req.method === 'POST' && p === '/api/admin/test-email') {
+    const body = await readBody(req);
+    const to = String(body.to || '').trim();
+    if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return json(res, 400, { error: 'valid "to" email required' });
+    const m = await sendEmail({
+      to, subject: 'Test email — Chinese with Dora',
+      html: mailShell('Email delivery test', '<p>This is a test email from your Chinese with Dora booking system. If you received it, email delivery is working.</p>'),
+      tag: 'test'
+    });
+    return json(res, 200, { ok: !String(m.provider).endsWith(':error'), provider: m.provider, error: m.error || null });
+  }
   if (req.method === 'GET' && p === '/api/admin/bookings') {
     const status = u.searchParams.get('status');
     let list = Object.values(db.bookings);
@@ -852,7 +902,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Chinese with Dora booking server on http://localhost:${PORT}`);
-  console.log(`  email: ${GMAIL_APP_PASSWORD ? 'Gmail SMTP (real)' : (RESEND_KEY ? 'Resend (real)' : 'dev-outbox (data/outbox/)')}`);
+  console.log(`  email: ${BREVO_KEY ? 'Brevo HTTPS API (real)' : (GMAIL_APP_PASSWORD ? 'Gmail SMTP (real)' : (RESEND_KEY ? 'Resend (real)' : 'dev-outbox (data/outbox/)'))}`);
   console.log(`  static: ${SITE_DIR}`);
   scanReminders();
 });

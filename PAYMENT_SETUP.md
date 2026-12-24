@@ -62,8 +62,29 @@
 
 ## 五、上线部署（两步外部操作）
 
-### 第 1 步：取得发信密码（Gmail 应用专用密码，或改用 QQ/163 授权码）
-不用自有域名。发信模块是通用 SMTP，默认 Gmail，也支持 QQ/163 等邮箱。
+### 第 1 步：取得发信凭证（重要：Railway 免费套餐封 SMTP，必须用 Brevo HTTPS API）
+
+**先说结论**：Railway 的 Free / Trial / Hobby 套餐**封锁出站 SMTP 端口（25/465/587/2525）**，只有 Pro（$20/月起）及以上才放行。所以即便填了 Gmail 应用专用密码、`/api/health` 显示 `gmail-smtp`，真实发信仍会超时、学生收不到邮件。
+
+**推荐方案：Brevo 免费 HTTPS API（走 443 端口，不受封锁；无需自有域名）**
+1. 打开 https://www.brevo.com 注册免费账号（300 封/天，不用信用卡）
+2. 注册时填发件邮箱 `doreme8812@gmail.com`，Brevo 会发一封验证邮件，点链接验证这个**单个发件地址**即可（不需要买域名、不需要配 DNS）
+3. 右上角头像 → **SMTP & API** → **API Keys** → **Generate a new API key** → 复制 `xkeysib-...` 开头的密钥
+4. 在 Railway 服务 Variables 里加 `BREVO_API_KEY=xkeysib-...` 并重新部署；`/api/health` 显示 `"emailProvider": "brevo"` 即生效
+5. 用管理员令牌一键发测试邮件验证真实送达：
+   ```bash
+   curl -X POST https://<域名>/api/admin/test-email \
+     -H "Authorization: Bearer <ADMIN_TOKEN>" \
+     -H "Content-Type: application/json" \
+     -d '{"to":"doreme8812@gmail.com"}'
+   ```
+   返回 `{"ok": true, "provider": "brevo"}` 且收件箱收到邮件，即全链路打通。
+
+发信通道优先级：**Brevo HTTPS API > Gmail SMTP > Resend API > 本地 outbox**。Brevo 一旦设置即优先使用，下面 Gmail/QQ 的 SMTP 配置作为本地或 Pro 套餐备用。
+
+---
+
+**备用方案 A：Gmail 应用专用密码（仅在本地运行或 Railway Pro 及以上套餐有效）**
 
 **方案 A：Gmail 应用专用密码（推荐先试）**
 1. **直达链接**：浏览器打开 https://myaccount.google.com/apppasswords ，登录 `doreme8812@gmail.com`（不要从 Gmail 里的「设置」找，它不在 Gmail 内，而在 Google 账号设置里）
@@ -97,17 +118,14 @@
 1. 用 GitHub Desktop 把 `chinese-game-studio` 的本次改动提交并 **Push origin**（`.env` 与 `data/` 已加入 `.gitignore`，密钥和订单不会上传）
 2. 打开 https://railway.com → **Start a New Project** → **Deploy from GitHub repo** → 选 `doreme8812-droid/chinese-game-studio`（首次需授权 Railway 访问 GitHub）
 3. Railway 自动部署，等状态变 `Active`。默认域名形如 `https://chinese-game-studio-production-xxxx.up.railway.app`（在服务的 **Settings → Networking → Public Domain** 查看/生成）
-4. 进入服务 → **Variables** → **Raw Editor**，一次性粘贴以下变量（把 `<发信密码>` 换成第 1 步的 16 位密码）：
+4. 进入服务 → **Variables** → **Raw Editor**，一次性粘贴以下变量（把 `<Brevo密钥>` 换成第 1 步的 `xkeysib-...`；`ADMIN_TOKEN` 与工作台 `.env` 的 `VITE_BOOKING_ADMIN_TOKEN` 必须一致，已配对为下面这个值）：
 ```
 NODE_ENV=production
 BASE_URL=https://chinese-game-studio-production.up.railway.app
 FROM_EMAIL=Chinese with Dora <doreme8812@gmail.com>
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-GMAIL_USER=doreme8812@gmail.com
-GMAIL_APP_PASSWORD=<发信密码>
-SESSION_SECRET=0f839f3b15d51291b83a43794e9d58a0499cc13c28c9f4b5
-ADMIN_TOKEN=df9c4e697e7514b505c14016c0731b5b2004ea391ea5c133
+BREVO_API_KEY=<Brevo密钥>
+SESSION_SECRET=cd1f72a00b0bb1fd413b0cd673a31ea0b03c48d6cd262e47ba6267c3da3b0e97
+ADMIN_TOKEN=d1d8cee2d7772e82884dc62d33bfcb8b8b8b2565c1023f13
 ALLOWED_ORIGIN=*
 PAY_CURRENCY=USD
 PAY_TRIAL_PRICE=20
@@ -126,7 +144,8 @@ PAY_NOTE=Include your booking ID and name in the payment note.
    - 服务 → **Variables** → 加一行 `DATA_DIR=/data`（告诉程序把订单存到 `/data`）
    - 挂硬盘（Railway 新版：**Settings 里没有 Volumes 菜单**，见下方说明）：回到**项目主画布** → 按 `⌘K`（Windows 用 `Ctrl+K`）打开命令面板 → 搜 `Volume` → 选 **Create Volume**；或在项目画布空白处**右键** → 选创建 Volume。然后选当前服务 `chinese-game-studio`，**Mount Path** 填 `/data`
    - 挂完 Railway 会自动重新部署一次。Railway 免费版含 0.5GB 卷空间，够存少量订单
-6. 打开 `https://<你的Railway域名>/api/health` 验证：`emailProvider` 应为 `gmail-smtp`（若显示 `dev-outbox` 说明 `GMAIL_APP_PASSWORD` 没填或没填对，邮件不会真发）；`baseUrl` 应为 `https://<你的Railway域名>`（若显示 `http://localhost:8080`，说明 `BASE_URL` 没设且 Railway 未注入 `RAILWAY_PUBLIC_DOMAIN`，在 Variables 里显式加一行 `BASE_URL=https://<你的Railway域名>` 即修复）；`pay` 含全部收款信息
+6. 打开 `https://<你的Railway域名>/api/health` 验证：`emailProvider` 应为 `brevo`（免费套餐 SMTP 被封，务必用 Brevo；显示 `gmail-smtp` 不代表邮件能发出）；`baseUrl` 应为 `https://<你的Railway域名>`（若显示 `http://localhost:8080`，在 Variables 里显式加一行 `BASE_URL=https://<你的Railway域名>`）；`pay` 含全部收款信息
+7. 用第 1 步的 `/api/admin/test-email` 发一封测试邮件到自己的邮箱，确认真实送达——这是唯一能证明邮件通道真正可用的验证
 7. 把工作台 `teaching-assistant/.env` 的 `VITE_BOOKING_API` 改成 `https://<你的Railway域名>`，重新构建工作台（`npm run build`），顶部「订课管理」即可连上线上订单
 
 **费用与限制**：Railway 新账号有 30 天试用（含 $5 额度，不用信用卡）；之后 Free 计划每月含 $1 额度、服务无访问 5–10 分钟会休眠（首次访问需等约 30 秒唤醒）；要常驻不休眠可升 Hobby（$5/月，含 $5 额度）。持久盘在 Free 计划即可用。
