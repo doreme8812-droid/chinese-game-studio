@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocab Reading · Chinese with Dora</title>
+<link rel="stylesheet" href="../assets/play.css">
+</head>
+<body>
+<div id="picker"></div><div id="stage" hidden></div>
+<script src="../assets/vocab.js"></script>
+<script src="../assets/play-core.js"></script>
+<script>
+const P = window.DoraPlay, SET = 5;
+P.boot({ icon:'詞', title:'Vocab Reading', desc:'Read each word aloud with pinyin support, then check yourself with a quick meaning quiz.' },
+function (h, sel, again) {
+  const usable = sel.list.filter(w => w.z.length <= 4 && w.en);
+  const words = P.pick(usable, SET);
+  let mode = 'learn', i = 0, score = 0, locked = false;
+
+  function learn() {
+    h.round.textContent = 'Read ' + (i+1) + ' / ' + SET;
+    h.score.textContent = '★ ' + score;
+    if (i >= words.length) { mode = 'quiz'; i = 0; quiz(); return; }
+    const w = words[i];
+    h.body.innerHTML = `
+      <div class="game-panel">
+        <div class="progress"><div class="progress-fill" style="width:${i/SET*100}%"></div></div>
+        <div class="q-prompt">
+          <div class="q-label">Read it out loud</div>
+          <div class="q-word zi">${P.esc(w.z)}</div>
+          <div class="q-py">${P.esc(w.p)}</div>
+          <div class="q-en">${P.esc(w.en)}</div>
+          <div class="game-actions" style="margin-top:20px">
+            <button class="pbtn pbtn-soft" id="sayBtn">🔊 Listen</button>
+            <button class="pbtn pbtn-primary" id="nextBtn">${i+1>=SET?'Start quiz →':'Next word →'}</button>
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('sayBtn').onclick = () => P.speak(w.z);
+    document.getElementById('nextBtn').onclick = () => { i++; P.speak(w.z); learn(); };
+    setTimeout(() => P.speak(w.z), 220);
+  }
+
+  function quiz() {
+    if (i >= words.length) {
+      P.result(h.body, '📖', 'Reading complete!', score + ' / ' + SET,
+        'You read and recognised ' + score + ' words from ' + sel.label + '.', again);
+      return;
+    }
+    locked = false;
+    const w = words[i];
+    const others = P.pick(usable.filter(o => o.z !== w.z && o.en !== w.en), 3);
+    const opts = P.shuffle([w].concat(others));
+    h.round.textContent = 'Quiz ' + (i+1) + ' / ' + SET;
+    h.body.innerHTML = `
+      <div class="game-panel">
+        <div class="progress"><div class="progress-fill" style="width:${i/SET*100}%"></div></div>
+        <div class="q-prompt">
+          <div class="q-label">Which word means this?</div>
+          <div class="q-py">${P.esc(w.p)}</div>
+          <div class="q-en">${P.esc(w.en)}</div>
+        </div>
+        <div class="opt-grid" id="optGrid">
+          ${opts.map(o=>`<button class="opt zi" data-z="${P.esc(o.z)}">${P.esc(o.z)}</button>`).join('')}
+        </div>
+        <div id="fb"></div>
+      </div>`;
+    document.getElementById('optGrid').onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || locked) return;
+      locked = true;
+      const ok = b.dataset.z === w.z;
+      if (ok) { score++; b.classList.add('correct'); P.speak(w.z); }
+      else { b.classList.add('wrong'); document.querySelector(`.opt[data-z="${CSS.escape(w.z)}"]`)?.classList.add('correct'); }
+      h.score.textContent = '★ ' + score;
+      document.getElementById('fb').innerHTML =
+        `<div class="feedback ${ok?'':'bad'}">${ok?'✓ Correct!':'✗ Have another look'} <small>${P.esc(w.z)} · ${P.esc(w.p)}</small></div>
+         <div class="game-actions"><button class="pbtn pbtn-primary" id="nextBtn">${i+1>=SET?'See result →':'Next →'}</button></div>`;
+      document.getElementById('nextBtn').onclick = () => { i++; quiz(); };
+    };
+  }
+  learn();
+});
+</script>
+</body>
+</html>

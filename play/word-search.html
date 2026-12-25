@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Search · Chinese with Dora</title>
+<link rel="stylesheet" href="../assets/play.css">
+<style>
+  .ws-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
+  @media(max-width:720px){.ws-layout{grid-template-columns:1fr}}
+  .ws-grid{display:grid;gap:4px;background:var(--brand-tint);padding:10px;border-radius:20px}
+  .ws-cell{
+    aspect-ratio:1;border:0;border-radius:8px;background:var(--surface);color:var(--ink);
+    font-family:var(--font-display);font-size:clamp(1rem,3vw,1.45rem);font-weight:700;
+    display:grid;place-items:center;transition:background .15s,transform .15s;
+  }
+  .ws-cell:hover{background:var(--brand-tint)}
+  .ws-cell.sel{background:var(--accent-tint);color:#B4532A;transform:scale(1.06)}
+  .ws-cell.found{background:var(--brand);color:#fff}
+  .ws-list{background:var(--bg-page);border-radius:20px;padding:16px}
+  .ws-list h3{font-size:.78rem;letter-spacing:.1em;color:var(--brand);text-transform:uppercase;margin-bottom:12px}
+  .ws-item{padding:9px 12px;border-radius:12px;margin-bottom:8px;background:var(--surface);font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .ws-item.done{background:var(--brand-tint);color:var(--brand-dark);opacity:.75;text-decoration:line-through}
+  .ws-item small{font-weight:500;color:var(--ink-muted);font-size:.75rem}
+</style>
+</head>
+<body>
+<div id="picker"></div><div id="stage" hidden></div>
+<script src="../assets/vocab.js"></script>
+<script src="../assets/play-core.js"></script>
+<script>
+const P = window.DoraPlay, N = 9, TARGET = 5;
+P.boot({ icon:'找', title:'Word Search', desc:'Find the hidden Chinese words in the grid. Tap the first and last character of each word.' },
+function (h, sel, again) {
+  const usable = sel.list.filter(w => /^[\u4e00-\u9fff]{2,3}$/.test(w.z));
+  const pool = P.pick(usable, 40);
+  const chosen = [];
+  const grid = Array.from({length:N}, () => Array(N).fill(''));
+  const placed = [];
+  const DIRS = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+
+  for (const w of pool) {
+    if (chosen.length >= TARGET) break;
+    let ok = false;
+    for (let t = 0; t < 120 && !ok; t++) {
+      const [dr, dc] = DIRS[Math.floor(Math.random()*DIRS.length)];
+      const r0 = Math.floor(Math.random()*N), c0 = Math.floor(Math.random()*N);
+      const cells = [];
+      for (let k = 0; k < w.z.length; k++) {
+        const r = r0 + dr*k, c = c0 + dc*k;
+        if (r<0||r>=N||c<0||c>=N) break;
+        if (grid[r][c] && grid[r][c] !== w.z[k]) break;
+        cells.push([r,c]);
+      }
+      if (cells.length === w.z.length) {
+        cells.forEach(([r,c],k) => grid[r][c] = w.z[k]);
+        chosen.push(w); placed.push({w, cells}); ok = true;
+      }
+    }
+  }
+  const fillChars = chosen.join('').split('');
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (!grid[r][c])
+    grid[r][c] = fillChars[Math.floor(Math.random()*fillChars.length)];
+
+  const found = new Set(); let pending = null;
+  h.round.textContent = '0 / ' + placed.length;
+  h.score.textContent = '★ 0';
+  h.body.innerHTML = `
+    <div class="game-panel">
+      <div class="ws-layout">
+        <div class="ws-grid" id="wsGrid" style="grid-template-columns:repeat(${N},1fr)">
+          ${grid.flat().map((ch,idx) => `<button class="ws-cell zi" data-i="${idx}">${ch}</button>`).join('')}
+        </div>
+        <div class="ws-list">
+          <h3>Find these words</h3>
+          <div id="wsItems">${placed.map((p,i) => `<div class="ws-item" data-w="${i}"><span class="zi">${P.esc(p.w.z)}</span><small>${P.esc(p.w.p)}</small></div>`).join('')}</div>
+          <button class="pbtn pbtn-soft pbtn-sm" id="hintBtn" style="width:100%;margin-top:6px">💡 Show a hint</button>
+        </div>
+      </div>
+      <div id="fb"></div>
+    </div>`;
+
+  const cellAt = (r,c) => document.querySelector(`.ws-cell[data-i="${r*N+c}"]`);
+  function markFound(idx) {
+    found.add(idx);
+    const p = placed[idx];
+    p.cells.forEach(([r,c]) => cellAt(r,c).classList.add('found'));
+    document.querySelector(`.ws-item[data-w="${idx}"]`)?.classList.add('done');
+    h.round.textContent = found.size + ' / ' + placed.length;
+    h.score.textContent = '★ ' + found.size;
+    P.speak(p.w.z);
+    if (found.size === placed.length) {
+      P.result(h.body, '🔍', 'All words found!', found.size + ' / ' + placed.length,
+        'Great eye for characters in ' + sel.label + '. Play another board?', again);
+    }
+  }
+  document.getElementById('wsGrid').onclick = e => {
+    const b = e.target.closest('.ws-cell'); if (!b) return;
+    const idx = +b.dataset.i, r = Math.floor(idx/N), c = idx%N;
+    if (b.classList.contains('found')) return;
+    if (!pending) { pending = {r,c,el:b}; b.classList.add('sel'); return; }
+    pending.el.classList.remove('sel');
+    if (pending.r === r && pending.c === c) { pending = null; return; }
+    const a = pending; pending = null;
+    for (let j=0;j<placed.length;j++) {
+      if (found.has(j)) continue;
+      const cs = placed[j].cells;
+      const first = cs[0], last = cs[cs.length-1];
+      const match = (first[0]===a.r && first[1]===a.c && last[0]===r && last[1]===c) ||
+                    (last[0]===a.r && last[1]===a.c && first[0]===r && first[1]===c);
+      if (match) { markFound(j); return; }
+    }
+    document.getElementById('fb').innerHTML = `<div class="feedback bad">Not a word — try again! <small>Tap the first character, then the last character.</small></div>`;
+  };
+  document.getElementById('hintBtn').onclick = () => {
+    const nextIdx = placed.findIndex((_,j)=>!found.has(j));
+    if (nextIdx<0) return;
+    const cs = placed[nextIdx].cells;
+    cs.forEach(([r,c]) => cellAt(r,c).classList.add('sel'));
+    setTimeout(() => cs.forEach(([r,c]) => { if(!found.has(nextIdx)) cellAt(r,c).classList.remove('sel'); }), 1600);
+  };
+});
+</script>
+</body>
+</html>

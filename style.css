@@ -105,8 +105,12 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .nav-links a{font-size:.93rem;color:var(--ink-muted);font-weight:600;transition:color .2s}
 .nav-links a:hover{color:var(--brand)}
 .nav-links a.nav-active{color:var(--brand);font-weight:800}
+.nav-actions{display:flex;align-items:center;gap:.6rem}
 .nav-cta{display:inline-flex;background:var(--accent);color:#fff;box-shadow:0 10px 24px rgba(232,122,72,.22)}
 .nav-cta:hover{background:#D9693A}
+.btn-soft{background:var(--brand-tint);color:var(--brand-dark);font-family:var(--font-ui);font-weight:700}
+.nav-teacher{font-size:.88rem;padding:.72em 1.2em;letter-spacing:.02em}
+.nav-teacher:hover{background:var(--brand);color:#fff}
 .menu-toggle{
   display:none;flex-direction:column;gap:5px;
   background:var(--surface);border:0;border-radius:14px;padding:.7em;
@@ -144,8 +148,10 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .fc-1{top:28px;left:18px;transform:rotate(-7deg);background:var(--brand-tint);animation-delay:0s}
 .fc-2{top:112px;left:168px;transform:rotate(5deg);background:var(--butter-tint);z-index:2;animation-delay:.8s}
 .fc-3{top:236px;left:62px;transform:rotate(-3deg);background:var(--accent-tint);animation-delay:1.6s}
+.fc-4{top:232px;right:8px;transform:rotate(6deg);background:var(--sky-tint);animation-delay:2.2s;z-index:3}
 @keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-10px}}
 .fc-zi{font-family:var(--font-display);font-size:2.6rem;font-weight:400;color:var(--brand-dark);line-height:1.2}
+.fc-parts{font-size:.78rem;font-weight:700;color:var(--brand);background:var(--surface);padding:.15em .7em;border-radius:999px;margin:.25rem 0}
 .fc-2 .fc-zi{color:#8A6B1E}
 .fc-3 .fc-zi{color:var(--accent)}
 .fc-py{font-size:.95rem;color:var(--accent);font-weight:700}
@@ -285,7 +291,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .filter:hover{transform:translateY(-2px);color:var(--brand);box-shadow:var(--shadow-lift)}
 .filter.active{background:var(--brand);color:#fff;box-shadow:0 12px 26px rgba(31,122,109,.24)}
 .filter:active{transform:translateY(0) scale(.96)}
-.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.1rem}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.1rem}
 .game-card{
   background:var(--surface);border:0;border-radius:var(--radius-card);
   padding:1.4rem;display:flex;flex-direction:column;gap:.35rem;
@@ -360,7 +366,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
   .hero-art{height:300px}
   .float-card{width:132px;padding:1.1rem .9rem}
   .fc-zi{font-size:2.2rem}
-  .fc-2{left:130px}.fc-3{left:40px}
+  .fc-2{left:130px}.fc-3{left:40px}.fc-4{display:none}
+  .nav-actions{gap:.35rem}.nav-teacher{font-size:.78rem;padding:.6em .8em}
   .strip-grid{padding:1.6rem;gap:1.1rem}
   .section{padding:4rem 0}
   #how.section-tint{margin:0 4vw;padding:3.5rem 0}

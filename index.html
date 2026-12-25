@@ -20,11 +20,13 @@
         <a href="#courses">Courses</a>
         <a href="#how">How it works</a>
         <a href="#games">Free games</a>
-        <a href="tools.html">Teaching tools</a>
         <a href="#contact">Contact</a>
       </nav>
 
-      <a class="btn btn-sm btn-primary nav-cta" href="booking.html">Book a lesson</a>
+      <div class="nav-actions">
+        <a class="btn btn-sm btn-soft nav-teacher" href="tools.html">教师工具入口</a>
+        <a class="btn btn-sm btn-primary nav-cta" href="booking.html">Book a lesson</a>
+      </div>
 
       <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -57,9 +59,10 @@
 
         <div class="hero-art" aria-hidden="true">
           <div class="card-stack">
-            <div class="float-card fc-1"><span class="fc-zi">你</span><span class="fc-py">nǐ</span><span class="fc-en">you</span></div>
-            <div class="float-card fc-2"><span class="fc-zi">好</span><span class="fc-py">hǎo</span><span class="fc-en">good</span></div>
-            <div class="float-card fc-3"><span class="fc-zi">多謝</span><span class="fc-py">dō jeh</span><span class="fc-en">thank you</span></div>
+            <div class="float-card fc-1"><span class="fc-zi">好</span><span class="fc-parts">女 + 子</span><span class="fc-py">hǎo</span><span class="fc-en">good</span></div>
+            <div class="float-card fc-2"><span class="fc-zi">明</span><span class="fc-parts">日 + 月</span><span class="fc-py">míng</span><span class="fc-en">bright</span></div>
+            <div class="float-card fc-3"><span class="fc-zi">林</span><span class="fc-parts">木 + 木</span><span class="fc-py">lín</span><span class="fc-en">forest</span></div>
+            <div class="float-card fc-4"><span class="fc-zi">多謝</span><span class="fc-py">dō jeh</span><span class="fc-en">thank you</span></div>
             <span class="spark s1"></span>
             <span class="spark s2"></span>
             <span class="spark s3"></span>
@@ -188,18 +191,17 @@
     <section class="section" id="games">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">No sign-up needed</p>
+          <p class="eyebrow">Pick a level · play right away</p>
           <h2>Free practice games</h2>
-          <p class="section-sub">Open a game and start playing — each card shows the level it suits, from HSK 1 to HSK 6 plus Cantonese.</p>
+          <p class="section-sub">9 ready-to-play games built on the official <strong>HSK 3.0</strong> and <strong>YCT</strong> word lists. Choose your syllabus and level before each game — no sign-up, no setup.</p>
         </div>
 
         <div class="game-filters" id="gameFilters" role="group" aria-label="Filter games">
-          <button class="filter active" data-filter="all">All</button>
+          <button class="filter active" data-filter="all">All 9</button>
           <button class="filter" data-filter="vocab">Vocabulary</button>
           <button class="filter" data-filter="hanzi">Characters</button>
-          <button class="filter" data-filter="speaking">Speaking &amp; listening</button>
+          <button class="filter" data-filter="speaking">Listening</button>
           <button class="filter" data-filter="sentences">Sentences</button>
-          <button class="filter" data-filter="test">Level test</button>
         </div>
 
         <div class="game-grid" id="gameGrid"></div>

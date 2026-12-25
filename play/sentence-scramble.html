@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentence Scramble · Chinese with Dora</title>
+<link rel="stylesheet" href="../assets/play.css">
+<style>
+  .slot-bar{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;padding:14px;border-radius:var(--radius-card);background:var(--brand-tint);margin-bottom:18px}
+  .slot{background:var(--surface);color:var(--ink);border:0;border-radius:14px;padding:12px 16px;font-weight:700;font-size:1.12rem;box-shadow:var(--shadow-card)}
+  .slot:hover{background:var(--accent-tint)}
+  .pool-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .tile{border:0;border-radius:14px;padding:12px 18px;background:var(--bg-page);color:var(--ink);font-weight:700;font-size:1.15rem;box-shadow:var(--shadow-card);transition:transform .15s}
+  .tile:hover{transform:translateY(-2px);background:var(--sky-tint)}
+  .tile:disabled{opacity:.28;pointer-events:none}
+  .sent-en{text-align:center;color:var(--ink-muted);font-size:.9rem;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="picker"></div><div id="stage" hidden></div>
+<script src="../assets/vocab.js"></script>
+<script src="../assets/play-core.js"></script>
+<script>
+const P = window.DoraPlay, ROUNDS = 5;
+const FRAMES = [
+  { parts:['我','喜欢','%','。'], en: w => 'I like ' + (w.en||'') },
+  { parts:['这是','%','。'],      en: w => 'This is ' + (w.en||'') },
+  { parts:['我要','%','。'],      en: w => 'I want ' + (w.en||'') },
+  { parts:['我','有','%','。'],   en: w => 'I have ' + (w.en||'') },
+  { parts:['看','%','。'],        en: w => 'Look at ' + (w.en||'') },
+  { parts:['%','很好','。'],      en: w => (w.en||'') + ' is very good' }
+];
+P.boot({ icon:'句', title:'Sentence Scramble', desc:'Tap the word tiles in order to rebuild a correct Chinese sentence.' },
+function (h, sel, again) {
+  const nouns = sel.list.filter(w => /noun|pronoun/i.test(w.pos||'') && /^[\u4e00-\u9fff]{1,4}$/.test(w.z));
+  const usable = nouns.length >= ROUNDS ? nouns : sel.list.filter(w => /^[\u4e00-\u9fff]{1,4}$/.test(w.z));
+  const rounds = P.pick(usable, ROUNDS).map((w,i) => ({ w, frame: FRAMES[i % FRAMES.length] }));
+  let ri = 0, score = 0, locked = false;
+
+  function draw() {
+    if (ri >= rounds.length) {
+      P.result(h.body, '🚂', 'All sentences built!', score + ' / ' + ROUNDS,
+        'Great job putting Chinese words in order on ' + sel.label + '.', again);
+      return;
+    }
+    locked = false;
+    const { w, frame } = rounds[ri];
+    const answer = frame.parts.map(p => p === '%' ? w.z : p);
+    const tiles = P.shuffle(answer.map((t,i)=>({t,i})));
+    let filled = [];
+    h.round.textContent = (ri+1) + ' / ' + ROUNDS;
+    h.score.textContent = '★ ' + score;
+    h.body.innerHTML = `
+      <div class="game-panel">
+        <div class="progress"><div class="progress-fill" style="width:${ri/ROUNDS*100}%"></div></div>
+        <div class="q-prompt">
+          <div class="q-label">Build the sentence</div>
+          <div class="q-en">${P.esc(frame.en(w))}</div>
+        </div>
+        <div class="slot-bar" id="slotBar"></div>
+        <div class="pool-bar" id="poolBar">
+          ${tiles.map(o=>`<button class="tile zi" data-i="${o.i}">${P.esc(o.t)}</button>`).join('')}
+        </div>
+        <div class="sent-en" id="sentEn"></div>
+        <div id="fb"></div>
+      </div>`;
+    function renderSlots() {
+      document.getElementById('slotBar').innerHTML = filled.length
+        ? filled.map(o=>`<button class="slot zi" data-slot="${o.i}">${P.esc(o.t)}</button>`).join('')
+        : '<span style="color:var(--ink-muted);align-self:center">Tap the tiles above in the right order…</span>';
+      document.querySelectorAll('#poolBar .tile').forEach(b => b.disabled = filled.some(o=>o.i===+b.dataset.i));
+    }
+    renderSlots();
+    document.getElementById('poolBar').onclick = e => {
+      const b = e.target.closest('.tile'); if (!b || locked) return;
+      const i = +b.dataset.i;
+      filled.push({ i, t: tiles.find(x=>x.i===i).t });
+      renderSlots();
+      if (filled.length === answer.length) {
+        locked = true;
+        const ok = filled.every((o,k)=>o.t === answer[k]);
+        if (ok) {
+          score++; P.speak(answer.join(''));
+          document.getElementById('fb').innerHTML =
+            `<div class="feedback">✓ Correct! <small>${P.esc(answer.join(''))} · ${P.esc(w.p)}</small></div>
+             <div class="game-actions"><button class="pbtn pbtn-primary" id="nextBtn">${ri+1>=ROUNDS?'See result →':'Next →'}</button></div>`;
+        } else {
+          document.getElementById('fb').innerHTML =
+            `<div class="feedback bad">✗ Try again <small>Correct order: ${P.esc(answer.join(''))}</small></div>
+             <div class="game-actions"><button class="pbtn pbtn-primary" id="retryBtn">Next sentence →</button></div>`;
+          document.getElementById('retryBtn').onclick = () => { ri++; draw(); };
+          return;
+        }
+        document.getElementById('nextBtn').onclick = () => { ri++; draw(); };
+      }
+    };
+    document.getElementById('slotBar').onclick = e => {
+      const s = e.target.closest('.slot'); if (!s || locked) return;
+      filled = filled.filter(o => o.i !== +s.dataset.slot);
+      renderSlots();
+    };
+  }
+  draw();
+});
+</script>
+</body>
+</html>

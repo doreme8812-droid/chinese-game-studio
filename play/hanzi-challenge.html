@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanzi Challenge · Chinese with Dora</title>
+<link rel="stylesheet" href="../assets/play.css">
+</head>
+<body>
+<div id="picker"></div><div id="stage" hidden></div>
+<script src="../assets/vocab.js"></script>
+<script src="../assets/play-core.js"></script>
+<script>
+const P = window.DoraPlay, ROUNDS = 10;
+P.boot({ icon:'字', title:'Hanzi Challenge', desc:'Read the pinyin and meaning, then pick the right Chinese word. Ten quick rounds.' },
+function (h, sel, again) {
+  const usable = sel.list.filter(w => w.z.length >= 1 && w.z.length <= 4 && w.en);
+  const words = P.pick(usable, ROUNDS);
+  let i = 0, score = 0, locked = false;
+
+  function draw() {
+    if (i >= words.length) {
+      P.result(h.body, '🏆', 'Round complete!', score + ' / ' + ROUNDS,
+        'Nice work on ' + sel.label + ' vocabulary. Want another round?', again);
+      return;
+    }
+    locked = false;
+    const cur = words[i];
+    const others = P.pick(usable.filter(w => w.z !== cur.z && w.p !== cur.p), 3);
+    const opts = P.shuffle([cur].concat(others));
+    h.round.textContent = (i + 1) + ' / ' + ROUNDS;
+    h.score.textContent = '★ ' + score;
+    h.body.innerHTML = `
+      <div class="game-panel">
+        <div class="progress"><div class="progress-fill" style="width:${i / ROUNDS * 100}%"></div></div>
+        <div class="q-prompt">
+          <div class="q-label">Which word is this?</div>
+          <div class="q-py">${P.esc(cur.p)}</div>
+          <div class="q-en">${P.esc(cur.en)}</div>
+          <button class="pbtn pbtn-soft pbtn-sm" id="sayBtn" style="margin-top:12px">🔊 Listen</button>
+        </div>
+        <div class="opt-grid" id="optGrid">
+          ${opts.map(o => `<button class="opt zi" data-z="${P.esc(o.z)}">${P.esc(o.z)}</button>`).join('')}
+        </div>
+        <div id="fb"></div>
+      </div>`;
+    document.getElementById('sayBtn').onclick = () => P.speak(cur.z);
+    document.getElementById('optGrid').onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || locked) return;
+      locked = true;
+      const ok = b.dataset.z === cur.z;
+      if (ok) { score++; b.classList.add('correct'); P.speak(cur.z); }
+      else { b.classList.add('wrong'); document.querySelector(`.opt[data-z="${CSS.escape(cur.z)}"]`)?.classList.add('correct'); }
+      h.score.textContent = '★ ' + score;
+      document.getElementById('fb').innerHTML =
+        `<div class="feedback ${ok ? '' : 'bad'}">${ok ? '✓ Correct!' : '✗ Not quite'} <small>${P.esc(cur.z)} · ${P.esc(cur.p)} · ${P.esc(cur.en)}</small></div>
+         <div class="game-actions"><button class="pbtn pbtn-primary" id="nextBtn">${i + 1 >= ROUNDS ? 'See result →' : 'Next →'}</button></div>`;
+      document.getElementById('nextBtn').onclick = () => { i++; draw(); };
+    };
+  }
+  draw();
+});
+</script>
+</body>
+</html>

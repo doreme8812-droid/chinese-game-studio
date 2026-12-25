@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stroke Practice · Chinese with Dora</title>
+<link rel="stylesheet" href="../assets/play.css">
+<style>
+  .sp-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .sp-board{
+    position:relative;width:min(320px,80vw);aspect-ratio:1;border-radius:20px;
+    background:var(--surface);box-shadow:var(--shadow-card);overflow:hidden;touch-action:none;
+  }
+  .sp-guide{
+    position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+    font-family:var(--font-display);font-size:min(240px,62vw);color:rgba(31,122,109,.20);line-height:1;
+  }
+  .sp-lines{position:absolute;inset:0;pointer-events:none}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="picker"></div><div id="stage" hidden></div>
+<script src="../assets/vocab.js"></script>
+<script src="../assets/play-core.js"></script>
+<script>
+const P = window.DoraPlay, SET = 6;
+P.boot({ icon:'筆', title:'Stroke Practice', desc:'Trace each character in the grid. Watch the guide, then write with your finger, mouse or stylus.' },
+function (h, sel, again) {
+  const single = sel.list.filter(w => /^[\u4e00-\u9fff]$/.test(w.z));
+  const chars = P.pick(single.length >= SET ? single : sel.list.filter(w=>/^[\u4e00-\u9fff]{1,2}$/.test(w.z)), SET);
+  let i = 0, drawn = new Set();
+  h.round.textContent = '1 / ' + SET;
+  h.score.textContent = '★ 0';
+
+  h.body.innerHTML = `
+    <div class="game-panel">
+      <div class="sp-wrap">
+        <div class="q-prompt" style="margin-bottom:6px">
+          <div class="q-label">Trace this character</div>
+          <div class="q-py" id="spPy"></div>
+          <div class="q-en" id="spEn"></div>
+        </div>
+        <div class="sp-board" id="spBoard">
+          <svg class="sp-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line x1="50" y1="0" x2="50" y2="100" stroke="#E9EFEC" stroke-width=".6" stroke-dasharray="3 3"/>
+            <line x1="0" y1="50" x2="100" y2="50" stroke="#E9EFEC" stroke-width=".6" stroke-dasharray="3 3"/>
+            <line x1="0" y1="0" x2="100" y2="100" stroke="#E9EFEC" stroke-width=".6" stroke-dasharray="3 3"/>
+            <line x1="100" y1="0" x2="0" y2="100" stroke="#E9EFEC" stroke-width=".6" stroke-dasharray="3 3"/>
+          </svg>
+          <div class="sp-guide zi" id="spGuide"></div>
+          <canvas id="spCanvas"></canvas>
+        </div>
+        <div class="game-actions">
+          <button class="pbtn pbtn-soft" id="spSay">🔊 Listen</button>
+          <button class="pbtn pbtn-ghost" id="spClear">🧽 Clear</button>
+          <button class="pbtn pbtn-primary" id="spNext">Next character →</button>
+        </div>
+      </div>
+    </div>`;
+  const cv = document.getElementById('spCanvas'), ctx = cv.getContext('2d');
+  let pen = false;
+  function sizeCanvas() {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.lineCap='round'; ctx.lineJoin='round'; ctx.lineWidth=12; ctx.strokeStyle='#E87A48';
+  }
+  function pos(e) { const r = cv.getBoundingClientRect(); return { x:(e.clientX-r.left), y:(e.clientY-r.top) }; }
+  cv.addEventListener('pointerdown', e => { pen=true; cv.setPointerCapture(e.pointerId); const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+  cv.addEventListener('pointermove', e => { if(!pen) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); });
+  cv.addEventListener('pointerup', () => { pen=false; drawn.add(i); });
+  cv.addEventListener('pointercancel', () => { pen=false; });
+
+  function draw() {
+    const w = chars[i];
+    document.getElementById('spGuide').textContent = w.z[0];
+    document.getElementById('spPy').textContent = w.p || '';
+    document.getElementById('spEn').textContent = w.en || '';
+    h.round.textContent = (i+1) + ' / ' + SET;
+    h.score.textContent = '★ ' + drawn.size;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    requestAnimationFrame(sizeCanvas);
+    document.getElementById('spNext').textContent = i+1>=SET ? 'Finish →' : 'Next character →';
+  }
+  document.getElementById('spSay').onclick = () => P.speak(chars[i].z);
+  document.getElementById('spClear').onclick = () => { ctx.clearRect(0,0,cv.width,cv.height); drawn.delete(i); h.score.textContent='★ '+drawn.size; };
+  document.getElementById('spNext').onclick = () => {
+    if (i+1 >= SET) {
+      P.result(h.body, '🖌️', 'Practice complete!', drawn.size + ' / ' + SET,
+        'You traced ' + drawn.size + ' characters from ' + sel.label + '. Keep practising!', again);
+    } else { i++; draw(); }
+  };
+  draw();
+});
+</script>
+</body>
+</html>

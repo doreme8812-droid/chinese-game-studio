@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listen &amp; Choose · Chinese with Dora</title>
+<link rel="stylesheet" href="../assets/play.css">
+</head>
+<body>
+<div id="picker"></div><div id="stage" hidden></div>
+<script src="../assets/vocab.js"></script>
+<script src="../assets/play-core.js"></script>
+<script>
+const P = window.DoraPlay, ROUNDS = 10;
+P.boot({ icon:'聽', title:'Listen & Choose', desc:'Hear a word spoken aloud, then pick the matching Chinese characters.' },
+function (h, sel, again) {
+  const usable = sel.list.filter(w => w.z.length <= 4 && w.p);
+  const words = P.pick(usable, ROUNDS);
+  let i = 0, score = 0, locked = false;
+
+  function draw() {
+    if (i >= words.length) {
+      P.result(h.body, '🎧', 'Listening done!', score + ' / ' + ROUNDS,
+        'You recognised ' + score + ' words from ' + sel.label + '. Try again or move up a level.', again);
+      return;
+    }
+    locked = false;
+    const cur = words[i];
+    const others = P.pick(usable.filter(w => w.z !== cur.z), 3);
+    const opts = P.shuffle([cur].concat(others));
+    h.round.textContent = (i + 1) + ' / ' + ROUNDS;
+    h.score.textContent = '★ ' + score;
+    h.body.innerHTML = `
+      <div class="game-panel">
+        <div class="progress"><div class="progress-fill" style="width:${i / ROUNDS * 100}%"></div></div>
+        <div class="q-prompt">
+          <div class="q-label">Listen and choose</div>
+          <button class="pbtn pbtn-primary" id="sayBtn" style="margin:14px 0;font-size:1.15rem;padding:.9em 1.8em">🔊 Play word</button>
+          <div class="q-hint">Tap again to replay. No pinyin shown — use your ears!</div>
+        </div>
+        <div class="opt-grid" id="optGrid">
+          ${opts.map(o => `<button class="opt zi" data-z="${P.esc(o.z)}">${P.esc(o.z)}</button>`).join('')}
+        </div>
+        <div id="fb"></div>
+      </div>`;
+    const say = () => P.speak(cur.z);
+    document.getElementById('sayBtn').onclick = say;
+    setTimeout(say, 260);
+    document.getElementById('optGrid').onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || locked) return;
+      locked = true;
+      const ok = b.dataset.z === cur.z;
+      if (ok) { score++; b.classList.add('correct'); }
+      else { b.classList.add('wrong'); document.querySelector(`.opt[data-z="${CSS.escape(cur.z)}"]`)?.classList.add('correct'); P.speak(cur.z); }
+      h.score.textContent = '★ ' + score;
+      document.getElementById('fb').innerHTML =
+        `<div class="feedback ${ok ? '' : 'bad'}">${ok ? '✓ Correct!' : '✗ Listen again'} <small>${P.esc(cur.z)} · ${P.esc(cur.p)}${cur.en ? ' · ' + P.esc(cur.en) : ''}</small></div>
+         <div class="game-actions"><button class="pbtn pbtn-primary" id="nextBtn">${i + 1 >= ROUNDS ? 'See result →' : 'Next →'}</button></div>`;
+      document.getElementById('nextBtn').onclick = () => { i++; draw(); };
+    };
+  }
+  draw();
+});
+</script>
+</body>
+</html>

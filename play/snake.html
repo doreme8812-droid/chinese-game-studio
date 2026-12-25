@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snake · Chinese with Dora</title>
+<link rel="stylesheet" href="../assets/play.css">
+<style>
+  .sn-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+  canvas{background:var(--brand-tint);border-radius:20px;max-width:100%;touch-action:none}
+  .sn-target{text-align:center;padding:14px 20px;border-radius:var(--radius-card);background:var(--bg-page);min-width:250px}
+  .sn-target .zi{font-size:2rem;font-weight:700;color:var(--brand-dark)}
+  .sn-pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center}
+  .sn-pad button{height:48px;border:0;border-radius:14px;background:var(--brand-tint);color:var(--brand-dark);font-size:1.2rem;font-weight:800}
+  .sn-pad button:active{background:var(--brand);color:#fff}
+</style>
+</head>
+<body>
+<div id="picker"></div><div id="stage" hidden></div>
+<script src="../assets/vocab.js"></script>
+<script src="../assets/play-core.js"></script>
+<script>
+const P = window.DoraPlay, G = 20, CELL = 22;
+P.boot({ icon:'蛇', title:'Snake', desc:'Steer the snake to eat the Chinese word shown. Each word you catch brings the next one.' },
+function (h, sel, again) {
+  const usable = sel.list.filter(w => /^[\u4e00-\u9fff]{1,3}$/.test(w.z));
+  const queue = P.pick(usable, 60);
+  let qi = 0, score = 0, over = false;
+  let snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+  let dir = {x:1,y:0}, nextDir = {x:1,y:0}, food = null;
+  let timer = null;
+
+  h.body.innerHTML = `
+    <div class="game-panel">
+      <div class="sn-wrap">
+        <div class="sn-target" id="snTarget"></div>
+        <canvas id="snCanvas" width="${G*CELL}" height="${G*CELL}"></canvas>
+        <div class="sn-pad">
+          <span></span><button data-d="up">↑</button><span></span>
+          <button data-d="left">←</button><button data-d="down">↓</button><button data-d="right">→</button>
+        </div>
+        <div class="q-hint">Arrow keys / WASD or the buttons above · avoid the walls and your tail</div>
+        <div id="fb"></div>
+      </div>
+    </div>`;
+  const cv = document.getElementById('snCanvas'), ctx = cv.getContext('2d');
+
+  function newFood() {
+    for (let t=0;t<200;t++) {
+      const p = {x:Math.floor(Math.random()*G), y:Math.floor(Math.random()*G)};
+      if (!snake.some(s=>s.x===p.x&&s.y===p.y)) { food = p; return; }
+    }
+    food = {x:0,y:0};
+  }
+  function showTarget() {
+    const w = queue[qi % queue.length];
+    h.score.textContent = '★ ' + score;
+    h.round.textContent = 'Word ' + (score+1);
+    document.getElementById('snTarget').innerHTML =
+      `<div class="q-label">Catch this word</div><div class="zi">${P.esc(w.z)}</div>
+       <div class="q-py">${P.esc(w.p)}</div>${w.en ? `<div class="q-en">${P.esc(w.en)}</div>` : ''}
+       <button class="pbtn pbtn-soft pbtn-sm" id="snSay" style="margin-top:8px">🔊 Listen</button>`;
+    document.getElementById('snSay').onclick = () => P.speak(w.z);
+  }
+  function draw() {
+    ctx.clearRect(0,0,cv.width,cv.height);
+    // food
+    const w = queue[qi % queue.length];
+    ctx.fillStyle = '#1F7A6D';
+    ctx.beginPath(); ctx.arc(food.x*CELL+CELL/2, food.y*CELL+CELL/2, CELL*0.46, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (w.z.length>2?10:13) + 'px "KaiTi","STKaiti",serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(w.z, food.x*CELL+CELL/2, food.y*CELL+CELL/2);
+    // snake
+    snake.forEach((s,i) => {
+      ctx.fillStyle = i===0 ? '#E87A48' : '#165B51';
+      const p = i===0 ? 3 : 2;
+      ctx.beginPath(); ctx.roundRect(s.x*CELL+p, s.y*CELL+p, CELL-2*p, CELL-2*p, 7); ctx.fill();
+    });
+  }
+  function tick() {
+    if (over) return;
+    dir = nextDir;
+    const head = {x:snake[0].x+dir.x, y:snake[0].y+dir.y};
+    if (head.x<0||head.x>=G||head.y<0||head.y>=G || snake.some(s=>s.x===head.x&&s.y===head.y)) {
+      over = true; clearInterval(timer);
+      P.result(h.body, '🐍', 'Game over!', score + ' words',
+        'You caught ' + score + ' words in ' + sel.label + '. Try again to beat it!', again);
+      return;
+    }
+    snake.unshift(head);
+    if (head.x===food.x && head.y===food.y) {
+      score++; qi++; showTarget(); newFood();
+      if (score % 4 === 0) { clearInterval(timer); timer = setInterval(tick, Math.max(90, 180 - score*4)); }
+    } else snake.pop();
+    draw();
+  }
+  const setDir = d => {
+    const map = {up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+    const v = map[d]; if (!v || (v.x===-dir.x&&v.y===-dir.y)) return;
+    nextDir = v;
+  };
+  window.onkeydown = e => {
+    const k = e.key.toLowerCase();
+    const map = {arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+    if (map[k]) { e.preventDefault(); setDir(map[k]); }
+  };
+  document.querySelectorAll('.sn-pad button').forEach(b => b.onclick = () => setDir(b.dataset.d));
+  newFood(); showTarget(); draw();
+  timer = setInterval(tick, 180);
+});
+</script>
+</body>
+</html>

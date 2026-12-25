@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo · Chinese with Dora</title>
+<link rel="stylesheet" href="../assets/play.css">
+<style>
+  .bingo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:560px;margin:0 auto}
+  .bingo-cell{
+    aspect-ratio:1.15;border:0;border-radius:var(--radius-card);background:var(--bg-page);
+    color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    box-shadow:var(--shadow-card);transition:transform .15s,background .15s;
+  }
+  .bingo-cell:hover{transform:translateY(-2px);background:var(--brand-tint)}
+  .bingo-cell .zi{font-size:clamp(1.15rem,3.4vw,1.75rem);font-weight:700}
+  .bingo-cell small{font-size:.72rem;color:var(--ink-muted)}
+  .bingo-cell.marked{background:var(--brand);color:#fff}
+  .bingo-cell.marked small{color:rgba(255,255,255,.85)}
+  .bingo-call{text-align:center;padding:20px;border-radius:var(--radius-card);background:var(--brand-tint);margin-bottom:20px}
+  .bingo-call .zi{font-size:2rem;font-weight:700;color:var(--brand-dark)}
+</style>
+</head>
+<body>
+<div id="picker"></div><div id="stage" hidden></div>
+<script src="../assets/vocab.js"></script>
+<script src="../assets/play-core.js"></script>
+<script>
+const P = window.DoraPlay, SIZE = 4;
+P.boot({ icon:'賓', title:'Bingo', desc:'Listen to the called word and mark it on your 4×4 card. Get four in a row to win!' },
+function (h, sel, again) {
+  const usable = sel.list.filter(w => /^[\u4e00-\u9fff]{1,4}$/.test(w.z));
+  const cards = P.pick(usable, SIZE*SIZE);
+  const order = P.shuffle(cards);
+  const marked = new Set(); let callIdx = 0, score = 0, done = false;
+
+  function lineWin() {
+    for (let r=0;r<SIZE;r++) {
+      if (Array.from({length:SIZE},(_,c)=>marked.has(r*SIZE+c)).every(Boolean)) return true;
+    }
+    for (let c=0;c<SIZE;c++) {
+      if (Array.from({length:SIZE},(_,r)=>marked.has(r*SIZE+c)).every(Boolean)) return true;
+    }
+    if (Array.from({length:SIZE},(_,k)=>marked.has(k*SIZE+k)).every(Boolean)) return true;
+    if (Array.from({length:SIZE},(_,k)=>marked.has(k*SIZE+(SIZE-1-k))).every(Boolean)) return true;
+    return false;
+  }
+  function call() {
+    if (done) return;
+    const cur = order[callIdx];
+    h.round.textContent = (callIdx+1) + ' / ' + order.length;
+    h.score.textContent = '★ ' + score;
+    document.getElementById('callWord').innerHTML = `<div class="q-label">Now calling</div><div class="zi">${P.esc(cur.z)}</div><button class="pbtn pbtn-primary pbtn-sm" id="sayBtn" style="margin-top:8px">🔊 Repeat</button>`;
+    document.getElementById('sayBtn').onclick = () => P.speak(cur.z);
+    P.speak(cur.z);
+  }
+  h.body.innerHTML = `
+    <div class="game-panel">
+      <div class="bingo-call" id="callWord"></div>
+      <div class="bingo-grid" id="bingoGrid">
+        ${cards.map((w,i)=>`<button class="bingo-cell" data-i="${i}"><span class="zi">${P.esc(w.z)}</span><small>${P.esc(w.p)}${w.en ? ' · ' + P.esc(w.en.split(';')[0]) : ''}</small></button>`).join('')}
+      </div>
+      <div id="fb"></div>
+    </div>`;
+  document.getElementById('bingoGrid').onclick = e => {
+    const b = e.target.closest('.bingo-cell'); if (!b || done) return;
+    const i = +b.dataset.i, cur = order[callIdx];
+    if (cards[i].z !== cur.z) {
+      document.getElementById('fb').innerHTML = `<div class="feedback bad">That's not “${P.esc(cur.z)}” — listen again and find it!</div>`;
+      return;
+    }
+    marked.add(i); b.classList.add('marked'); score++; callIdx++;
+    document.getElementById('fb').innerHTML = '';
+    if (lineWin()) {
+      done = true;
+      P.result(h.body, '🎉', 'BINGO!', score + ' marked',
+        'You got four in a row on ' + sel.label + '. Play another card?', again);
+      return;
+    }
+    if (callIdx >= order.length) {
+      done = true;
+      P.result(h.body, '✅', 'Card complete!', score + ' / ' + order.length,
+        'Every word marked on ' + sel.label + '.', again);
+      return;
+    }
+    call();
+  };
+  call();
+});
+</script>
+</body>
+</html>

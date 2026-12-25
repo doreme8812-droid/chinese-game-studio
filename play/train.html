@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentence Train · Chinese with Dora</title>
+<link rel="stylesheet" href="../assets/play.css">
+<style>
+  .tr-track{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px;border-radius:var(--radius-card);background:var(--brand-tint);margin:18px 0}
+  .tr-engine{font-size:2rem}
+  .tr-car{background:var(--accent);color:#fff;border-radius:14px;padding:10px 14px;font-weight:800;box-shadow:var(--shadow-card);min-width:56px;text-align:center}
+  .tr-car.empty{background:var(--surface);color:var(--ink-muted);border:2px dashed #CBD5E1;box-shadow:none}
+  .tr-q{font-size:1.5rem;font-weight:700;text-align:center;margin:8px 0}
+  .tr-en{text-align:center;color:var(--ink-muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="picker"></div><div id="stage" hidden></div>
+<script src="../assets/vocab.js"></script>
+<script src="../assets/play-core.js"></script>
+<script>
+const P = window.DoraPlay, ROUNDS = 5;
+const TEMPLATES = [
+  { q:'我喜欢 ____ 。', en:'I like ____ .' },
+  { q:'这是 ____ 。',   en:'This is ____ .' },
+  { q:'我想买 ____ 。', en:'I want to buy ____ .' },
+  { q:'我怎么看 ____ ？', en:'Where can I see ____ ?' }
+];
+P.boot({ icon:'車', title:'Sentence Train', desc:'Choose the right word to fill each sentence and load the train cars. Five correct answers and it departs!' },
+function (h, sel, again) {
+  const nouns = sel.list.filter(w => /noun|pronoun/i.test(w.pos||'') && /^[\u4e00-\u9fff]{1,4}$/.test(w.z));
+  const usable = nouns.length >= 20 ? nouns : sel.list.filter(w => /^[\u4e00-\u9fff]{1,4}$/.test(w.z));
+  const rounds = P.pick(usable, ROUNDS * 4);
+  let i = 0, score = 0, locked = false;
+
+  function draw() {
+    if (i >= ROUNDS) {
+      P.result(h.body, '🚂', 'All aboard!', score + ' / ' + ROUNDS,
+        'The train departed with ' + score + ' correct sentences on ' + sel.label + '.', again);
+      return;
+    }
+    locked = false;
+    const cur = rounds[i*4];
+    const opts = P.shuffle([cur].concat(rounds.slice(i*4+1, i*4+4)));
+    const tpl = TEMPLATES[i % TEMPLATES.length];
+    h.round.textContent = (i+1) + ' / ' + ROUNDS;
+    h.score.textContent = '★ ' + score;
+    h.body.innerHTML = `
+      <div class="game-panel">
+        <div class="progress"><div class="progress-fill" style="width:${i/ROUNDS*100}%"></div></div>
+        <div class="tr-track" id="trTrack">
+          <span class="tr-engine">🚂</span>
+          ${Array.from({length:ROUNDS},(_,k)=>`<span class="tr-car ${k<i?'':'empty'}">${k<i?'✓':'·'}</span>`).join('')}
+        </div>
+        <div class="q-prompt">
+          <div class="q-label">Choose the word</div>
+          <div class="tr-q zi">${P.esc(tpl.q)}</div>
+          <div class="tr-en">${P.esc(tpl.en)}</div>
+          <button class="pbtn pbtn-soft pbtn-sm" id="trSay" style="margin-top:10px">🔊 Listen</button>
+        </div>
+        <div class="opt-grid" id="optGrid">
+          ${opts.map(o=>`<button class="opt" data-z="${P.esc(o.z)}"><span class="zi">${P.esc(o.z)}</span><span class="opt-py">${P.esc(o.p||'')}</span></button>`).join('')}
+        </div>
+        <div id="fb"></div>
+      </div>`;
+    document.getElementById('trSay').onclick = () => P.speak(tpl.q.replace('____', cur.z));
+    document.getElementById('optGrid').onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || locked) return;
+      locked = true;
+      const ok = b.dataset.z === cur.z;
+      if (ok) {
+        score++; b.classList.add('correct');
+        const sentence = tpl.q.replace('____', cur.z);
+        P.speak(sentence);
+        document.querySelectorAll('#trTrack .tr-car')[i].textContent = cur.z;
+        document.querySelectorAll('#trTrack .tr-car')[i].classList.remove('empty');
+        document.getElementById('fb').innerHTML =
+          `<div class="feedback">✓ Loaded! <small>${P.esc(sentence)} · ${P.esc(cur.p)}${cur.en?' · '+P.esc(cur.en):''}</small></div>
+           <div class="game-actions"><button class="pbtn pbtn-primary" id="nextBtn">${i+1>=ROUNDS?'Depart →':'Next car →'}</button></div>`;
+      } else {
+        b.classList.add('wrong');
+        document.querySelector(`.opt[data-z="${CSS.escape(cur.z)}"]`)?.classList.add('correct');
+        document.getElementById('fb').innerHTML =
+          `<div class="feedback bad">✗ Not this one <small>${P.esc(tpl.q.replace('____', cur.z))}</small></div>
+           <div class="game-actions"><button class="pbtn pbtn-primary" id="nextBtn">${i+1>=ROUNDS?'Finish →':'Next car →'}</button></div>`;
+      }
+      h.score.textContent = '★ ' + score;
+      document.getElementById('nextBtn').onclick = () => { i++; draw(); };
+    };
+  }
+  draw();
+});
+</script>
+</body>
+</html>
