@@ -118,14 +118,17 @@
 1. 用 GitHub Desktop 把 `chinese-game-studio` 的本次改动提交并 **Push origin**（`.env` 与 `data/` 已加入 `.gitignore`，密钥和订单不会上传）
 2. 打开 https://railway.com → **Start a New Project** → **Deploy from GitHub repo** → 选 `doreme8812-droid/chinese-game-studio`（首次需授权 Railway 访问 GitHub）
 3. Railway 自动部署，等状态变 `Active`。默认域名形如 `https://chinese-game-studio-production-xxxx.up.railway.app`（在服务的 **Settings → Networking → Public Domain** 查看/生成）
-4. 进入服务 → **Variables** → **Raw Editor**，一次性粘贴以下变量（把 `<Brevo密钥>` 换成第 1 步的 `xkeysib-...`；`ADMIN_TOKEN` 与工作台 `.env` 的 `VITE_BOOKING_ADMIN_TOKEN` 必须一致，已配对为下面这个值）：
+4. 进入服务 → **Variables** → **Raw Editor**，一次性粘贴以下变量（把 `<Brevo密钥>` 换成第 1 步的 `xkeysib-...`；`<随机会话密钥>` 和 `<后台令牌>` 用自己生成的随机长字符串，并把 `<后台令牌>` 同时填进工作台 `.env` 的 `VITE_BOOKING_ADMIN_TOKEN` 保持一致）：
+
+> ⚠️ **安全提醒**：本文件会随 GitHub 仓库公开，**绝不要把真实的 `ADMIN_TOKEN`、`SESSION_SECRET`、`BREVO_API_KEY` 写进本文件或任何入库文件**。它们只填在 Railway 的 Variables 里（以及工作台本地 `.env`，该文件已被 `.gitignore` 排除）。曾经写进本文件的旧令牌已作废，请务必用新值。
+
 ```
 NODE_ENV=production
 BASE_URL=https://chinese-game-studio-production.up.railway.app
 FROM_EMAIL=Chinese with Dora <doreme8812@gmail.com>
 BREVO_API_KEY=<Brevo密钥>
-SESSION_SECRET=cd1f72a00b0bb1fd413b0cd673a31ea0b03c48d6cd262e47ba6267c3da3b0e97
-ADMIN_TOKEN=d1d8cee2d7772e82884dc62d33bfcb8b8b8b2565c1023f13
+SESSION_SECRET=<随机会话密钥>
+ADMIN_TOKEN=<后台令牌>
 ALLOWED_ORIGIN=*
 PAY_CURRENCY=USD
 PAY_TRIAL_PRICE=20
@@ -139,7 +142,7 @@ PAY_ALIPAY_FIRST_NAME=WEN SHUN
 PAY_NOTE=Include your booking ID and name in the payment note.
 ```
    - 若用 QQ/163 邮箱，`SMTP_HOST`/`SMTP_PORT`/`GMAIL_USER`/`FROM_EMAIL` 按方案 B 改
-   - `ADMIN_TOKEN` 必须与工作台 `.env` 的 `VITE_BOOKING_ADMIN_TOKEN` 一致（已配对为该值）
+   - `ADMIN_TOKEN` 必须与工作台 `.env` 的 `VITE_BOOKING_ADMIN_TOKEN` 一致（两处填同一个新值，勿写入本文件）
 5. **挂载持久盘（重要，避免重启丢订单）**，分两处操作：
    - 服务 → **Variables** → 加一行 `DATA_DIR=/data`（告诉程序把订单存到 `/data`）
    - 挂硬盘（Railway 新版：**Settings 里没有 Volumes 菜单**，见下方说明）：回到**项目主画布** → 按 `⌘K`（Windows 用 `Ctrl+K`）打开命令面板 → 搜 `Volume` → 选 **Create Volume**；或在项目画布空白处**右键** → 选创建 Volume。然后选当前服务 `chinese-game-studio`，**Mount Path** 填 `/data`

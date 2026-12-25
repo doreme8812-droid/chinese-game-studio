@@ -608,7 +608,7 @@ const MIME = {
   '.jpg':'image/jpeg', '.ico':'image/x-icon', '.webp':'image/webp', '.mp3':'audio/mpeg'
 };
 // 静态资源黑名单（扁平布局下根目录含 .env / server.js / data 等敏感文件，禁止公开访问）
-const STATIC_DENY = /(^|\/)(\.env[^/]*|\.git[^/]*|server\.js|package\.json|package-lock\.json|railway\.json|render\.yaml|\.gitignore|\.env\.example|data|payments|node_modules|sync-whiteboard\.sh)(\/|$)/i;
+const STATIC_DENY = /(^|\/)(\.env[^/]*|\.git[^/]*|server\.js|package\.json|package-lock\.json|railway\.json|render\.yaml|\.gitignore|\.env\.example|data|payments|node_modules|sync-whiteboard\.sh|[^/]*\.md)(\/|$)/i;
 function serveStatic(pathname, res) {
   let rel = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);
   if (STATIC_DENY.test(rel)) return json(res, 403, { error: 'forbidden' });
