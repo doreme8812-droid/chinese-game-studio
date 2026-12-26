@@ -57,17 +57,17 @@
       <div class="wrap cal-wrap">
         <form class="ln-card" id="calForm">
           <div class="ln-card-head">
-            <h2>只需一个「私密地址」，无需授权或密码</h2>
-            <p>Google 日历提供一个只读的 .ics 订阅地址，把它粘贴到下面即可。学生看不到你的日程内容，只显示「忙碌」。</p>
+            <h2>粘贴「私密地址」，可填多个日历，无需授权或密码</h2>
+            <p>每个日历提供一个只读的 .ics 订阅地址，一行填一个。学生看不到你的日程内容，只显示「忙碌」。主日历、其他 Google 日历、以及 Outlook / Apple 等能导出 .ics 链接的平台都可以加进来，忙时会自动合并。</p>
           </div>
 
           <div class="cal-steps">
-            <h3>怎么拿到这个地址（约 1 分钟）</h3>
+            <h3>怎么拿到地址（每个日历约 1 分钟）</h3>
             <ol>
               <li>电脑打开 <a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener">Google Calendar → 设置</a></li>
-              <li>左侧「我的日历」→ 点你自己那个主日历（<code>doreme8812@gmail.com</code>）</li>
-              <li>往下找到「<b>集成日历</b>」→「<b>私密地址</b>」→ 点「<b>复制地址</b>」（一长串 <code>https://calendar.google.com/calendar/ical/.../private-.../basic.ics</code>）</li>
-              <li>粘贴到下面输入框 → 先点「测试连接」→ 再点「保存并启用」</li>
+              <li>左侧「我的日历」→ 依次点你要挡住的每个日历：主日历（<code>doreme8812@gmail.com</code>）、工作日历、其他已订阅的日历</li>
+              <li>每个日历往下找到「<b>集成日历</b>」→「<b>私密地址</b>」→ 点「<b>复制地址</b>」（一长串 <code>https://calendar.google.com/calendar/ical/.../private-.../basic.ics</code>）</li>
+              <li>把多条地址<b>一行一条</b>粘贴到下面文本框 → 先点「测试连接」→ 再点「保存并启用」</li>
             </ol>
           </div>
 
@@ -79,8 +79,8 @@
           </div>
 
           <div class="ln-block">
-            <h3 class="ln-q">Google Calendar 私密 iCal 地址</h3>
-            <input class="ln-input" id="icsUrl" type="url" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+            <h3 class="ln-q">日历 iCal 地址 <small>（一行一个，支持多个）</small></h3>
+            <textarea class="ln-input" id="icsUrl" rows="4" placeholder="https://calendar.google.com/calendar/ical/.../basic.&#10;https://calendar.google.com/calendar/ical/.../basic.ics"></textarea>
           </div>
 
           <div class="cal-actions">
@@ -90,7 +90,7 @@
           </div>
 
           <div class="cal-result" id="calResult" hidden></div>
-          <p class="cal-foot">只读取「忙 / 闲」时间，不修改、不删除你的日历事件。学生确认订课后，邮件里附 .ics 可一键加入他们自己的日历。若要让课程自动写进你的日历，可后续再开 OAuth 授权。<br/>设置同样支持通过 Railway 环境变量 <code>GOOGLE_CALENDAR_ICS_URL</code> 配置。</p>
+          <p class="cal-foot">只读取「忙 / 闲」时间，不修改、不删除任何日历事件。学生确认订课后，邮件里附 .ics 可一键加入他们自己的日历。<br/>提示：某个日历若在其他平台（如 Outlook、Apple 日历），需先在该平台导出/iCal 订阅地址再加进来；没有 iCal 链接的日程，建议在 Google 主日历里标记占用。<br/>设置同样支持通过 Railway 环境变量 <code>GOOGLE_CALENDAR_ICS_URL</code> 配置（多个地址用换行分隔）。</p>
         </form>
       </div>
     </section>
@@ -123,11 +123,11 @@
       el.className = 'cal-result ' + (ok ? 'ok' : 'bad');
       el.hidden = false;
     }
-    function status(connected, count, err) {
+    function status(connected, count, err, calendarCount) {
       const el = $('calStatus');
       el.className = 'cal-status ' + (connected ? 'on' : 'off');
       $('calStatusText').textContent = connected
-        ? `已连接 Google Calendar · 未来 30 天识别到 ${count} 个忙碌时段${err ? '（最近同步失败，暂用缓存：' + err + '）' : ''}`
+        ? `已连接 ${calendarCount || 1} 个日历 · 未来 30 天识别到 ${count} 个忙碌时段${err ? '（最近同步失败，暂用缓存：' + err + '）' : ''}`
         : '尚未连接 · 订课页目前显示示例忙碌时段';
     }
     async function call(body) {
@@ -144,25 +144,25 @@
       });
       if (!r.ok) { status(false, 0); result('需要管理员令牌才能查看/修改日历连接。', false); return; }
       const d = await r.json();
-      status(d.connected, d.busyCount || 0, d.error);
+      status(d.connected, d.busyCount || 0, d.error, d.count);
       if (d.icsUrl) $('icsUrl').value = d.icsUrl;
     }
 
     $('testBtn').addEventListener('click', async () => {
       const url = $('icsUrl').value.trim();
-      if (!url) { result('请先粘贴 Google Calendar 的私密地址。', false); return; }
+      if (!url) { result('请先粘贴至少一个日历的私密地址。', false); return; }
       result('正在读取日历…', true);
       const r = await call({ action: 'test', icsUrl: url });
       if (!r.ok) result(r.data.error || '测试失败，请检查地址是否正确。', false);
-      else result(`连接成功！识别到 ${r.data.busyCount} 个忙碌时段。点「保存并启用」立即生效。`, true);
+      else result(`连接成功！共 ${r.data.count} 个日历，识别到 ${r.data.busyCount} 个忙碌时段。点「保存并启用」立即生效。`, true);
     });
     $('calForm').addEventListener('submit', async e => {
       e.preventDefault();
       const url = $('icsUrl').value.trim();
-      if (!url) { result('请先粘贴 Google Calendar 的私密地址。', false); return; }
+      if (!url) { result('请先粘贴至少一个日历的私密地址。', false); return; }
       const r = await call({ action: 'save', icsUrl: url });
       if (!r.ok) result(r.data.error || '保存失败。', false);
-      else { result(`已保存并启用，识别到 ${r.data.busyCount} 个忙碌时段。订课页现在按真实日程显示忙碌。`, true); loadStatus(); }
+      else { result(`已保存并启用 ${r.data.count} 个日历，识别到 ${r.data.busyCount} 个忙碌时段。订课页现在按真实日程显示忙碌。`, true); loadStatus(); }
     });
     $('disconnectBtn').addEventListener('click', async () => {
       const r = await call({ action: 'disconnect' });

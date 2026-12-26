@@ -128,11 +128,33 @@ function readBody(req) {
 }
 function uid(prefix) { return prefix + '_' + crypto.randomBytes(8).toString('hex'); }
 
-/* ---------- Google Calendar busy sync (private iCal URL, zero OAuth) ---------- */
+/* ---------- Google Calendar busy sync (private iCal URL, zero OAuth) ----------
+   Supports multiple feeds (one per calendar / platform) separated by newline or comma:
+   Google main calendar, extra Google calendars, Outlook / Apple / other iCal URLs.
+   All busy intervals are merged so students never see phantom-free slots.        */
 const CAL_CACHE_MS = 5 * 60 * 1000; // refresh feed every 5 minutes
-const calCache = { url: '', text: '', fetchedAt: 0, busy: [], error: '' };
+const calCache = { key: '', text: '', fetchedAt: 0, busy: [], error: '' };
+function parseIcsUrls(raw) {
+  return String(raw || '')
+    .split(/[\n,;]+/)
+    .map(s => s.trim())
+    .filter(s => /^https?:\/\//i.test(s));
+}
+function calendarIcsUrls() {
+  return parseIcsUrls(db.settings.googleIcsUrl || GOOGLE_CALENDAR_ICS_URL);
+}
 function calendarIcsUrl() {
-  return (db.settings.googleIcsUrl || GOOGLE_CALENDAR_ICS_URL || '').trim();
+  return calendarIcsUrls().join('\n');
+}
+function mergeBusy(lists) {
+  const all = [].concat(...lists).sort((a, b) => a.start - b.start);
+  const merged = [];
+  for (const iv of all) {
+    const last = merged[merged.length - 1];
+    if (last && iv.start <= last.end) last.end = Math.max(last.end, iv.end);
+    else merged.push({ ...iv });
+  }
+  return merged;
 }
 async function fetchIcs(url) {
   const u = new URL(url);
@@ -144,24 +166,32 @@ async function fetchIcs(url) {
   return text;
 }
 async function getCalendarBusy(force = false) {
-  const url = calendarIcsUrl();
-  if (!url) return { connected: false, busy: [], source: 'none', error: '' };
+  const urls = calendarIcsUrls();
+  if (!urls.length) return { connected: false, busy: [], source: 'none', error: '' };
+  const key = urls.join('\n');
   const now = Date.now();
-  if (!force && calCache.url === url && calCache.text && now - calCache.fetchedAt < CAL_CACHE_MS) {
+  if (!force && calCache.key === key && calCache.text && now - calCache.fetchedAt < CAL_CACHE_MS) {
     return { connected: true, busy: calCache.busy, source: 'google', fetchedAt: calCache.fetchedAt, error: calCache.error };
   }
-  try {
-    const text = await fetchIcs(url);
-    const from = now - 24 * 3600 * 1000;
-    const to = now + 30 * 24 * 3600 * 1000;
-    const busy = busyIntervals(text, from, to);
-    calCache.url = url; calCache.text = text; calCache.fetchedAt = now; calCache.busy = busy; calCache.error = '';
-    return { connected: true, busy, source: 'google', fetchedAt: now, error: '' };
-  } catch (e) {
-    calCache.url = url; calCache.error = e.message;
-    // keep last good busy list as fallback so students never see phantom-free slots
-    return { connected: true, busy: calCache.busy || [], source: 'google', stale: true, fetchedAt: calCache.fetchedAt, error: e.message };
+  const from = now - 24 * 3600 * 1000;
+  const to = now + 30 * 24 * 3600 * 1000;
+  const lists = [], errors = [];
+  for (const url of urls) {
+    try {
+      const text = await fetchIcs(url);
+      lists.push(busyIntervals(text, from, to));
+    } catch (e) {
+      errors.push(url + ': ' + e.message);
+    }
   }
+  if (errors.length) {
+    // keep last good busy list as fallback so students never see phantom-free slots
+    calCache.key = key; calCache.error = errors.join(' | ');
+    return { connected: true, busy: calCache.busy || [], source: 'google', stale: true, fetchedAt: calCache.fetchedAt, error: calCache.error };
+  }
+  const busy = mergeBusy(lists);
+  calCache.key = key; calCache.text = 'ok'; calCache.fetchedAt = now; calCache.busy = busy; calCache.error = '';
+  return { connected: true, busy, source: 'google', fetchedAt: now, error: '' };
 }
 function hashPassword(pw, salt) {
   const s = salt || crypto.randomBytes(16).toString('hex');
@@ -682,7 +712,7 @@ const server = http.createServer(async (req, res) => {
       ok: true, emailProvider: BREVO_KEY ? 'brevo' : (GMAIL_APP_PASSWORD ? 'gmail-smtp' : (RESEND_KEY ? 'resend' : 'dev-outbox')), payment: 'manual',
       baseUrl: BASE_URL,
       hours: { open: 8, close: 22, timezone: 'Asia/Shanghai', label: '08:00–22:00 Beijing time (UTC+8)' },
-      calendar: { connected: !!calendarIcsUrl(), source: calendarIcsUrl() ? 'google' : 'none' },
+      calendar: { connected: calendarIcsUrls().length > 0, source: calendarIcsUrls().length ? 'google' : 'none', count: calendarIcsUrls().length },
       pay: PAY
     });
   }
@@ -952,38 +982,45 @@ const server = http.createServer(async (req, res) => {
     const list = Object.values(db.learningNeeds).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     return json(res, 200, { ok: true, needs: list });
   }
-  // ---- admin: Google Calendar iCal connection ----
+  // ---- admin: Google Calendar iCal connection (multiple feeds supported) ----
   if (p === '/api/admin/calendar') {
     if (req.method === 'GET') {
       const c = await getCalendarBusy();
-      return json(res, 200, { ok: true, connected: c.connected, source: c.source, icsUrl: calendarIcsUrl(), busyCount: c.busy.length, busy: c.busy.slice(0, 40), stale: !!c.stale, error: c.error || '' });
+      return json(res, 200, { ok: true, connected: c.connected, source: c.source, icsUrl: calendarIcsUrl(), count: calendarIcsUrls().length, busyCount: c.busy.length, busy: c.busy.slice(0, 40), stale: !!c.stale, error: c.error || '' });
     }
     if (req.method === 'POST') {
       const b = await readBody(req);
-      const url = String(b.icsUrl || '').trim();
+      const urls = parseIcsUrls(b.icsUrl); // newline / comma / semicolon separated
       const action = String(b.action || 'save');
-      if (action === 'disconnect' || !url) {
+      if (action === 'disconnect' || !urls.length) {
         db.settings.googleIcsUrl = '';
-        calCache.url = ''; calCache.text = ''; calCache.busy = []; calCache.fetchedAt = 0; calCache.error = '';
+        calCache.key = ''; calCache.text = ''; calCache.busy = []; calCache.fetchedAt = 0; calCache.error = '';
         writeDB(db);
-        return json(res, 200, { ok: true, connected: false, busyCount: 0, message: 'Google Calendar disconnected.' });
+        return json(res, 200, { ok: true, connected: false, busyCount: 0, message: 'Calendar disconnected.' });
       }
-      // validate: fetch + parse before saving
-      let text, busy;
-      try {
-        text = await fetchIcs(url);
-        const now = Date.now();
-        busy = busyIntervals(text, now - 24 * 3600 * 1000, now + 30 * 24 * 3600 * 1000);
-      } catch (e) {
-        return json(res, 400, { ok: false, error: 'Could not read this calendar: ' + e.message });
+      // validate: fetch + parse every feed before saving
+      const now = Date.now();
+      const lists = [], errors = [];
+      for (const url of urls) {
+        try {
+          const text = await fetchIcs(url);
+          lists.push(busyIntervals(text, now - 24 * 3600 * 1000, now + 30 * 24 * 3600 * 1000));
+        } catch (e) {
+          errors.push(url + ': ' + e.message);
+        }
       }
+      if (errors.length) {
+        return json(res, 400, { ok: false, error: 'Could not read calendar: ' + errors.join(' | ') });
+      }
+      const busy = mergeBusy(lists);
+      const key = urls.join('\n');
       if (action === 'test') {
-        return json(res, 200, { ok: true, valid: true, busyCount: busy.length, sample: busy.slice(0, 6) });
+        return json(res, 200, { ok: true, valid: true, count: urls.length, busyCount: busy.length, sample: busy.slice(0, 6) });
       }
-      db.settings.googleIcsUrl = url;
-      calCache.url = url; calCache.text = text; calCache.fetchedAt = Date.now(); calCache.busy = busy; calCache.error = '';
+      db.settings.googleIcsUrl = key;
+      calCache.key = key; calCache.text = 'ok'; calCache.fetchedAt = now; calCache.busy = busy; calCache.error = '';
       writeDB(db);
-      return json(res, 200, { ok: true, connected: true, busyCount: busy.length, message: 'Google Calendar connected.' });
+      return json(res, 200, { ok: true, connected: true, count: urls.length, busyCount: busy.length, message: `Connected ${urls.length} calendar(s).` });
     }
   }
   const adminActM = p.match(/^\/api\/admin\/bookings\/([^/]+)\/(confirm|suggest-reschedule|cancel)$/);
