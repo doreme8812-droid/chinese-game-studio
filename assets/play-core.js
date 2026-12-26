@@ -8,25 +8,25 @@
 
   const LEVELS = {
     hsk: [
-      { lv: 1, name: 'HSK 1', count: 300,  note: '入门 · 打招呼与日常' },
-      { lv: 2, name: 'HSK 2', count: 500,  note: '基础 · 简单交际' },
-      { lv: 3, name: 'HSK 3', count: 1000, note: '初级 · 熟悉话题' },
-      { lv: 4, name: 'HSK 4', count: 2000, note: '中初级 · 独立交流' },
-      { lv: 5, name: 'HSK 5', count: 3600, note: '中级 · 较复杂表达' },
-      { lv: 6, name: 'HSK 6', count: 5400, note: '中高级 · 新闻与书面' },
-      { lv: 7, name: 'HSK 7–9', count: 11000, note: '高级 · 完整 11000 词' }
+      { lv: 1, name: 'HSK 1', count: 300,  note: 'Beginner · greetings & basics' },
+      { lv: 2, name: 'HSK 2', count: 500,  note: 'Elementary · simple conversation' },
+      { lv: 3, name: 'HSK 3', count: 1000, note: 'Pre-intermediate · daily topics' },
+      { lv: 4, name: 'HSK 4', count: 2000, note: 'Intermediate · independent speech' },
+      { lv: 5, name: 'HSK 5', count: 3600, note: 'Upper-intermediate · complex ideas' },
+      { lv: 6, name: 'HSK 6', count: 5400, note: 'Advanced · news & formal writing' },
+      { lv: 7, name: 'HSK 7–9', count: 11000, note: 'Mastery · full 11,000 words' }
     ],
     yct: [
-      { lv: 1, name: 'YCT 1', count: 80,  note: '少儿入门 · 80 词' },
-      { lv: 2, name: 'YCT 2', count: 150, note: '少儿初级 · 150 词' },
-      { lv: 3, name: 'YCT 3', count: 300, note: '少儿中级 · 300 词' },
-      { lv: 4, name: 'YCT 4', count: 600, note: '少儿高级 · 600 词' }
+      { lv: 1, name: 'YCT 1', count: 80,  note: 'Young beginner · 80 words' },
+      { lv: 2, name: 'YCT 2', count: 150, note: 'Young elementary · 150 words' },
+      { lv: 3, name: 'YCT 3', count: 300, note: 'Young intermediate · 300 words' },
+      { lv: 4, name: 'YCT 4', count: 600, note: 'Young advanced · 600 words' }
     ]
   };
 
   const STANDARDS = {
-    hsk: { name: 'HSK 3.0', sub: '新汉语水平考试 · 2026 课标 · 共 11000 词' },
-    yct: { name: 'YCT', sub: '中小学生汉语考试 · 官方大纲 · 1–4 级 600 词' }
+    hsk: { name: 'HSK 3.0', sub: 'Official HSK 3.0 syllabus · effective 2026 · 11,000 words' },
+    yct: { name: 'YCT', sub: 'Official Young Learners syllabus · Levels 1–4 · 600 words' }
   };
 
   function shuffle(arr) {
@@ -47,7 +47,7 @@
 
   function label(std, lv) {
     const l = (LEVELS[std] || []).find(x => x.lv === lv);
-    return (STANDARDS[std] ? STANDARDS[std].name : std) + ' ' + (l ? l.name.replace(/^HSK |^YCT /, '') : lv);
+    return l ? l.name : std.toUpperCase() + ' ' + lv;
   }
 
   function esc(s) {
@@ -94,7 +94,7 @@
 
     pickerEl.innerHTML = `
       <div class="picker-wrap">
-        <a class="back-home" href="../index.html#games">← 返回首页</a>
+        <a class="back-home" href="../index.html#games">← Back to games</a>
         <div class="picker-head">
           <div class="picker-icon zi" aria-hidden="true">${esc(cfg.icon || '字')}</div>
           <div>
@@ -103,16 +103,16 @@
             <p class="picker-desc">${esc(cfg.desc || '')}</p>
           </div>
         </div>
-        <div class="std-tabs" role="tablist" aria-label="选择课程标准">
+        <div class="std-tabs" role="tablist" aria-label="Choose syllabus">
           <button class="std-tab" data-std="hsk"><b>HSK 3.0</b><small>${esc(STANDARDS.hsk.sub)}</small></button>
           <button class="std-tab" data-std="yct"><b>YCT</b><small>${esc(STANDARDS.yct.sub)}</small></button>
         </div>
         <div class="level-grid" id="levelGrid"></div>
         <div class="picker-foot">
           <div class="sel-info" id="selInfo"></div>
-          <button class="pbtn pbtn-primary start-btn" id="startBtn">开始游戏 →</button>
+          <button class="pbtn pbtn-primary start-btn" id="startBtn">Start game →</button>
         </div>
-        <p class="picker-tip">词库依据官方课标整理 · 选级后即按该级累计词汇出题 · 无需注册</p>
+        <p class="picker-tip">Built on official syllabus word lists · Choose a level to play · No sign-up needed</p>
       </div>`;
 
     function render() {
@@ -121,15 +121,14 @@
       const grid = document.getElementById('levelGrid');
       grid.innerHTML = LEVELS[std].map(x => `
         <button class="level-card ${x.lv === lv ? 'active' : ''}" data-lv="${x.lv}">
-          <span class="lv-tag">${std === 'hsk' ? '新 HSK' : '官方 YCT'}</span>
+          <span class="lv-tag">${std === 'hsk' ? 'New HSK' : 'Official YCT'}</span>
           <div class="lv-name">${esc(x.name)}</div>
-          <div class="lv-count">累计 ${x.count.toLocaleString()} 词</div>
+          <div class="lv-count">${x.count.toLocaleString()} words total</div>
           <div class="lv-note">${esc(x.note)}</div>
         </button>`).join('');
-      const info = LEVELS[std].find(x => x.lv === lv);
       const actual = pool(std, lv).length;
       document.getElementById('selInfo').innerHTML =
-        `已选：<b>${esc(label(std, lv))}</b> · 可用词库 <b>${actual.toLocaleString()}</b> 词`;
+        `Selected: <b>${esc(label(std, lv))}</b> · <b>${actual.toLocaleString()}</b> words in this level`;
     }
 
     pickerEl.addEventListener('click', e => {
@@ -175,8 +174,8 @@
           <div class="hud-right">
             <span class="stat-pill" id="hudScore">★ 0</span>
             <span class="stat-pill accent" id="hudRound">0 / 0</span>
-            <button class="pbtn pbtn-ghost pbtn-sm" id="hudBack">换级别</button>
-            <button class="pbtn pbtn-soft pbtn-sm" id="hudRestart">重玩</button>
+            <button class="pbtn pbtn-ghost pbtn-sm" id="hudBack">Change level</button>
+            <button class="pbtn pbtn-soft pbtn-sm" id="hudRestart">Restart</button>
           </div>
         </div>
         <div id="gameBody"></div>
@@ -205,8 +204,8 @@
         <div class="score-big">${esc(scoreText)}</div>
         <p>${esc(desc)}</p>
         <div class="game-actions">
-          <button class="pbtn pbtn-primary" id="resAgain">再玩一次</button>
-          <button class="pbtn pbtn-ghost" id="resLevel">换个级别</button>
+          <button class="pbtn pbtn-primary" id="resAgain">Play again</button>
+          <button class="pbtn pbtn-ghost" id="resLevel">Change level</button>
         </div>
       </div>`;
     document.getElementById('resAgain').onclick = onAgain;
