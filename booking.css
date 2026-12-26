@@ -140,6 +140,9 @@
 .bk-status.warn{background:var(--butter-tint);color:#854F0B}
 .bk-btn.pay{background:var(--accent);color:#fff}
 .bk-btn.pay:hover{background:#D9693A;color:#fff}
+.needs-card p{font-size:.84rem;color:var(--ink-muted);margin:.55rem 0 1rem}
+.needs-card .needs-btn{width:100%;background:var(--brand);color:#fff;padding:.7em .8em;flex:none}
+.needs-card .needs-btn:hover{background:var(--brand-dark);color:#fff}
 .bk-btn[href]{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .bk-pay-guide{background:var(--accent-tint);border-radius:12px;padding:.7rem .8rem;margin-top:.55rem;font-size:.76rem;line-height:1.7;color:#712B13}
 .bk-pay-guide code{background:rgba(0,0,0,.06);padding:.05em .35em;border-radius:5px;font-size:.72rem}

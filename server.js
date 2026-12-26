@@ -93,6 +93,7 @@ const db = readDB();
 db.users = db.users || {};
 db.sessions = db.sessions || {};
 db.bookings = db.bookings || {};
+db.learningNeeds = db.learningNeeds || {};
 
 /* ---------- helpers ---------- */
 function corsHeaders() {
@@ -776,6 +777,66 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { ok: true, bookings: list.map(publicBooking) });
   }
 
+  // ---- learning needs (student, after booking) ----
+  if (req.method === 'GET' && p === '/api/learning-needs') {
+    const user = getSession(req);
+    if (!user) return json(res, 401, { error: 'Not logged in' });
+    return json(res, 200, { ok: true, needs: db.learningNeeds[user.email] || null });
+  }
+  if (req.method === 'POST' && p === '/api/learning-needs') {
+    const b = await readBody(req);
+    const user = getSession(req);
+    const email = user ? user.email : normEmail(String(b.email || '').trim());
+    if (!validEmail(email)) return json(res, 400, { error: 'Valid email required' });
+    if (!user && db.users[email] && db.users[email].verified) {
+      return json(res, 403, { error: 'Please log in with this email to update your learning needs.' });
+    }
+    const str = v => String(v == null ? '' : v).trim().slice(0, 2000);
+    const arr = v => Array.isArray(v) ? v.map(x => str(x)).filter(Boolean).slice(0, 40) : [];
+    const lessons = Number(b.lessonsPerMonth);
+    const needs = {
+      name: str(b.name).slice(0, 120) || (user ? user.name : ''),
+      email,
+      language: str(b.language).slice(0, 40),
+      goal: str(b.goal).slice(0, 120),
+      lessonsPerMonth: Number.isFinite(lessons) ? Math.min(60, Math.max(1, Math.round(lessons))) : 2,
+      focus: arr(b.focus),
+      level: str(b.level).slice(0, 120),
+      days: arr(b.days),
+      times: arr(b.times),
+      timezone: str(b.timezone).slice(0, 100),
+      nativeLang: str(b.nativeLang).slice(0, 80),
+      interests: arr(b.interests),
+      notes: str(b.notes).slice(0, 2000),
+      updatedAt: Date.now()
+    };
+    db.learningNeeds[email] = needs;
+    writeDB(db);
+    const teacherEmail = FROM_EMAIL.replace(/^.*<(.+)>$/, '$1');
+    await sendEmail({
+      to: teacherEmail, tag: 'learning_needs',
+      subject: `Learning needs — ${needs.name} (${needs.email})`,
+      html: mailShell('New Learning Needs submitted', `
+        <p>Hi Dora,</p>
+        <p><strong>${esc(needs.name)}</strong> (${esc(needs.email)}) filled in their Learning Needs form.</p>
+        <table style="border-collapse:collapse;font-size:14px;line-height:1.7">
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Language</td><td>${esc(needs.language || '—')}</td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Goal</td><td>${esc(needs.goal || '—')}</td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Lessons / month</td><td>${esc(needs.lessonsPerMonth)}</td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Focus</td><td>${esc((needs.focus || []).join(', ') || '—')}</td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Current level</td><td>${esc(needs.level || '—')}</td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Days available</td><td>${esc((needs.days || []).join(', ') || '—')}</td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Preferred times</td><td>${esc((needs.times || []).join(', ') || '—')} (${esc(needs.timezone || '—')})</td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Native language</td><td>${esc(needs.nativeLang || '—')}</td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Interests</td><td>${esc((needs.interests || []).join(', ') || '—')}</td></tr>
+          <tr><td style="padding:4px 14px 4px 0;color:#64748B">Notes</td><td>${esc(needs.notes || '—')}</td></tr>
+        </table>
+        <p style="font-size:13px;color:#64748B">Also available in your workbench → Bookings → Learning needs.</p>`),
+      text: `Learning needs from ${needs.name} (${needs.email}): ${needs.language}, ${needs.goal}, level ${needs.level}, ${needs.lessonsPerMonth} lessons/month.`
+    }).catch(e => console.error('[mail] learning needs notify failed', e.message));
+    return json(res, 200, { ok: true, needs });
+  }
+
   // ---- booking detail ----
   const detailM = p.match(/^\/api\/bookings\/([^/]+)$/);
   if (req.method === 'GET' && detailM) {
@@ -836,6 +897,10 @@ const server = http.createServer(async (req, res) => {
     if (status && status !== 'all') list = list.filter(x => x.status === status);
     list.sort((a, b) => (a.status === 'awaiting_teacher' ? -1 : b.status === 'awaiting_teacher' ? 1 : 0) || a.start - b.start);
     return json(res, 200, { ok: true, bookings: list.map(publicBooking), pay: PAY });
+  }
+  if (req.method === 'GET' && p === '/api/admin/learning-needs') {
+    const list = Object.values(db.learningNeeds).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    return json(res, 200, { ok: true, needs: list });
   }
   const adminActM = p.match(/^\/api\/admin\/bookings\/([^/]+)\/(confirm|suggest-reschedule|cancel)$/);
   if (req.method === 'POST' && adminActM) {

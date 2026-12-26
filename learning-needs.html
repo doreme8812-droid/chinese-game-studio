@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning needs — Chinese with Dora</title>
+  <meta name="description" content="Tell Dora your learning goals, level and schedule so your lessons are tailored to you." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231f7a6d'/><text y='.9em' x='50' text-anchor='middle' font-size='70' fill='white'>語</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="learning-needs.css" />
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="Chinese with Dora home">
+        <span class="brand-mark" aria-hidden="true">語</span>
+        <span class="brand-text">Chinese <em>with</em> Dora</span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="index.html#courses">Courses</a>
+        <a href="index.html#how">How it works</a>
+        <a href="booking.html">Book a lesson</a>
+        <a href="index.html#games">Free games</a>
+        <a href="tools.html">Teaching tools</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-sm btn-primary nav-cta" href="booking.html">My bookings</a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="ln-head">
+      <div class="wrap ln-head-inner">
+        <a class="ln-close" href="booking.html" aria-label="Close and go to my bookings">✕</a>
+        <p class="eyebrow">After you book · Step 2 of 2</p>
+        <h1>Learning needs</h1>
+        <p class="ln-lead">Tell Dora a little about yourself — your goals, level and schedule — so she can plan lessons that fit you from the very first class.</p>
+        <p class="ln-step-note">Please book a lesson first. This form is for students who already have a booking.</p>
+      </div>
+    </section>
+
+    <section class="ln-body">
+      <div class="wrap ln-shell">
+        <form class="ln-card" id="lnForm" novalidate>
+          <div class="ln-card-head">
+            <h2>About your learning</h2>
+            <p>Tap the options that fit you. You can change them any time before your first lesson.</p>
+          </div>
+
+          <!-- About you -->
+          <div class="ln-block">
+            <h3 class="ln-q">Your name <span class="ln-req">*</span></h3>
+            <input class="ln-input" id="lnName" type="text" required placeholder="e.g. Alex Chen" />
+          </div>
+          <div class="ln-block">
+            <h3 class="ln-q">Email <span class="ln-req">*</span></h3>
+            <input class="ln-input" id="lnEmail" type="email" required placeholder="you@example.com" />
+            <p class="ln-hint" id="lnEmailHint">Use the same email you booked with, so Dora can match your answers to your lesson.</p>
+          </div>
+
+          <!-- Language -->
+          <div class="ln-block">
+            <h3 class="ln-q">Which language would you like to learn?</h3>
+            <div class="ln-chips" data-field="language" data-mode="single">
+              <button type="button" class="ln-chip" data-value="Mandarin">Mandarin</button>
+              <button type="button" class="ln-chip" data-value="Cantonese">Cantonese</button>
+              <button type="button" class="ln-chip" data-value="Both">Both</button>
+            </div>
+          </div>
+
+          <!-- Goal -->
+          <div class="ln-block">
+            <h3 class="ln-q" id="lnGoalLabel">My Mandarin goal</h3>
+            <div class="ln-chips" data-field="goal" data-mode="single">
+              <button type="button" class="ln-chip" data-value="Culture, travel, and hobby">Culture, travel, and hobby</button>
+              <button type="button" class="ln-chip" data-value="Everyday conversation">Everyday conversation</button>
+              <button type="button" class="ln-chip" data-value="Work and business">Work and business</button>
+              <button type="button" class="ln-chip" data-value="Exam preparation (HSK / YCT)">Exam preparation (HSK / YCT)</button>
+              <button type="button" class="ln-chip" data-value="Family and friends">Family and friends</button>
+              <button type="button" class="ln-chip" data-value="School or study">School or study</button>
+              <button type="button" class="ln-chip" data-value="Something else">Something else</button>
+            </div>
+          </div>
+
+          <!-- Lessons per month -->
+          <div class="ln-block">
+            <h3 class="ln-q">How many lessons would you like per month?</h3>
+            <div class="ln-num-row">
+              <input class="ln-input ln-num" id="lnLessons" type="number" min="1" max="60" value="2" inputmode="numeric" />
+              <span class="ln-num-unit">lessons / month</span>
+            </div>
+          </div>
+
+          <!-- Focus -->
+          <div class="ln-block">
+            <h3 class="ln-q">I want to focus on <small>(pick as many as you like)</small></h3>
+            <div class="ln-chips" data-field="focus" data-mode="multi">
+              <button type="button" class="ln-chip" data-value="Fluency">Fluency</button>
+              <button type="button" class="ln-chip" data-value="Confidence">Confidence</button>
+              <button type="button" class="ln-chip" data-value="Accuracy">Accuracy</button>
+              <button type="button" class="ln-chip" data-value="Listening">Listening</button>
+              <button type="button" class="ln-chip" data-value="Speaking">Speaking</button>
+              <button type="button" class="ln-chip" data-value="Pronunciation & tones">Pronunciation &amp; tones</button>
+              <button type="button" class="ln-chip" data-value="Reading">Reading</button>
+              <button type="button" class="ln-chip" data-value="Writing">Writing</button>
+              <button type="button" class="ln-chip" data-value="Characters">Characters</button>
+            </div>
+          </div>
+
+          <!-- Current level -->
+          <div class="ln-block">
+            <h3 class="ln-q" id="lnLevelLabel">My current Mandarin level <small>· Self-assessed</small></h3>
+            <div class="ln-chips" data-field="level" data-mode="single">
+              <button type="button" class="ln-chip" data-value="I'm just starting">I'm just starting</button>
+              <button type="button" class="ln-chip" data-value="Beginner (A1 / HSK 1)">Beginner (A1 / HSK 1)</button>
+              <button type="button" class="ln-chip" data-value="Elementary (A2 / HSK 2)">Elementary (A2 / HSK 2)</button>
+              <button type="button" class="ln-chip" data-value="Intermediate (B1 / HSK 3-4)">Intermediate (B1 / HSK 3–4)</button>
+              <button type="button" class="ln-chip" data-value="Upper-intermediate (B2 / HSK 5)">Upper-intermediate (B2 / HSK 5)</button>
+              <button type="button" class="ln-chip" data-value="Advanced (C1+ / HSK 6)">Advanced (C1+ / HSK 6)</button>
+            </div>
+          </div>
+
+          <!-- Days -->
+          <div class="ln-block">
+            <h3 class="ln-q">When I can take lessons <small>(pick as many as you like)</small></h3>
+            <div class="ln-chips" data-field="days" data-mode="multi">
+              <button type="button" class="ln-chip" data-value="Monday">Monday</button>
+              <button type="button" class="ln-chip" data-value="Tuesday">Tuesday</button>
+              <button type="button" class="ln-chip" data-value="Wednesday">Wednesday</button>
+              <button type="button" class="ln-chip" data-value="Thursday">Thursday</button>
+              <button type="button" class="ln-chip" data-value="Friday">Friday</button>
+              <button type="button" class="ln-chip" data-value="Saturday">Saturday</button>
+              <button type="button" class="ln-chip" data-value="Sunday">Sunday</button>
+            </div>
+          </div>
+
+          <!-- Preferred times -->
+          <div class="ln-block">
+            <h3 class="ln-q">Times I prefer <small id="lnTzLabel">· your local timezone</small></h3>
+            <div class="ln-chips" data-field="times" data-mode="multi">
+              <button type="button" class="ln-chip" data-value="Morning (6-12)">Morning (6–12)</button>
+              <button type="button" class="ln-chip" data-value="Afternoon (12-18)">Afternoon (12–18)</button>
+              <button type="button" class="ln-chip" data-value="Evening (18-21)">Evening (18–21)</button>
+              <button type="button" class="ln-chip" data-value="Late evening (21-0)">Late evening (21–0)</button>
+            </div>
+            <p class="ln-hint">Lessons are available 08:00–22:00 Beijing time (UTC+8), shown in your own timezone on the booking calendar.</p>
+          </div>
+
+          <!-- Native language -->
+          <div class="ln-block">
+            <h3 class="ln-q">My native language</h3>
+            <select class="ln-input ln-select" id="lnNative"></select>
+          </div>
+
+          <!-- Interests -->
+          <div class="ln-block">
+            <h3 class="ln-q">My interests <small>(pick as many as you like)</small></h3>
+            <div class="ln-chips" data-field="interests" data-mode="multi">
+              <button type="button" class="ln-chip" data-value="Reading">Reading</button>
+              <button type="button" class="ln-chip" data-value="TV / Movies">TV / Movies</button>
+              <button type="button" class="ln-chip" data-value="Travel">Travel</button>
+              <button type="button" class="ln-chip" data-value="Food & cooking">Food &amp; cooking</button>
+              <button type="button" class="ln-chip" data-value="Music">Music</button>
+              <button type="button" class="ln-chip" data-value="Sports">Sports</button>
+              <button type="button" class="ln-chip" data-value="Culture & history">Culture &amp; history</button>
+              <button type="button" class="ln-chip" data-value="Family">Family</button>
+              <button type="button" class="ln-chip" data-value="Work">Work</button>
+              <button type="button" class="ln-chip" data-value="Technology">Technology</button>
+              <button type="button" class="ln-chip" data-value="Other">Other</button>
+            </div>
+          </div>
+
+          <!-- Anything else -->
+          <div class="ln-block">
+            <h3 class="ln-q">Anything else Dora should know?</h3>
+            <textarea class="ln-input ln-textarea" id="lnNotes" rows="3" placeholder="e.g. learning for a trip to Hong Kong, prefer Cantonese only, have two kids…"></textarea>
+          </div>
+
+          <p class="ln-error" id="lnError" hidden></p>
+          <div class="ln-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="lnSubmit">Save my learning needs</button>
+            <span class="ln-saving" id="lnSaving" hidden>Saving…</span>
+          </div>
+        </form>
+
+        <div class="ln-done" id="lnDone" hidden>
+          <div class="ln-done-ico" aria-hidden="true">✓</div>
+          <h2>Thank you!</h2>
+          <p id="lnDoneMsg">Dora has your learning needs and will use them to plan your lessons. See you in class!</p>
+          <div class="ln-done-actions">
+            <a class="btn btn-primary" href="booking.html">Back to my bookings</a>
+            <button type="button" class="btn btn-ghost" id="lnEditBtn">Edit my answers</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="footer-brand">Chinese with Dora</span>
+      <span class="footer-note">Mandarin &amp; Cantonese, with care.</span>
+      <span class="footer-year">© <span id="year"></span></span>
+    </div>
+  </footer>
+
+  <script src="learning-needs.js"></script>
+</body>
+</html>

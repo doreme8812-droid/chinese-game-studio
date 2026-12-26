@@ -333,6 +333,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit}
 .cta .btn-primary{background:var(--accent);color:#fff;box-shadow:0 14px 30px rgba(232,122,72,.28)}
 .cta .btn-primary:hover{background:#D9693A}
 .cta-hint{margin-top:1.3rem;font-size:.85rem;color:rgba(255,255,255,.78)}
+.cta-hint a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cta-hint a:hover{color:var(--accent-tint)}
 
 /* ---------- footer ---------- */
 .site-footer{padding:1rem 0 3rem}
