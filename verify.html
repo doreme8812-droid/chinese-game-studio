@@ -56,10 +56,11 @@
         document.getElementById('paidBtn').onclick = () => { location.href = 'booking.html#myBookings'; };
       } else if (d.booking) {
         msg.textContent = 'Your booking is recorded. Dora will confirm your final time by email shortly.';
-        actions.innerHTML = `<a class="btn btn-primary" href="booking.html">My bookings</a><a class="btn btn-ghost" href="learning-needs.html">Fill in your learning needs</a>`;
+        actions.innerHTML = `<a class="btn btn-primary" href="booking.html">Open the lesson calendar</a><a class="btn btn-ghost" href="learning-needs.html">Fill in your learning needs</a>`;
       } else {
-        msg.textContent = 'Your account is verified. You can now book a lesson.';
-        actions.innerHTML = `<a class="btn btn-primary" href="booking.html">Book a lesson</a>`;
+        msg.textContent = 'Your email is verified ✓ — opening the lesson calendar now…';
+        actions.innerHTML = `<a class="btn btn-primary" href="booking.html">Open the lesson calendar →</a>`;
+        setTimeout(() => { location.href = 'booking.html'; }, 1200);
       }
       actions.hidden = false;
     } catch (e) {

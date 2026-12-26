@@ -1,9 +1,28 @@
 /* Booking page — v3 视觉统一：无边框 / 圆润大色块 / 柔和阴影
    复用 style.css 的 :root 色变量与兼容别名，类名与 booking.js 完全对应 */
+[hidden]{display:none!important}
 
 .page-head{padding:3.6rem 0 1.8rem;background:var(--brand-tint)}
 .page-head h1{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.03em;line-height:1.15}
 .page-lead{margin-top:.9rem;color:var(--ink-muted);max-width:56ch}
+
+/* Registration gate — student verifies email before seeing the timetable */
+.gate-wrap{padding:1.2rem 0 3rem;display:flex;justify-content:center}
+.gate-wrap[hidden]{display:none}
+.gate-card{background:var(--surface);border:0;border-radius:var(--radius-lg);padding:2.4rem 2.6rem;max-width:620px;width:100%;box-shadow:var(--shadow-card)}
+.gate-head{text-align:center}
+.gate-step{display:inline-block;background:var(--accent-tint);color:#B85B2E;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:.35em .95em;border-radius:999px}
+.gate-head h2{font-size:1.65rem;letter-spacing:-.02em;margin-top:.8rem}
+.gate-head p{color:var(--ink-muted);font-size:.92rem;margin-top:.55rem;max-width:48ch;margin-left:auto;margin-right:auto}
+.gate-tabs{display:flex;gap:.4rem;background:var(--bg-page);border-radius:14px;padding:.3rem;margin:1.6rem 0 1.2rem}
+.gate-tab{flex:1;font-family:var(--font);border:0;background:transparent;color:var(--ink-muted);font-size:.86rem;font-weight:700;padding:.6em .5em;border-radius:11px;cursor:pointer;transition:background .16s,color .16s}
+.gate-tab.active{background:var(--brand);color:#fff;box-shadow:0 6px 14px rgba(31,122,109,.20)}
+.gate-actions{margin-top:1.4rem;display:flex;justify-content:center}
+.gate-actions .btn-primary{background:var(--accent);box-shadow:0 14px 30px rgba(232,122,72,.28)}
+.gate-actions .btn-primary:hover{background:#D9693A}
+.field-hint{font-size:.8rem;color:var(--ink-muted);margin-top:.6rem}
+.cal-live-note{margin-left:auto;color:var(--brand);font-weight:700}
+@media(max-width:640px){.gate-card{padding:1.6rem 1.2rem}.field-grid{grid-template-columns:1fr}}
 
 /* Demo 提示：柔麦黄无边框大色块 */
 .demo-banner{display:flex;align-items:center;gap:.7rem;background:var(--butter-tint);color:#7A5B16;border:0;border-radius:18px;padding:.85rem 1.15rem;font-size:.85rem;margin-top:1.5rem;margin-bottom:1.8rem;box-shadow:var(--shadow-card)}

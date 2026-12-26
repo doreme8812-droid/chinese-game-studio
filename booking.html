@@ -36,17 +36,57 @@
       <div class="wrap">
         <p class="eyebrow">Book a lesson</p>
         <h1>Pick a time that works for you.</h1>
-        <p class="page-lead">Choose an open slot, tell me a little about yourself, and pay via PayPal, Alipay+ or Wise. Dora personally confirms your final time by email. Lessons run 08:00–22:00 Beijing time (UTC+8) — shown automatically in your local timezone.</p>
+        <p class="page-lead">First verify your email to open the lesson calendar. Then choose an open slot and pay via PayPal, Alipay+ or Wise — Dora personally confirms your final time by email. Lessons run 08:00–22:00 Beijing time (UTC+8), shown automatically in your local timezone.</p>
       </div>
     </section>
 
-    <div class="demo-banner wrap">
+    <!-- Registration gate: shown until the student registers + verifies their email -->
+    <section class="gate-wrap wrap" id="gate" hidden>
+      <div class="gate-card">
+        <div class="gate-head">
+          <span class="gate-step">Step 1 of 2</span>
+          <h2 id="gateTitle">Verify your email to see my calendar</h2>
+          <p id="gateDesc">Create an account with your email and a password. I'll send a verification link — click it and the lesson times open right away.</p>
+        </div>
+        <div class="gate-tabs" role="tablist" aria-label="Account">
+          <button type="button" class="gate-tab active" id="tabRegister" data-mode="register">Create account</button>
+          <button type="button" class="gate-tab" id="tabLogin" data-mode="login">I already have an account</button>
+        </div>
+        <form id="gateForm">
+          <div id="gateRegFields">
+            <div class="field-grid">
+              <label class="field"><span>Your name</span><input id="gName" type="text" required placeholder="e.g. Alex Chen" /></label>
+              <label class="field"><span>Email</span><input id="gEmail" type="email" required placeholder="you@example.com" /></label>
+              <label class="field"><span>Native language</span><select id="gNative"></select></label>
+              <label class="field"><span>Second language</span><select id="gSecond"></select></label>
+            </div>
+            <div class="field-grid">
+              <label class="field"><span>Password</span><input id="gPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters" /></label>
+              <label class="field"><span>Confirm password</span><input id="gPassword2" type="password" minlength="8" autocomplete="new-password" required placeholder="Repeat password" /></label>
+            </div>
+          </div>
+          <div id="gateLoginFields" hidden>
+            <div class="field-grid">
+              <label class="field"><span>Email</span><input id="gLoginEmail" type="email" required placeholder="you@example.com" /></label>
+              <label class="field"><span>Password</span><input id="gLoginPassword" type="password" autocomplete="current-password" required placeholder="Your password" /></label>
+            </div>
+          </div>
+          <p class="modal-error" id="gateError" hidden></p>
+          <div class="modal-success" id="gateSuccess" hidden></div>
+          <div class="gate-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="gateSubmit">Create account &amp; verify email</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <div class="demo-banner wrap" hidden>
       <span class="demo-dot"></span>
       <span><strong>Demo mode.</strong> Times and bookings below are sample data — nothing is saved to a real calendar yet. Backend + Google Calendar connection comes next.</span>
       <button class="demo-reset" id="resetDemo" title="Reset demo data">Reset demo</button>
     </div>
 
-    <section class="booking-shell wrap" id="booking">
+    <section class="booking-shell wrap" id="booking" hidden>
       <div class="booking-main">
         <div class="booking-toolbar">
           <div class="toolbar-left">
@@ -122,7 +162,7 @@
       </aside>
     </section>
 
-    <section class="section section-tint how-booking">
+    <section class="section section-tint how-booking" hidden>
       <div class="wrap">
         <div class="section-head"><p class="eyebrow">Good to know</p><h2>Booking rules</h2></div>
         <div class="rules-grid">
@@ -169,30 +209,14 @@
         </div>
 
         <div class="field-group">
-          <span class="field-label">3 · About you</span>
-          <div class="field-grid">
-            <label class="field"><span>Your name</span><input id="fName" type="text" required placeholder="e.g. Alex Chen" /></label>
-            <label class="field"><span>Email <small>(used to sign up)</small></span><input id="fEmail" type="email" required placeholder="you@example.com" /></label>
-            <label class="field"><span>Native language</span><select id="fNative"></select></label>
-            <label class="field"><span>Second language</span><select id="fSecond"></select></label>
-          </div>
+          <span class="field-label">3 · Anything to add? (optional)</span>
+          <label class="field"><span>What would you like to focus on?</span><textarea id="fNote" rows="2" placeholder="e.g. HSK4 speaking, Cantonese for travel…"></textarea></label>
         </div>
-
-        <div class="field-group" id="signupGroup">
-          <span class="field-label">4 · Create your password</span>
-          <div class="field-grid">
-            <label class="field"><span>Password</span><input id="fPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" /></label>
-            <label class="field"><span>Confirm password</span><input id="fPassword2" type="password" minlength="8" autocomplete="new-password" placeholder="Repeat password" /></label>
-          </div>
-          <p class="field-hint">We'll email a verification link to your address. Your lesson is only confirmed after you verify.</p>
-        </div>
-
-        <label class="field"><span>What would you like to focus on? (optional)</span><textarea id="fNote" rows="2" placeholder="e.g. HSK4 speaking, Cantonese for travel…"></textarea></label>
         <p class="modal-error" id="modalError" hidden></p>
         <div class="modal-success" id="modalSuccess" hidden></div>
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost" id="modalCancel">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="modalConfirm">Continue · verify email</button>
+          <button type="submit" class="btn btn-primary" id="modalConfirm">Reserve this time</button>
         </div>
       </form>
     </div>

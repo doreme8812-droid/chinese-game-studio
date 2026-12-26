@@ -22,11 +22,11 @@ const OTHER_LANGS = ["Arabic", "French", "German", "Italian", "Japanese", "Korea
 const LANGUAGES = [...TOP_LANGS, ...OTHER_LANGS.filter(x => !TOP_LANGS.includes(x)).sort((a, b) => a.localeCompare(b))];
 
 function fillLangSelects() {
-  ["fNative", "fSecond"].forEach(id => {
+  ["fNative", "fSecond", "gNative", "gSecond"].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
-    sel.innerHTML = LANGUAGES.map((l, i) => `<option value="${l}" ${id === "fNative" && i === 0 ? "selected" : ""}>${l}</option>`).join("");
-    if (id === "fSecond") sel.insertAdjacentHTML("afterbegin", `<option value="" selected>— Select (optional) —</option>`);
+    sel.innerHTML = LANGUAGES.map((l, i) => `<option value="${l}" ${(id === "fNative" || id === "gNative") && i === 0 ? "selected" : ""}>${l}</option>`).join("");
+    if (id === "fSecond" || id === "gSecond") sel.insertAdjacentHTML("afterbegin", `<option value="" selected>— Select (optional) —</option>`);
   });
 }
 
@@ -37,7 +37,7 @@ function loadState() {
 }
 function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
 let state = loadState();
-const ui = { tz: "local", week: 0, teacher: false, rescheduleId: null, wantResched: null, online: false, session: localStorage.getItem("dora_session") || "" };
+const ui = { tz: "local", week: 0, teacher: false, rescheduleId: null, wantResched: null, online: false, entered: false, session: localStorage.getItem("dora_session") || "", me: null, busy: [], calendarConnected: false, gateMode: "register" };
 
 // ---------- backend detection ----------
 async function detectBackend() {
@@ -53,10 +53,101 @@ async function detectBackend() {
       if (reset) reset.hidden = true;
       const tc = document.getElementById("teacherCard");
       if (tc) tc.hidden = true;
-      await loadRemoteBookings();
+      await loadAvailability();
+      // Registration gate: online mode requires a verified session before showing the timetable
+      const me = ui.session ? await api("/api/auth/me") : { ok: false };
+      if (me.ok && me.data.user) {
+        ui.me = me.data.user;
+        enterCalendar();
+      } else {
+        ui.session = ""; localStorage.removeItem("dora_session");
+        showGate();
+      }
     }
-  } catch (e) { ui.online = false; }
+  } catch (e) { ui.online = false; enterCalendar(); }
 }
+async function loadAvailability() {
+  try {
+    const r = await api("/api/availability");
+    if (r.ok) {
+      ui.busy = Array.isArray(r.data.busy) ? r.data.busy : [];
+      ui.calendarConnected = !!r.data.connected;
+      const legend = document.querySelector(".legend");
+      if (legend && ui.calendarConnected) {
+        const note = document.createElement("span");
+        note.className = "cal-live-note";
+        note.textContent = "Live times from Dora's Google Calendar";
+        legend.appendChild(note);
+      }
+    }
+  } catch (e) {}
+}
+function showGate() {
+  document.getElementById("gate").hidden = false;
+  document.getElementById("booking").hidden = true;
+  const how = document.querySelector(".how-booking");
+  if (how) how.hidden = true;
+  const banner = document.querySelector(".demo-banner");
+  if (banner) banner.hidden = true;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function enterCalendar() {
+  ui.entered = true;
+  document.getElementById("gate").hidden = true;
+  document.getElementById("booking").hidden = false;
+  const how = document.querySelector(".how-booking");
+  if (how) how.hidden = false;
+  const banner = document.querySelector(".demo-banner");
+  if (banner) banner.hidden = false;
+  loadRemoteBookings().then(render);
+  render();
+}
+function gateError(msg) { const el = document.getElementById("gateError"); el.textContent = msg; el.hidden = false; }
+function gateSuccess(msg) { const el = document.getElementById("gateSuccess"); el.textContent = msg; el.hidden = false; }
+function setGateMode(mode) {
+  ui.gateMode = mode;
+  document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+  document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+  document.getElementById("gateRegFields").hidden = mode !== "register";
+  document.getElementById("gateLoginFields").hidden = mode !== "login";
+  document.getElementById("gateTitle").textContent = mode === "register" ? "Verify your email to see my calendar" : "Log in to see my calendar";
+  document.getElementById("gateDesc").textContent = mode === "register"
+    ? "Create an account with your email and a password. I'll send a verification link — click it and the lesson times open right away."
+    : "Welcome back! Log in with the email you booked with to open the lesson calendar.";
+  document.getElementById("gateSubmit").textContent = mode === "register" ? "Create account & verify email" : "Log in";
+  document.getElementById("gateError").hidden = true;
+  document.getElementById("gateSuccess").hidden = true;
+}
+document.getElementById("tabRegister").addEventListener("click", () => setGateMode("register"));
+document.getElementById("tabLogin").addEventListener("click", () => setGateMode("login"));
+document.getElementById("gateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  document.getElementById("gateError").hidden = true;
+  document.getElementById("gateSuccess").hidden = true;
+  if (ui.gateMode === "register") {
+    const name = document.getElementById("gName").value.trim();
+    const email = document.getElementById("gEmail").value.trim().toLowerCase();
+    const pw = document.getElementById("gPassword").value;
+    const pw2 = document.getElementById("gPassword2").value;
+    const nativeLang = document.getElementById("gNative").value;
+    const secondLang = document.getElementById("gSecond").value;
+    if (!name) { gateError("Please enter your name."); return; }
+    if (pw.length < 8) { gateError("Please choose a password of at least 8 characters."); return; }
+    if (pw !== pw2) { gateError("Passwords do not match."); return; }
+    const r = await api("/api/auth/register", { method: "POST", body: JSON.stringify({ name, email, password: pw, confirmPassword: pw2, nativeLang, secondLang }) });
+    if (!r.ok) { gateError(r.data.error || "Could not create account."); return; }
+    document.getElementById("gateRegFields").hidden = true;
+    gateSuccess(`Almost there! We sent a verification link to ${email}. Click it to verify your email — the lesson calendar will open automatically.`);
+  } else {
+    const email = document.getElementById("gLoginEmail").value.trim().toLowerCase();
+    const pw = document.getElementById("gLoginPassword").value;
+    const r = await api("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password: pw }) });
+    if (!r.ok) { gateError(r.data.error || "Could not log in."); return; }
+    ui.session = r.data.session; localStorage.setItem("dora_session", ui.session);
+    ui.me = r.data.user;
+    enterCalendar();
+  }
+});
 async function api(path, opts = {}) {
   const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
   if (ui.session) headers.Authorization = "Bearer " + ui.session;
@@ -89,6 +180,11 @@ const ALL_SLOTS = buildAllSlots();
 function isSampleBusy(slot) { const h = (slot.dayIndex * 31 + slot.slotIndex * 17) % 7; return h === 0 || h === 4; }
 const SAMPLE_BOOKED = new Set(["2-3", "6-1"]);
 
+function isGoogleBusy(slot) {
+  if (!ui.calendarConnected || !ui.busy.length) return false;
+  const end = slot.start + 60 * 60000; // slots are 1 hour
+  return ui.busy.some(iv => iv.start < end && iv.end > slot.start);
+}
 function slotState(slot) {
   const now = Date.now();
   if (slot.start <= now) return "past";
@@ -96,6 +192,11 @@ function slotState(slot) {
   const locked = hoursUntil < LOCK_HOURS && !ui.teacher;
   if (locked) return "locked";
   if (state.bookings.some(b => b.slotId === slot.id && (!b.status || b.status !== "cancelled"))) return "mine";
+  // Real busy slots from Dora's Google Calendar take priority over demo placeholders
+  if (ui.online && ui.calendarConnected) {
+    if (isGoogleBusy(slot)) return "busy";
+    return "free";
+  }
   const key = `${slot.dayIndex}-${slot.slotIndex}`;
   if (SAMPLE_BOOKED.has(key)) return "booked";
   if (isSampleBusy(slot)) return "busy";
@@ -244,21 +345,17 @@ function openModal(slot, booking = null) {
   document.getElementById("modalEyebrow").textContent = isResched ? "Reschedule" : "Confirm your lesson";
   document.getElementById("modalTitle").textContent = isResched ? "Move your lesson" : "Confirm your lesson";
   document.getElementById("modalSlot").textContent = fmtFull(slot.start) + `  (${tzName()})`;
-  document.getElementById("fName").value = booking?.name || "";
-  document.getElementById("fEmail").value = booking?.email || "";
   document.getElementById("fNote").value = booking?.note || "";
   document.querySelector('input[name="lang"][value="' + (booking?.language || "mandarin") + '"]').checked = true;
   document.querySelector('input[name="lesson"][value="' + (booking?.lessonType === "trial" ? "trial" : "regular60") + '"]').checked = true;
-  document.getElementById("signupGroup").hidden = isResched;
-  ["fPassword", "fPassword2"].forEach(id => document.getElementById(id).required = !isResched && ui.online);
   updatePayNote();
   document.getElementById("modalError").hidden = true;
   document.getElementById("modalSuccess").hidden = true;
   document.getElementById("modalConfirm").hidden = false;
-  document.getElementById("modalConfirm").textContent = ui.online ? "Continue · verify email" : "Confirm booking";
+  document.getElementById("modalConfirm").textContent = ui.online ? "Reserve this time" : "Confirm booking";
   const payNoteEl = document.getElementById("payNote");
   if (payNoteEl) payNoteEl.textContent = ui.online
-    ? `After verifying your email you'll get payment instructions (PayPal / Alipay+ / Wise tag). Your time is only final once Dora confirms it after checking the payment.`
+    ? `You'll get payment instructions (PayPal / Alipay+ / Wise tag) right away. Your time is only final once Dora confirms it after checking your payment.`
     : `A 60-minute regular lesson needs payment before it can be confirmed.`;
   modal.dataset.slotId = slot.id;
   modal.hidden = false;
@@ -283,38 +380,22 @@ document.getElementById("bookingForm").addEventListener("submit", async e => {
   const slotId = modal.dataset.slotId;
   const slot = ALL_SLOTS.find(s => s.id === slotId);
   if (!slot || slotState(slot) !== "free") { showError("That time is no longer available. Please pick another slot."); return; }
-  const name = document.getElementById("fName").value.trim();
-  const email = document.getElementById("fEmail").value.trim().toLowerCase();
-  const nativeLang = document.getElementById("fNative").value;
-  const secondLang = document.getElementById("fSecond").value;
   const note = document.getElementById("fNote").value.trim();
   const sel = selectedLesson();
   document.getElementById("modalError").hidden = true;
+  const name = ui.me?.name || "";
+  const email = ui.me?.email || "";
+  const nativeLang = ui.me?.nativeLang || "English";
+  const secondLang = ui.me?.secondLang || "";
 
-  // ---- Online mode ----
+  // ---- Online mode (student already verified at the gate) ----
   if (ui.online && !ui.rescheduleId) {
+    if (!ui.session || !email) { showGate(); return; }
     const intent = { slotId: slot.id, start: slot.start, ...sel, name, note, nativeLang, secondLang, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
-    // Already logged in: create booking directly
-    if (ui.session) {
-      const me = await api("/api/auth/me");
-      if (me.ok && me.data.user && me.data.user.email === email) {
-        const r = await api("/api/bookings", { method: "POST", body: JSON.stringify(intent) });
-        if (!r.ok) { showError(r.data.error || "Could not create booking."); return; }
-        await loadRemoteBookings();
-        closeModal(); render(); return;
-      }
-    }
-    // New student: register (password) -> verification email -> reserve + payment instructions
-    const pw = document.getElementById("fPassword").value;
-    const pw2 = document.getElementById("fPassword2").value;
-    if (pw.length < 8) { showError("Please choose a password of at least 8 characters."); return; }
-    if (pw !== pw2) { showError("Passwords do not match."); return; }
-    const reg = await api("/api/auth/register", { method: "POST", body: JSON.stringify({ name, email, password: pw, confirmPassword: pw2, nativeLang, secondLang, intent }) });
-    if (!reg.ok) { showError(reg.data.error || "Could not register."); return; }
-    document.getElementById("modalConfirm").hidden = true;
-    document.getElementById("signupGroup").hidden = true;
-    showSuccess(`Almost there! We sent a verification link to ${email}. Click it to reserve your time and get payment instructions (PayPal / Alipay+ / Wise tag). Dora will confirm your final time after checking your payment.`);
-    return;
+    const r = await api("/api/bookings", { method: "POST", body: JSON.stringify(intent) });
+    if (!r.ok) { showError(r.data.error || "Could not create booking."); return; }
+    await loadRemoteBookings();
+    closeModal(); render(); return;
   }
 
   // ---- Reschedule ----
@@ -340,11 +421,12 @@ document.getElementById("bookingForm").addEventListener("submit", async e => {
   }
 
   // ---- Offline demo fallback ----
-  if (sel.lessonType === "trial" && state.trialUsedEmail && state.trialUsedEmail !== email) {
+  const demoEmail = "demo@example.com";
+  if (sel.lessonType === "trial" && state.trialUsedEmail && state.trialUsedEmail !== demoEmail) {
     showError("The half-price trial has already been used. Please choose a regular lesson."); return;
   }
-  state.bookings.push({ id: `bk_${Date.now()}`, slotId: slot.id, start: slot.start, name, email, ...sel, nativeLang, secondLang, note, status: "confirmed", createdAt: Date.now() });
-  if (sel.lessonType === "trial") state.trialUsedEmail = email;
+  state.bookings.push({ id: `bk_${Date.now()}`, slotId: slot.id, start: slot.start, name: "Demo student", email: demoEmail, ...sel, nativeLang, secondLang, note, status: "confirmed", createdAt: Date.now() });
+  if (sel.lessonType === "trial") state.trialUsedEmail = demoEmail;
   saveState(); closeModal(); render();
 });
 

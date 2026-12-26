@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>连接 Google Calendar · 教师设置 · Chinese with Dora</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231f7a6d'/><text y='.9em' x='50' text-anchor='middle' font-size='70' fill='white'>語</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="learning-needs.css" />
+  <style>
+    .cal-wrap{max-width:760px;margin:0 auto}
+    .cal-steps{background:var(--brand-tint);border-radius:var(--radius-card);padding:1.5rem 1.8rem;margin-top:1.4rem}
+    .cal-steps h3{font-size:1.05rem;margin-bottom:.8rem;color:var(--brand-dark)}
+    .cal-steps ol{padding-left:1.3rem;line-height:2;font-size:.92rem;color:var(--ink)}
+    .cal-steps code{background:#fff;padding:.1em .45em;border-radius:6px;font-size:.85em}
+    .cal-status{display:flex;align-items:center;gap:.6rem;border-radius:14px;padding:.85rem 1.1rem;font-size:.9rem;font-weight:700;margin-top:1.4rem}
+    .cal-status.on{background:var(--brand-tint);color:var(--brand-dark)}
+    .cal-status.off{background:var(--butter-tint);color:#8A6B1E}
+    .cal-dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+    .cal-token-row{margin-top:1.4rem}
+    .cal-token-row label{display:block;font-size:.85rem;font-weight:700;margin-bottom:.45rem}
+    .cal-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.5rem}
+    .cal-actions .btn-primary{background:var(--accent);box-shadow:0 14px 30px rgba(232,122,72,.28)}
+    .cal-actions .btn-primary:hover{background:#D9693A}
+    .cal-result{margin-top:1.2rem;font-size:.88rem;line-height:1.7;border-radius:14px;padding:.9rem 1.1rem}
+    .cal-result.ok{background:var(--brand-tint);color:var(--brand-dark)}
+    .cal-result.bad{background:var(--accent-tint);color:#9C4A21}
+    .cal-foot{font-size:.8rem;color:var(--ink-muted);margin-top:1rem}
+    .cal-foot a{color:var(--brand);font-weight:700}
+  </style>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="Chinese with Dora home">
+        <span class="brand-mark" aria-hidden="true">語</span>
+        <span class="brand-text">Chinese <em>with</em> Dora</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-sm btn-soft" href="tools.html">返回教师工具库</a>
+        <a class="btn btn-sm btn-primary nav-cta" href="booking.html">订课页</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="ln-head">
+      <div class="wrap ln-head-inner">
+        <a class="ln-close" href="tools.html" aria-label="返回教师工具库">✕</a>
+        <p class="eyebrow">教师专用 · 订课设置</p>
+        <h1>连接 Google Calendar</h1>
+        <p class="ln-lead">把你的 Google 日历忙时同步到订课页：学生只看到你真正空闲的时段，不会约到已有安排。</p>
+      </div>
+    </section>
+
+    <section class="ln-body">
+      <div class="wrap cal-wrap">
+        <form class="ln-card" id="calForm">
+          <div class="ln-card-head">
+            <h2>只需一个「私密地址」，无需授权或密码</h2>
+            <p>Google 日历提供一个只读的 .ics 订阅地址，把它粘贴到下面即可。学生看不到你的日程内容，只显示「忙碌」。</p>
+          </div>
+
+          <div class="cal-steps">
+            <h3>怎么拿到这个地址（约 1 分钟）</h3>
+            <ol>
+              <li>电脑打开 <a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener">Google Calendar → 设置</a></li>
+              <li>左侧「我的日历」→ 点你自己那个主日历（<code>doreme8812@gmail.com</code>）</li>
+              <li>往下找到「<b>集成日历</b>」→「<b>私密地址</b>」→ 点「<b>复制地址</b>」（一长串 <code>https://calendar.google.com/calendar/ical/.../private-.../basic.ics</code>）</li>
+              <li>粘贴到下面输入框 → 先点「测试连接」→ 再点「保存并启用」</li>
+            </ol>
+          </div>
+
+          <div class="cal-status off" id="calStatus"><span class="cal-dot"></span><span id="calStatusText">正在检查连接状态…</span></div>
+
+          <div class="ln-block cal-token-row">
+            <h3 class="ln-q">管理员令牌 <small>（教师工具后台用，只需填一次）</small></h3>
+            <input class="ln-input" id="adminToken" type="password" placeholder="VITE_BOOKING_ADMIN_TOKEN 的值" />
+          </div>
+
+          <div class="ln-block">
+            <h3 class="ln-q">Google Calendar 私密 iCal 地址</h3>
+            <input class="ln-input" id="icsUrl" type="url" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+          </div>
+
+          <div class="cal-actions">
+            <button type="button" class="btn btn-primary" id="testBtn">测试连接</button>
+            <button type="submit" class="btn btn-primary" id="saveBtn">保存并启用</button>
+            <button type="button" class="btn btn-ghost" id="disconnectBtn">断开连接</button>
+          </div>
+
+          <div class="cal-result" id="calResult" hidden></div>
+          <p class="cal-foot">只读取「忙 / 闲」时间，不修改、不删除你的日历事件。学生确认订课后，邮件里附 .ics 可一键加入他们自己的日历。若要让课程自动写进你的日历，可后续再开 OAuth 授权。<br/>设置同样支持通过 Railway 环境变量 <code>GOOGLE_CALENDAR_ICS_URL</code> 配置。</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="footer-brand">Chinese with Dora</span>
+      <span class="footer-note">Mandarin &amp; Cantonese, with care.</span>
+      <span class="footer-year">© <span id="year"></span></span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    const TOKEN_KEY = 'dora_booking_admin_token';
+    $('year').textContent = new Date().getFullYear();
+    const savedToken = localStorage.getItem(TOKEN_KEY) || '';
+    if (savedToken) $('adminToken').value = savedToken;
+
+    function token() {
+      const t = $('adminToken').value.trim();
+      if (t) localStorage.setItem(TOKEN_KEY, t);
+      return t;
+    }
+    function result(msg, ok) {
+      const el = $('calResult');
+      el.textContent = msg;
+      el.className = 'cal-result ' + (ok ? 'ok' : 'bad');
+      el.hidden = false;
+    }
+    function status(connected, count, err) {
+      const el = $('calStatus');
+      el.className = 'cal-status ' + (connected ? 'on' : 'off');
+      $('calStatusText').textContent = connected
+        ? `已连接 Google Calendar · 未来 30 天识别到 ${count} 个忙碌时段${err ? '（最近同步失败，暂用缓存：' + err + '）' : ''}`
+        : '尚未连接 · 订课页目前显示示例忙碌时段';
+    }
+    async function call(body) {
+      const r = await fetch('/api/admin/calendar', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, token() ? { Authorization: 'Bearer ' + token() } : {}),
+        body: JSON.stringify(body)
+      });
+      return { ok: r.ok, data: await r.json().catch(() => ({})) };
+    }
+    async function loadStatus() {
+      const r = await fetch('/api/admin/calendar', {
+        headers: token() ? { Authorization: 'Bearer ' + token() } : {}
+      });
+      if (!r.ok) { status(false, 0); result('需要管理员令牌才能查看/修改日历连接。', false); return; }
+      const d = await r.json();
+      status(d.connected, d.busyCount || 0, d.error);
+      if (d.icsUrl) $('icsUrl').value = d.icsUrl;
+    }
+
+    $('testBtn').addEventListener('click', async () => {
+      const url = $('icsUrl').value.trim();
+      if (!url) { result('请先粘贴 Google Calendar 的私密地址。', false); return; }
+      result('正在读取日历…', true);
+      const r = await call({ action: 'test', icsUrl: url });
+      if (!r.ok) result(r.data.error || '测试失败，请检查地址是否正确。', false);
+      else result(`连接成功！识别到 ${r.data.busyCount} 个忙碌时段。点「保存并启用」立即生效。`, true);
+    });
+    $('calForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const url = $('icsUrl').value.trim();
+      if (!url) { result('请先粘贴 Google Calendar 的私密地址。', false); return; }
+      const r = await call({ action: 'save', icsUrl: url });
+      if (!r.ok) result(r.data.error || '保存失败。', false);
+      else { result(`已保存并启用，识别到 ${r.data.busyCount} 个忙碌时段。订课页现在按真实日程显示忙碌。`, true); loadStatus(); }
+    });
+    $('disconnectBtn').addEventListener('click', async () => {
+      const r = await call({ action: 'disconnect' });
+      if (!r.ok) result(r.data.error || '断开失败。', false);
+      else { result('已断开 Google Calendar。', true); $('icsUrl').value = ''; loadStatus(); }
+    });
+    loadStatus();
+  })();
+  </script>
+</body>
+</html>
