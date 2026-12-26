@@ -94,7 +94,10 @@
 
     pickerEl.innerHTML = `
       <div class="picker-wrap">
-        <a class="back-home" href="../index.html#games">← Back to games</a>
+        <div class="picker-top">
+          <a class="back-home" href="../index.html#games">← Back to games</a>
+          <a class="pbtn pbtn-ghost pbtn-sm exit-btn" href="../index.html#games">✕ Exit</a>
+        </div>
         <div class="picker-head">
           <div class="picker-icon zi" aria-hidden="true">${esc(cfg.icon || '字')}</div>
           <div>
@@ -176,6 +179,7 @@
             <span class="stat-pill accent" id="hudRound">0 / 0</span>
             <button class="pbtn pbtn-ghost pbtn-sm" id="hudBack">Change level</button>
             <button class="pbtn pbtn-soft pbtn-sm" id="hudRestart">Restart</button>
+            <a class="pbtn pbtn-ghost pbtn-sm exit-btn" href="../index.html#games">✕ Exit</a>
           </div>
         </div>
         <div id="gameBody"></div>
@@ -206,6 +210,7 @@
         <div class="game-actions">
           <button class="pbtn pbtn-primary" id="resAgain">Play again</button>
           <button class="pbtn pbtn-ghost" id="resLevel">Change level</button>
+          <a class="pbtn pbtn-ghost" href="../index.html#games">✕ Exit</a>
         </div>
       </div>`;
     document.getElementById('resAgain').onclick = onAgain;

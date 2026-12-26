@@ -55,11 +55,14 @@ button{cursor:pointer}
 /* ---------- 选级页 ---------- */
 .picker{min-height:100vh;padding:28px 20px 60px}
 .picker-wrap{width:min(960px,100%);margin:0 auto}
+.picker-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
 .back-home{
   display:inline-flex;align-items:center;gap:.4em;color:var(--ink-muted);
-  font-size:.9rem;font-weight:600;margin-bottom:22px;padding:.4em 0;
+  font-size:.9rem;font-weight:600;padding:.4em 0;
 }
 .back-home:hover{color:var(--brand)}
+.exit-btn{background:var(--surface);color:var(--ink-muted);box-shadow:var(--shadow-card)}
+.exit-btn:hover{background:var(--accent-tint);color:#B4532A;transform:translateY(-2px)}
 .picker-head{display:flex;align-items:center;gap:20px;margin-bottom:30px}
 .picker-icon{
   flex:none;width:84px;height:84px;border-radius:var(--radius-icon);
