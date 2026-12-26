@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chinese with Dora — Mandarin & Cantonese lessons</title>
   <meta name="description" content="Friendly one-to-one Mandarin and Cantonese lessons for learners around the world. Explore courses and free practice games." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231f7a6d'/><text y='.9em' x='50' text-anchor='middle' font-size='70' fill='white'>語</text></svg>" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/images/dora-badge.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -124,19 +125,9 @@
 
     <section class="section about" id="about">
       <div class="wrap about-inner">
-        <div class="about-avatar" aria-hidden="true">
-          <svg viewBox="0 0 120 120" role="img" aria-label="Dora cartoon portrait">
-            <circle cx="60" cy="60" r="60" fill="var(--brand-tint)"/>
-            <path d="M22 118c4-24 19-36 38-36s34 12 38 36" fill="var(--brand)"/>
-            <path d="M40 60c0-16 9-28 20-28s20 12 20 28v8c0 13-9 22-20 22s-20-9-20-22z" fill="#F7D9C4"/>
-            <path d="M36 56c0-19 10-30 24-30s24 11 24 30c-5-9-13-13-24-13s-19 4-24 13z" fill="#3A2E2A"/>
-            <path d="M34 52c-2 12-1 24 3 30l6-4c-3-8-3-18-2-26zM86 52c2 12 1 24-3 30l-6-4c3-8 3-18 2-26z" fill="#3A2E2A"/>
-            <circle cx="51" cy="62" r="2.6" fill="#3A2E2A"/><circle cx="69" cy="62" r="2.6" fill="#3A2E2A"/>
-            <path d="M54 75c4 3 8 3 12 0" fill="none" stroke="#B96A4B" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="45" cy="70" r="3.5" fill="#F2B8A2" opacity=".7"/><circle cx="75" cy="70" r="3.5" fill="#F2B8A2" opacity=".7"/>
-            <rect x="92" y="88" width="22" height="22" rx="7" fill="var(--accent)"/>
-            <text x="103" y="104" text-anchor="middle" font-size="14" fill="#fff" font-family="serif">語</text>
-          </svg>
+        <div class="about-avatar">
+          <img src="assets/images/dora-photo.jpg" alt="Dora, your Mandarin and Cantonese teacher" width="480" height="600" loading="lazy" />
+          <img class="about-avatar-badge" src="assets/images/dora-badge.png" alt="" aria-hidden="true" width="192" height="192" loading="lazy" />
         </div>
         <div class="about-copy">
           <p class="eyebrow">Your teacher</p>
@@ -263,11 +254,16 @@
 
     <section class="section cta" id="contact">
       <div class="wrap cta-inner">
-        <p class="eyebrow">Let's begin</p>
-        <h2>Ready to start learning?</h2>
-        <p>Book a lesson first, then fill in a short Learning Needs form so I can tailor every lesson to your goals, level and schedule.</p>
-        <a class="btn btn-primary btn-lg" id="contactBtn" href="booking.html">Book a lesson →</a>
-        <p class="cta-hint" id="contactHint">Already booked? <a href="learning-needs.html">Fill in your Learning Needs</a></p>
+        <div class="cta-copy">
+          <p class="eyebrow">Let's begin</p>
+          <h2>Ready to start learning?</h2>
+          <p>Book a lesson first, then fill in a short Learning Needs form so I can tailor every lesson to your goals, level and schedule.</p>
+          <a class="btn btn-primary btn-lg" id="contactBtn" href="booking.html">Book a lesson →</a>
+          <p class="cta-hint" id="contactHint">Already booked? <a href="learning-needs.html">Fill in your Learning Needs</a></p>
+        </div>
+        <div class="cta-avatar" aria-hidden="true">
+          <img src="assets/images/dora-avatar.jpg" alt="" width="480" height="600" />
+        </div>
       </div>
     </section>
   </main>
