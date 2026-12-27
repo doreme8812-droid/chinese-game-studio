@@ -688,6 +688,9 @@ function serveStatic(pathname, res) {
   if (STATIC_DENY.test(rel)) return json(res, 403, { error: 'forbidden' });
   let fp = path.normalize(path.join(SITE_DIR, rel));
   if (!fp.startsWith(SITE_DIR + path.sep) && fp !== SITE_DIR) return json(res, 403, { error: 'forbidden' });
+  // Netlify-style clean URLs (/tools -> /tools.html) so a 301 from the old domain never 404s
+  if (!path.extname(fp)) fp += '.html';
+  if (STATIC_DENY.test(fp.slice(SITE_DIR.length))) return json(res, 403, { error: 'forbidden' });
   fs.readFile(fp, (e, data) => {
     if (e) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('not found'); }
     res.writeHead(200, { 'Content-Type': (MIME[path.extname(fp)] || 'application/octet-stream') + '; charset=utf-8' });
