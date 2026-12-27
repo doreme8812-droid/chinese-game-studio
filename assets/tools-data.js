@@ -33,7 +33,7 @@ const UI = {
     labelPurpose: "用途", labelScript: "字形", labelLang: "语种", labelRoman: "注音",
     filterToggle: "筛选",
     edSimple: "简体版", edTraditional: "繁体版",
-    edHint: "简体版：普通话 / 简体教学　·　繁体版：粤语、台湾及海外华裔教学",
+    edHint: "简体版：普通话 / 简体教学（19 款）· 繁体版：粤语、台湾及海外华裔教学（20 款，含粤语专项）· 字形与注音选项随版本自动切换",
     typeGen: "可生成", typeTool: "课堂工具", typeGame: "成品",
     langMandarin: "普通话", langCantonese: "粤语", langBoth: "通用",
     subGen: "可自定义生成", subTool: "课堂工具 · 打开即用", subGame: "成品直接用",
@@ -55,7 +55,7 @@ const UI = {
     labelPurpose: "用途", labelScript: "字形", labelLang: "語種", labelRoman: "注音",
     filterToggle: "篩選",
     edSimple: "簡體版", edTraditional: "繁體版",
-    edHint: "簡體版：普通話／簡體教學　·　繁體版：粵語、台灣及海外華裔教學",
+    edHint: "繁體版：粵語、台灣及海外華裔教學（20 款）· 簡體版：普通話／簡體教學（19 款）· 字形與注音選項隨版本自動切換",
     typeGen: "可產生", typeTool: "課堂工具", typeGame: "成品",
     langMandarin: "普通話", langCantonese: "粵語", langBoth: "通用",
     subGen: "可自訂產生", subTool: "課堂工具 · 開啟即用", subGame: "成品直接用",
@@ -105,12 +105,12 @@ const GAMES = [
     zh: {
       title: "Dora 教学白板",
       desc: "上课直接用的书写白板：写中文自动标注拼音 / 粤拼，普通话与粤语双语，无需登录，内容存本机。",
-      tags: ["课堂", "板书", "注音"]
+      tags: ["课堂", "板书", "书写", "双语", "注音"]
     },
     hant: {
       title: "Dora 教學白板",
       desc: "上課直接用的書寫白板：寫中文自動標注拼音／粵拼，普通話與粵語雙語，無需登入，內容存本機。",
-      tags: ["課堂", "板書", "注音"]
+      tags: ["課堂", "板書", "書寫", "雙語", "注音"]
     }
   },
   {
@@ -173,12 +173,12 @@ const GAMES = [
     zh: {
       title: "转盘抽奖生成器",
       desc: "输入词语 / 音节 / 任务，生成可转动的抽奖转盘，可自动发音并打卡记录。也可投屏全班互动。",
-      tags: ["词汇", "热身"]
+      tags: ["课堂", "互动", "抽奖", "词汇", "热身"]
     },
     hant: {
       title: "轉盤抽獎產生器",
       desc: "輸入詞語／音節／任務，產生可轉動的抽獎轉盤，可自動發音並打卡記錄。也可投屏全班互動。",
-      tags: ["詞彙", "熱身"]
+      tags: ["課堂", "互動", "抽獎", "詞彙", "熱身"]
     }
   },
   {

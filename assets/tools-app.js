@@ -239,13 +239,39 @@
     function hideHostBadge(doc) {
       try {
         if (!doc) return;
-        doc.querySelectorAll('a[href*="netlify"], [id*="netlify"]').forEach(el => {
-          (el.closest('div') || el).style.display = 'none';
+        const sel = [
+          'a[href*="netlify" i]',
+          '[id*="netlify" i]',
+          '[class*="netlify" i]',
+          'iframe[src*="netlify" i]',
+          '[data-netlify]'
+        ].join(',');
+        doc.querySelectorAll(sel).forEach(el => {
+          const box = el.closest('div, aside, footer') || el;
+          // 只隐藏小型角标容器，避免误伤整页内容
+          if (box === doc.body || (box.parentElement === doc.body && box.textContent.length > 120)) {
+            el.style.display = 'none';
+          } else {
+            box.style.setProperty('display', 'none', 'important');
+          }
         });
+        // 兜底：含 "Powered by Netlify" 文案的角标
+        const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = walker.nextNode())) {
+          if (/powered by\s*netlify/i.test(n.nodeValue)) {
+            const host = n.parentElement;
+            if (host) (host.closest('div, aside, footer') || host).style.setProperty('display', 'none', 'important');
+          }
+        }
       } catch (e) { }
     }
     hideHostBadge(document);
-    frame.addEventListener('load', () => hideHostBadge(frame.contentDocument));
+    frame.addEventListener('load', () => {
+      hideHostBadge(frame.contentDocument);
+      // Netlify 角标常为异步注入，延迟再清一次
+      setTimeout(() => hideHostBadge(frame.contentDocument), 400);
+    });
 
     function closeModal() {
       modal.classList.remove('open');
