@@ -682,14 +682,26 @@ const MIME = {
   '.jpg':'image/jpeg', '.ico':'image/x-icon', '.webp':'image/webp', '.mp3':'audio/mpeg'
 };
 // 静态资源黑名单（扁平布局下根目录含 .env / server.js / data 等敏感文件，禁止公开访问）
-const STATIC_DENY = /(^|\/)(\.env[^/]*|\.git[^/]*|server\.js|package\.json|package-lock\.json|railway\.json|render\.yaml|\.gitignore|\.env\.example|data|payments|node_modules|lib|sync-whiteboard\.sh|[^/]*\.md)(\/|$)/i;
+const STATIC_DENY = /(^|\/)(\.env[^/]*|\.git[^/]*|server\.js|package\.json|package-lock\.json|railway\.json|render\.yaml|\.gitignore|\.env\.example|data|payments|node_modules|lib|[^/]*\.sh|[^/]*\.md)(\/|$)/i;
 function serveStatic(pathname, res) {
   let rel = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);
   if (STATIC_DENY.test(rel)) return json(res, 403, { error: 'forbidden' });
   let fp = path.normalize(path.join(SITE_DIR, rel));
   if (!fp.startsWith(SITE_DIR + path.sep) && fp !== SITE_DIR) return json(res, 403, { error: 'forbidden' });
-  // Netlify-style clean URLs (/tools -> /tools.html) so a 301 from the old domain never 404s
-  if (!path.extname(fp)) fp += '.html';
+  // Directory index (/workbench/ -> /workbench/index.html); /workbench -> 302 to trailing slash
+  // so relative asset URLs inside the bundled SPA resolve correctly.
+  if (rel.endsWith('/')) {
+    fp = path.join(fp, 'index.html');
+  } else if (!path.extname(fp)) {
+    try {
+      if (fs.statSync(fp).isDirectory() && fs.existsSync(path.join(fp, 'index.html'))) {
+        res.writeHead(302, { Location: pathname + '/' });
+        return res.end();
+      }
+    } catch (_) { /* fall through to clean-URL .html */ }
+    // Netlify-style clean URLs (/tools -> /tools.html) so a 301 from the old domain never 404s
+    fp += '.html';
+  }
   if (STATIC_DENY.test(fp.slice(SITE_DIR.length))) return json(res, 403, { error: 'forbidden' });
   fs.readFile(fp, (e, data) => {
     if (e) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('not found'); }
