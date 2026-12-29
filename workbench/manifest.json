@@ -2,7 +2,7 @@
   "name": "Dora's Journal",
   "short_name": "Journal",
   "description": "A teaching journal application.",
-  "start_url": "/workbench/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f0fdfa",
   "theme_color": "#0d9488",
