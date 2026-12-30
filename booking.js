@@ -106,10 +106,16 @@ function gateError(msg) { const el = document.getElementById("gateError"); el.te
 function gateSuccess(msg) { const el = document.getElementById("gateSuccess"); el.textContent = msg; el.hidden = false; }
 function setGateMode(mode) {
   ui.gateMode = mode;
-  document.getElementById("tabRegister").classList.toggle("active", mode === "register");
-  document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-  document.getElementById("gateRegFields").hidden = mode !== "register";
-  document.getElementById("gateLoginFields").hidden = mode !== "login";
+  const reg = mode === "register";
+  document.getElementById("tabRegister").classList.toggle("active", reg);
+  document.getElementById("tabLogin").classList.toggle("active", !reg);
+  const regFields = document.getElementById("gateRegFields");
+  const loginFields = document.getElementById("gateLoginFields");
+  regFields.hidden = !reg;
+  loginFields.hidden = reg;
+  // Hidden groups must be disabled so their required inputs don't block form submit
+  regFields.querySelectorAll("input,select").forEach(el => { el.disabled = !reg; });
+  loginFields.querySelectorAll("input,select").forEach(el => { el.disabled = reg; });
   document.getElementById("gateTitle").textContent = mode === "register" ? "Verify your email to see my calendar" : "Log in to see my calendar";
   document.getElementById("gateDesc").textContent = mode === "register"
     ? "Create an account with your email and a password. I'll send a verification link — click it and the lesson times open right away."
@@ -474,5 +480,6 @@ document.getElementById("menuToggle").addEventListener("click", () => document.g
 document.getElementById("year").textContent = new Date().getFullYear();
 
 fillLangSelects();
+setGateMode("register");
 render();
 detectBackend();
